@@ -16,8 +16,8 @@ Android 17 or newer · English and German · AGPL-3.0-or-later · Preparing for 
 
 1. Allow camera access. Hold the phone above the page and use **Focus centre** or tap a word. Move back slightly if the camera cannot focus.
 2. Use **Zoom** or pinch. Choose **Filters** to try one of 18 views. The original, negative, contrast pairs, edges and new reading filters suit different documents.
-3. Choose **Freeze frame**. Enlarge the still image and use the direction buttons or drag. Choose **Live view** to resume. No image is saved.
-4. In the navigation menu, adjust **Control size** from compact to 250%. The Android font scale also applies. With TalkBack, move between labelled controls and double-tap to activate. Some actions scroll horizontally.
+3. Choose **Freeze frame** and use the slider to enlarge the image. Drag to pan or use the slider’s TalkBack actions. **Save PNG** writes the complete filtered frame to **Pictures/ZoomCraft** without lossy compression. Choose **Live view** to resume.
+4. In the navigation menu, adjust **Control size** from compact to 250%. The Android font scale also applies. With TalkBack, move between labelled controls and double-tap to activate.
 
 To launch directly, open **Accessibility settings** from the menu and assign ZoomCraft to the Android accessibility button. Navigation mode and device software determine where it appears. You can also add the ZoomCraft tile to Quick Settings. ZoomCraft does not request access to the contents of other apps.
 
@@ -25,7 +25,7 @@ To launch directly, open **Accessibility settings** from the menu and assign Zoo
 
 **Use only a trusted LAN.** The server has no password and no encryption. Anyone on the LAN can view and control shared video and turn on or hear a permitted microphone. Recipients can record streams. Closing a tab or leaving the app does not stop sharing.
 
-Open **Server**, choose camera, microphone, both or neither, and choose a specific input for audio. Select automatic, portrait or landscape output. Start the server and open the copied address on another device. No internet access is required. In the browser, **Microphone** affects everyone. **Listen here** only changes playback in that tab. To revoke access, stop the server on the phone or in its notification.
+Open **Server**, choose camera, microphone, both or neither. Android’s default microphone is preselected. You can choose a different input before starting. Select automatic, portrait or landscape output. Start the server and open the copied address on another device. No internet access is required. In the browser, **Microphone** affects everyone. **Listen here** only changes playback in that tab. To revoke access, stop the server on the phone or in its notification.
 
 | Player address suffix | Content | Required |
 |---|---|---|
@@ -48,4 +48,4 @@ python3 tests/check_assets.py
 
 [Build and release instructions](HANDBOOK.md#release) · [Data handling](HANDBOOK.md#privacy) · [Test record](HANDBOOK.md#verification)
 
-[Issues](https://github.com/ZeroDot1/ZoomCraft/issues), [pull requests](https://github.com/ZeroDot1/ZoomCraft/pulls) and accessible design feedback are welcome. Include the phone model, Android version, screen reader and reproduction steps. Omit private images, recordings and addresses. The only donation link is [ZeroDot1’s Amazon wishlist](https://www.amazon.de/hz/wishlist/ls/WRMQJT0MKFEL/).
+[Issues](https://github.com/ZeroDot1/ZoomCraft/issues), [pull requests](https://github.com/ZeroDot1/ZoomCraft/pulls) and accessible design feedback are welcome. Include the phone model, Android version, screen reader and reproduction steps. Omit private images, recordings and addresses. [Donate](https://www.amazon.de/hz/wishlist/ls/WRMQJT0MKFEL/).

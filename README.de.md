@@ -16,8 +16,8 @@ Ab Android 17 · Deutsch und Englisch · AGPL-3.0-or-later · In Vorbereitung f�
 
 1. Erlaube den Kamerazugriff. Halte das Telefon über den Text und wähle **Mitte fokussieren** oder tippe auf ein Wort. Vergrößere den Abstand etwas, wenn die Schrift unscharf bleibt.
 2. Vergrößere mit dem **Zoomregler** oder mit zwei Fingern. Unter **Filter** findest du 18 Ansichten, darunter Original, Negativ, Farbkontraste und Kantendarstellungen.
-3. Wähle **Standbild**. Vergrößere den Ausschnitt und verschiebe ihn mit den Richtungstasten oder durch Ziehen. **Livebild** setzt die Vorschau fort. Es wird kein Bild gespeichert.
-4. Im Menü kannst du die **Größe der Bedienelemente** von kompakt bis 250 % einstellen. Auch die Android-Schriftgröße wirkt sich aus. Mit TalkBack wechselst du per Wischgeste zwischen beschrifteten Elementen und aktivierst sie per Doppeltipp. Manche Aktionen erreichst du durch horizontales Scrollen.
+3. Wähle **Standbild** und vergrößere den Ausschnitt mit dem Regler. Verschiebe ihn durch Ziehen oder über die TalkBack-Aktionen des Zoomreglers. **PNG speichern** legt das vollständige Standbild mit aktivem Filter verlustfrei unter **Pictures/ZoomCraft** ab. **Livebild** setzt die Vorschau fort.
+4. Im Menü kannst du die **Größe der Bedienelemente** von kompakt bis 250 % einstellen. Auch die Android-Schriftgröße wirkt sich aus. Mit TalkBack wechselst du per Wischgeste zwischen beschrifteten Elementen und aktivierst sie per Doppeltipp.
 
 Öffne im Menü **Bedienungshilfen** und weise ZoomCraft der Android-Bedienungshilfen-Taste zu. Die Position hängt von Navigationsart und Gerät ab. Alternativ kannst du die ZoomCraft-Kachel zu den Schnelleinstellungen hinzufügen. ZoomCraft benötigt keinen Zugriff auf Inhalte anderer Apps.
 
@@ -25,7 +25,7 @@ Ab Android 17 · Deutsch und Englisch · AGPL-3.0-or-later · In Vorbereitung f�
 
 **Nur in einem vertrauenswürdigen LAN verwenden.** Der Server arbeitet ohne Passwort und Verschlüsselung. Alle im LAN können das freigegebene Bild sehen und steuern sowie ein freigegebenes Mikrofon einschalten und mithören. Empfänger können die Übertragung aufzeichnen. Das Schließen des Browsers oder Verlassen der App beendet die Freigabe nicht.
 
-Öffne **Server**, wähle Kamera, Mikrofon, beides oder keine Quelle und bei Ton einen konkreten Eingang. Wähle automatische Ausrichtung, Hoch- oder Querformat. Starte den Server und öffne die kopierte Adresse auf dem anderen Gerät. Dazu brauchst du kein Internet. **Mikrofon** gilt für alle. **Hier mithören** betrifft nur die Wiedergabe in diesem Browser-Tab. Zum Widerrufen stoppe den Server am Telefon oder über die Benachrichtigung.
+Öffne **Server**, wähle Kamera, Mikrofon, beides oder keine Quelle. Das Android-Standardmikrofon ist vorausgewählt. Bei Bedarf kannst du vor dem Start einen anderen Eingang wählen. Wähle automatische Ausrichtung, Hoch- oder Querformat. Starte den Server und öffne die kopierte Adresse auf dem anderen Gerät. Dazu brauchst du kein Internet. **Mikrofon** gilt für alle. **Hier mithören** betrifft nur die Wiedergabe in diesem Browser-Tab. Zum Widerrufen stoppe den Server am Telefon oder über die Benachrichtigung.
 
 | Adressende | Inhalt | Voraussetzung |
 |---|---|---|
@@ -48,4 +48,4 @@ python3 tests/check_assets.py
 
 [Veröffentlichung](HANDBUCH.md#freigabe) · [Datenschutz](HANDBUCH.md#datenschutz) · [Prüfprotokoll](HANDBUCH.md#prüfungen)
 
-[Issues](https://github.com/ZeroDot1/ZoomCraft/issues), [Pull Requests](https://github.com/ZeroDot1/ZoomCraft/pulls) und Rückmeldungen zur Bedienbarkeit sind willkommen. Bitte nenne Gerät, Android-Version, Screenreader und Schritte zum Nachstellen. Lass private Bilder, Aufnahmen und Adressen weg. Spenden sind ausschließlich über die [Amazon-Wunschliste von ZeroDot1](https://www.amazon.de/hz/wishlist/ls/WRMQJT0MKFEL/) möglich.
+[Issues](https://github.com/ZeroDot1/ZoomCraft/issues), [Pull Requests](https://github.com/ZeroDot1/ZoomCraft/pulls) und Rückmeldungen zur Bedienbarkeit sind willkommen. Bitte nenne Gerät, Android-Version, Screenreader und Schritte zum Nachstellen. Lass private Bilder, Aufnahmen und Adressen weg. [Spenden](https://www.amazon.de/hz/wishlist/ls/WRMQJT0MKFEL/)

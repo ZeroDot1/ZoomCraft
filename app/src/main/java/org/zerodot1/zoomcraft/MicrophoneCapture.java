@@ -24,7 +24,8 @@ final class MicrophoneCapture implements AutoCloseable {
     private volatile boolean desired;
     private volatile AudioRecord recorder;
     private volatile Thread thread;
-    private volatile int deviceId = -1;
+    static final int SYSTEM_DEFAULT = -1;
+    private volatile int deviceId = SYSTEM_DEFAULT;
 
     MicrophoneCapture(Context context, Listener listener) {
         this.context = context.getApplicationContext();
@@ -71,10 +72,14 @@ final class MicrophoneCapture implements AutoCloseable {
                     .setBufferSizeInBytes(Math.max(min * 2, 4096))
                     .build();
             int selected = deviceId;
-            AudioManager am = context.getSystemService(AudioManager.class);
-            AudioDeviceInfo input = Arrays.stream(am.getDevices(AudioManager.GET_DEVICES_INPUTS))
-                    .filter(d -> d.getId() == selected).findFirst().orElseThrow(IllegalStateException::new);
-            if (!local.setPreferredDevice(input)) throw new IllegalStateException();
+            if (selected != SYSTEM_DEFAULT) {
+                AudioManager am = context.getSystemService(AudioManager.class);
+                AudioDeviceInfo input = Arrays.stream(am.getDevices(AudioManager.GET_DEVICES_INPUTS))
+                        .filter(d -> d.getId() == selected).findFirst().orElseThrow(IllegalStateException::new);
+                if (!local.setPreferredDevice(input)) throw new IllegalStateException();
+            }
+            // Let Android resolve the default once. Never send PCM after a route change.
+            int activeInput = selected;
             recorder = local;
             local.startRecording();
             byte[] block = new byte[640];
@@ -82,7 +87,9 @@ final class MicrophoneCapture implements AutoCloseable {
                 int n = local.read(block, 0, block.length, AudioRecord.READ_BLOCKING);
                 if (!desired || selected != deviceId) break;
                 AudioDeviceInfo route = local.getRoutedDevice();
-                if (route == null || route.getId() != selected || n <= 0) throw new IllegalStateException();
+                if (route == null || !route.isSource() || n <= 0) throw new IllegalStateException();
+                if (activeInput == SYSTEM_DEFAULT) activeInput = route.getId();
+                if (route.getId() != activeInput) throw new IllegalStateException();
                 if (running.get()) {
                     listener.pcm(Arrays.copyOf(block, n));
                 }

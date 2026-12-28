@@ -12,7 +12,6 @@ import android.content.ServiceConnection;
 import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
-import android.hardware.display.DisplayManager;
 import android.graphics.Color;
 import android.graphics.Insets;
 import android.graphics.SurfaceTexture;
@@ -24,8 +23,6 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
-import android.view.Gravity;
-import android.view.ScaleGestureDetector;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.ScaleGestureDetector;
@@ -80,16 +77,6 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
     };
 
     private final Handler ui = new Handler(Looper.getMainLooper());
-    private DisplayManager displayManager;
-    private final DisplayManager.DisplayListener displayListener = new DisplayManager.DisplayListener() {
-        @Override public void onDisplayAdded(int displayId) { }
-        @Override public void onDisplayRemoved(int displayId) { }
-        @Override public void onDisplayChanged(int displayId) {
-            if (displayId == android.view.Display.DEFAULT_DISPLAY && service != null) {
-                service.refreshRotation();
-            }
-        }
-    };
     private final List<AudioDeviceInfo> micDevices = new ArrayList<>();
     private final List<LinearLayout> filterCards = new ArrayList<>();
     private final View[] tabPages = new View[4];
@@ -108,7 +95,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
     private android.widget.CheckBox videoShare, audioShare;
     private Spinner orientationChoice;
     private TextView micState;
-    private LinearLayout panControls;
+    private Button focusButton, saveButton;
     private Button torchButton, mirrorBtn;
     private Spinner cameraSpinner;
     private Spinner micSpinner;
@@ -520,16 +507,15 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         tab.addView(topHud, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP));
 
-        // Keep the zoom range accessible even when actions need horizontal scrolling.
+        // Keep the primary action visible without horizontal scrolling.
         bottomHud = row();
         bottomHud.setOrientation(LinearLayout.VERTICAL);
         LinearLayout zoomRow = row();
         zoomRow.setGravity(Gravity.CENTER_VERTICAL);
         bottomHud.addView(zoomRow);
         LinearLayout actions = row();
-        android.widget.HorizontalScrollView actionScroll = new android.widget.HorizontalScrollView(this);
-        actionScroll.addView(actions);
-        bottomHud.addView(actionScroll);
+        actions.setGravity(Gravity.CENTER_VERTICAL);
+        bottomHud.addView(actions);
         bottomHud.setGravity(Gravity.CENTER_VERTICAL);
         bottomHud.setBackgroundColor(Color.BLACK);
         bottomHud.setPadding(dp(10), dp(6), dp(10), dp(6));
@@ -554,6 +540,9 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
                 if (user && service != null) {
                     if (service.isFrozen()) {
                         frozenZoom = Math.min(10, z);
+                        float limit = frozenZoom - 1;
+                        frozenPanX = Math.max(-limit, Math.min(limit, frozenPanX));
+                        frozenPanY = Math.max(-limit, Math.min(limit, frozenPanY));
                         service.setFrozenTransform(frozenZoom, frozenPanX, frozenPanY);
                     } else service.setZoom(z);
                 }
@@ -578,33 +567,55 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
                 syncFreeze();
             }
         });
-        LinearLayout.LayoutParams fzLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        fzLp.rightMargin = dp(6);
-        actions.addView(freezeButton, fzLp);
-
-        Button focus = pillButton(getString(R.string.focus), 0xffbaff00, Color.BLACK);
-        focus.setOnClickListener(v -> {
+        actions.addView(freezeButton, weight());
+        focusButton = pillButton(getString(R.string.focus), 0xffbaff00, Color.BLACK);
+        focusButton.setOnClickListener(v -> {
             if (service != null) service.triggerFocus(0.5f, 0.5f);
         });
-        actions.addView(focus, fzLp);
-        panControls = row();
-        int[] directions = {R.string.pan_left, R.string.pan_right, R.string.pan_up, R.string.pan_down};
-        for (int direction : directions) {
-            Button pan = pillButton(getString(direction), Color.BLACK, Color.WHITE);
-            pan.setOnClickListener(v -> {
-                if (service == null) return;
-                float limit = frozenZoom - 1;
-                float dx = direction == R.string.pan_left ? 0.3f : direction == R.string.pan_right ? -0.3f : 0;
-                float dy = direction == R.string.pan_up ? -0.3f : direction == R.string.pan_down ? 0.3f : 0;
-                frozenPanX = Math.max(-limit, Math.min(limit, frozenPanX + dx));
-                frozenPanY = Math.max(-limit, Math.min(limit, frozenPanY + dy));
-                service.setFrozenTransform(frozenZoom, frozenPanX, frozenPanY);
+        LinearLayout.LayoutParams middle = weight();
+        middle.setMargins(dp(6), 0, dp(6), 0);
+        actions.addView(focusButton, middle);
+
+        saveButton = pillButton(getString(R.string.save_still), 0xffbaff00, Color.BLACK);
+        saveButton.setVisibility(View.GONE);
+        saveButton.setOnClickListener(v -> {
+            if (service == null || !service.isFrozen()) return;
+            saveButton.setEnabled(false);
+            service.saveStill(ok -> {
+                if (isDestroyed()) return;
+                saveButton.setEnabled(true);
+                int message = ok ? R.string.saved_still : R.string.failed_still;
+                showStatus(getString(message));
+                Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
             });
-            panControls.addView(pan);
-        }
-        panControls.setVisibility(View.GONE);
-        actions.addView(panControls);
+        });
+        actions.addView(saveButton, middle);
+        int[] directions = {R.string.pan_left, R.string.pan_right, R.string.pan_up, R.string.pan_down};
+        zoomBar.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+            @Override public void onInitializeAccessibilityNodeInfo(View view,
+                    android.view.accessibility.AccessibilityNodeInfo node) {
+                super.onInitializeAccessibilityNodeInfo(view, node);
+                if (service != null && service.isFrozen() && frozenZoom > 1f)
+                    for (int id : directions)
+                        node.addAction(new android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction(id, getString(id)));
+            }
+
+            @Override public boolean performAccessibilityAction(View view, int action, Bundle args) {
+                if (service != null && service.isFrozen() && frozenZoom > 1f)
+                    for (int id : directions) if (action == id) return panStill(id);
+                return super.performAccessibilityAction(view, action, args);
+            }
+        });
+        preview.setOnKeyListener((v, key, event) -> {
+            if (event.getAction() != android.view.KeyEvent.ACTION_DOWN || frozenZoom <= 1f) return false;
+            return switch (key) {
+                case android.view.KeyEvent.KEYCODE_DPAD_LEFT -> panStill(R.string.pan_left);
+                case android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> panStill(R.string.pan_right);
+                case android.view.KeyEvent.KEYCODE_DPAD_UP -> panStill(R.string.pan_up);
+                case android.view.KeyEvent.KEYCODE_DPAD_DOWN -> panStill(R.string.pan_down);
+                default -> false;
+            };
+        });
 
         torchButton = pillButton(getString(R.string.torch_off), 0xff18181b, Color.WHITE);
         torchButton.setTextSize(16);
@@ -618,8 +629,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
                 torchButton.setText(next ? getString(R.string.torch_on) : getString(R.string.torch_off));
             }
         });
-        actions.addView(torchButton, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        actions.addView(torchButton, weight());
 
         FrameLayout.LayoutParams bhLp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM);
@@ -783,8 +793,9 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         micSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override public void onNothingSelected(AdapterView<?> p) {}
             @Override public void onItemSelected(AdapterView<?> p, View v, int pos, long id) {
-                if (service != null && !service.isServerRunning() && pos > 0 && pos <= micDevices.size()) {
-                    service.setMicrophoneDevice(micDevices.get(pos - 1).getId());
+                if (service != null && !service.isServerRunning() && pos >= 0 && pos <= micDevices.size()) {
+                    service.setMicrophoneDevice(pos == 0 ? MicrophoneCapture.SYSTEM_DEFAULT
+                            : micDevices.get(pos - 1).getId());
                 }
             }
         });
@@ -861,6 +872,17 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         }
     }
 
+    private boolean panStill(int direction) {
+        if (service == null || !service.isFrozen()) return false;
+        float limit = frozenZoom - 1;
+        float dx = direction == R.string.pan_left ? 0.3f : direction == R.string.pan_right ? -0.3f : 0;
+        float dy = direction == R.string.pan_up ? -0.3f : direction == R.string.pan_down ? 0.3f : 0;
+        frozenPanX = Math.max(-limit, Math.min(limit, frozenPanX + dx));
+        frozenPanY = Math.max(-limit, Math.min(limit, frozenPanY + dy));
+        service.setFrozenTransform(frozenZoom, frozenPanX, frozenPanY);
+        return true;
+    }
+
     private void syncFreeze() {
         boolean frozen = service.isFrozen();
         if (!frozen) {
@@ -868,7 +890,11 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
             frozenPanX = frozenPanY = 0;
             if (!hudVisible) toggleHud();
         }
-        panControls.setVisibility(frozen ? View.VISIBLE : View.GONE);
+        preview.setFocusable(frozen);
+        cameraSpinner.setEnabled(!frozen);
+        focusButton.setVisibility(frozen ? View.GONE : View.VISIBLE);
+        torchButton.setVisibility(frozen ? View.GONE : View.VISIBLE);
+        saveButton.setVisibility(frozen ? View.VISIBLE : View.GONE);
         zoomBar.setMax(frozen ? 90 : 150);
         zoomBar.setProgress(Math.round(((frozen ? frozenZoom : service.getZoom()) - 1f) * 10f));
     }
@@ -993,8 +1019,10 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
 
     private void restoreInput() {
         if (service == null) return;
+        int position = 0;
         for (int i = 0; i < micDevices.size(); i++)
-            if (micDevices.get(i).getId() == service.getMicDeviceId()) micSpinner.setSelection(i + 1);
+            if (micDevices.get(i).getId() == service.getMicDeviceId()) position = i + 1;
+        micSpinner.setSelection(position);
     }
 
     private void setMicrophones() {
@@ -1041,11 +1069,11 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         }
         if (audioShare.isChecked()) {
             int pos = micSpinner.getSelectedItemPosition() - 1;
-            if (pos < 0 || pos >= micDevices.size()) {
-                micSpinner.performClick();
+            if (pos < -1 || pos >= micDevices.size()) {
+                showStatus("Mikrofon nicht verfügbar");
                 return;
             }
-            service.setMicrophoneDevice(micDevices.get(pos).getId());
+            service.setMicrophoneDevice(pos == -1 ? MicrophoneCapture.SYSTEM_DEFAULT : micDevices.get(pos).getId());
             if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
                 requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, MIC_PERMISSION);
                 return;
@@ -1254,17 +1282,11 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
     @Override
     protected void onStart() {
         super.onStart();
-        displayManager = (DisplayManager) getSystemService(DISPLAY_SERVICE);
-        if (displayManager != null) displayManager.registerDisplayListener(displayListener, ui);
         bound = bindService(new Intent(this, ZoomCraftService.class), connection, BIND_AUTO_CREATE);
     }
 
     @Override
     protected void onStop() {
-        if (displayManager != null) {
-            displayManager.unregisterDisplayListener(displayListener);
-            displayManager = null;
-        }
         if (service != null) {
             service.setUiCallback(null);
             service.detachPreview();

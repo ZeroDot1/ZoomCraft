@@ -16,11 +16,14 @@ public class Loopback {
         var listener = new ServerSocket(0, 8, address);
         var host = "127.0.0.1:" + listener.getLocalPort();
         var assets = Path.of("app/src/main/assets");
+        var frozen = new java.util.concurrent.atomic.AtomicBoolean();
         var server = new LocalControlServer(new LocalControlServer.Controls() {
             public void command(String key, String value) {
+                if (key.equals("freeze")) frozen.set(Boolean.parseBoolean(value));
                 if (key.equals("mic")) instance.switchMic(Boolean.parseBoolean(value));
             }
         }, ignored -> {}, () -> "{\"video\":true,\"allowed\":true,\"mic\":" + instance.hasAudio()
+                + ",\"frozen\":" + frozen.get()
                 + ",\"filter\":\"NONE\",\"cameraId\":\"0\",\"zoom\":1}", "", new String[]{"0"});
         instance = server;
         server.configure(Files.readString(assets.resolve("web.html")), Files.readString(assets.resolve("icon.svg")), true, true);
@@ -40,7 +43,7 @@ public class Loopback {
         BufferedImage image = new BufferedImage(320, 180, BufferedImage.TYPE_INT_RGB);
         System.out.println("http://" + host);
         for (int count = 0; count < 4500; count++) {
-            if (count % 2 == 0) {
+            if (!frozen.get() && count % 2 == 0) {
                 var out = new ByteArrayOutputStream();
                 image.setRGB(count % 320, 80, 0xffffff);
                 ImageIO.write(image, "jpg", out);

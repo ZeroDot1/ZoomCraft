@@ -36,7 +36,7 @@
     <string name="tab_server">Server</string>
     <string name="tab_info">Info</string>
     <string name="network_notice">Unencrypted, no password. Anyone on this LAN can control shared sources, watch video and switch on or listen to the permitted microphone. Stop the server to revoke access.</string>
-    <string name="mic_default">Choose an input</string>
+    <string name="mic_default">Default microphone (Android)</string>
     <string name="video_share">Share camera</string>
     <string name="audio_share">Share microphone and allow remote switching</string>
     <string name="layout">Video orientation on the network</string>
@@ -56,7 +56,7 @@
     <string name="filter_16">Sharp text</string>
     <string name="filter_17">Soft negative</string>
     <string name="about">ZoomCraft by ZeroDot1. Free offline magnification. Issues, pull requests and donations are welcome.</string>
-    <string name="support">Donate via Amazon wishlist</string>
+    <string name="support">Donate</string>
     <string name="project">Project, issues and pull requests</string>
     <string name="mic_on">Microphone active</string>
     <string name="mic_off">Microphone off</string>
@@ -69,4 +69,7 @@
     <string name="shortcut_button">Open accessibility settings</string>
     <string name="control_size">Control size</string>
     <string name="sample_letters">Aa</string>
+    <string name="save_still">Save PNG</string>
+    <string name="saved_still">Saved to Pictures/ZoomCraft</string>
+    <string name="failed_still">Could not save the frozen image</string>
 </resources>

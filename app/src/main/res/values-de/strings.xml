@@ -36,7 +36,7 @@
     <string name="tab_server">Server</string>
     <string name="tab_info">Info</string>
     <string name="network_notice">Unverschlüsselt, ohne Passwort. Alle im LAN können freigegebene Quellen steuern, das Bild sehen und das freigegebene Mikrofon einschalten oder mithören. Zum Widerrufen den Server stoppen.</string>
-    <string name="mic_default">Eingang auswählen</string>
+    <string name="mic_default">Standardmikrofon (Android)</string>
     <string name="video_share">Kamera freigeben</string>
     <string name="audio_share">Mikrofon freigeben und Fernsteuerung erlauben</string>
     <string name="layout">Bildausrichtung im Netzwerk</string>
@@ -56,7 +56,7 @@
     <string name="filter_16">Scharfe Schrift</string>
     <string name="filter_17">Weiches Negativ</string>
     <string name="about">ZoomCraft von ZeroDot1. Kostenlose Offline-Lupe. Issues, Pull Requests und Spenden sind willkommen.</string>
-    <string name="support">Über die Amazon-Wunschliste spenden</string>
+    <string name="support">Spenden</string>
     <string name="project">Projekt, Issues und Pull Requests</string>
     <string name="mic_on">Mikrofon aktiv</string>
     <string name="mic_off">Mikrofon aus</string>
@@ -69,4 +69,7 @@
     <string name="shortcut_button">Bedienungshilfen öffnen</string>
     <string name="control_size">Größe der Bedienelemente</string>
     <string name="sample_letters">Aa</string>
+    <string name="save_still">PNG speichern</string>
+    <string name="saved_still">Unter Pictures/ZoomCraft gespeichert</string>
+    <string name="failed_still">Standbild konnte nicht gespeichert werden</string>
 </resources>

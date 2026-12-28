@@ -14,6 +14,7 @@
 <a class="skip" href="#main">Zum Inhalt</a>
 <header class="flex flex-wrap items-center"><div class="brand flex flex-wrap items-center"><img src="icon.svg" width="48" height="48" alt="">ZoomCraft</div>
 <a class="order-0 lg:order-1" href="index.html" lang="en">English</a><nav class="flex flex-wrap items-center"><a href="#guide">Anleitung</a><a href="#lan">Großbild</a>
+<a href="#specs">Technik</a>
 <a href="#help">Mitmachen</a></nav></header>
 <main id="main">
 <section class="hero grid grid-cols-1 lg:grid-cols-[1.1fr_1fr]">
@@ -37,7 +38,8 @@
 <figure><a href="screens/de-server.png"><img width="1080" height="2400" src="screens/de-server.png" alt="Server ausgeschaltet. Kamera und Mikrofon haben getrennte Kontrollkästchen."></a><figcaption>Server ausgeschaltet. Kamera und Mikrofon haben getrennte Kontrollkästchen.</figcaption></figure>
 </div></section>
 <section class="split grid grid-cols-1 lg:grid-cols-[2fr_3fr]" id="why"><h2>Warum ich ZoomCraft entwickle</h2><div>
-<p>Viele elektronische Lupen, die Krankenkassen in Deutschland finanzieren, überzeugen mich im Alltag nicht. Für mich ist das ein großes Problem. Wer einen Brief lesen möchte, muss auch bei hoher Vergrößerung die nächste Zeile wiederfinden können.</p>
+<p>Ich habe ZoomCraft entwickelt, weil ich alle elektronischen Lupen, die von den Krankenkassen in Deutschland bezahlt werden, für zu teuer halte. Ich habe den Eindruck, dass die meisten Menschen mit Behinderungen durch diese überhöhten Preise abgezockt werden. Deshalb soll jeder Mensch diese Lupe kostenlos nutzen können.</p>
+<p>Auch die Bedienung ist mir wichtig. Wer einen Brief lesen möchte, muss auch bei hoher Vergrößerung die nächste Zeile wiederfinden können.</p>
 <p>Der GKV-Spitzenverband beschreibt in seinem <a href="https://www.gkv-spitzenverband.de/media/dokumente/krankenversicherung/hilfsmittel/fortschreibungen_aktuell/2025_02/2025_02_20_Fortschreibung_Produktgruppe_25_Sehhilfen.pdf#page=175">Hilfsmittelverzeichnis für Sehhilfen</a>, wie wenig Text bei starker Vergrößerung auf kleinen Displays sichtbar bleibt.</p>
 <p>Mit ZoomCraft möchte ich Menschen mit Sehbehinderung eine kostenlose Alternative geben. Unterwegs nutzt du dein Smartphone als Lupe. Zu Hause kannst du die Seite auf einen großen Bildschirm bringen und selbst entscheiden, welche Farben und welche Schriftgröße dir helfen.</p>
 <p>— <a href="https://github.com/ZeroDot1">ZeroDot1</a></p></div></section>
@@ -58,21 +60,57 @@
 <section class="split grid grid-cols-1 lg:grid-cols-[2fr_3fr]" id="guide"><h2>Mit der Lupe lesen</h2><div><ol>
 <li>Erlaube den Kamerazugriff. Halte das Telefon über den Text. Bei unscharfen Buchstaben vergrößere den Abstand etwas und wähle „Mitte fokussieren“.</li>
 <li>Stelle den Zoom mit dem Regler ein. Probiere unter „Filter“ Weiß auf Schwarz gegen Blendung aus. Mit „Standbild“ kannst du das Telefon zum Lesen bequemer halten.</li>
-<li>Öffne die Navigation, um die Bedienelemente zu vergrößern. Mit TalkBack wechselst du per Wischgeste zwischen Elementen und aktivierst sie per Doppeltipp. Erkunde das Standbild mit Regler und Richtungstasten.</li></ol>
+<li>Öffne die Navigation, um die Bedienelemente zu vergrößern. Mit TalkBack wechselst du per Wischgeste zwischen Elementen und aktivierst sie per Doppeltipp. Verschiebe das vergrößerte Standbild durch Ziehen oder über die TalkBack-Aktionen des Zoomreglers. Mit „PNG speichern“ sicherst du das vollständige Standbild mit Filter unter Pictures/ZoomCraft.</li></ol>
 <details><summary>Über die Bedienungshilfen-Taste starten</summary>
 <p>Öffne über das App-Menü die Bedienungshilfen. Weise ZoomCraft der Bedienungshilfen-Taste zu. Die Position legt Android fest. Alternativ kannst du die Schnelleinstellungen bearbeiten und die ZoomCraft-Kachel hinzufügen.</p></details></div></section>
 <section class="split grid grid-cols-1 lg:grid-cols-[2fr_3fr]" id="lan"><h2>Am großen Bildschirm lesen</h2><div>
 <p class="warning">Nutze nur ein vertrauenswürdiges privates Netz. Es gibt kein Passwort und keine Verschlüsselung. Alle im LAN können das freigegebene Bild sehen und steuern sowie ein freigegebenes Mikrofon einschalten und mithören.</p>
 <ol><li>Stelle das Smartphone auf eine stabile Halterung über der Seite. Verbinde beide Geräte mit demselben Netzwerk.</li>
-<li>Wähle unter „Server“ die Kamera, das Mikrofon mit Eingang, beide oder keine Quelle. Stelle die Ausrichtung ein und starte den Server.</li>
-<li>Öffne die angezeigte Adresse samt Port im Browser. Der Mikrofon-Schalter gilt für alle. „Hier mithören“ betrifft nur deinen Browser.</li>
+<li>Wähle unter „Server“ die Kamera, das Mikrofon, beide oder keine Quelle. Das Standardmikrofon ist vorausgewählt. Du kannst einen anderen Eingang wählen. Stelle die Ausrichtung ein und starte den Server.</li>
+<li>Öffne die angezeigte Adresse samt Port im Browser. Der Mikrofon-Schalter gilt für alle. „Hier mithören“ betrifft nur deinen Browser. Über „Streams“ gelangst du zu den Kopiertasten für die Player-Adressen. Steht das Bild auf dem Kopf, wähle „Nur hier um 180° drehen“.</li>
 <li>Stoppe anschließend den Server am Telefon oder über die Benachrichtigung. Beim Schließen des Browsers läuft er weiter.</li></ol>
 <details><summary>mpv &amp; VLC</summary><p>Kopiere die vollständige Stream-Adresse aus der Weboberfläche. Öffne in VLC einen Netzwerkstream. Für mpv nutze <code>mpv "URL"</code>.</p>
 <ul><li><code>/live.mkv</code> · Bild und Ton</li><li><code>/audio.wav</code> · Nur Ton</li><li><code>/stream</code> · Nur Bild</li></ul></details>
-<details><summary>Datenschutz</summary><p>Die Lupe arbeitet offline. Einstellungen bleiben auf dem Telefon. ZoomCraft speichert weder Bilder noch Ton. Empfangsgeräte können den Stream aufzeichnen. Externe Links öffnen sich nur auf Wunsch.</p></details></div></section>
+<details><summary>Datenschutz</summary><p>Die Lupe arbeitet offline. Einstellungen bleiben auf dem Telefon. Nur die Taste „PNG speichern“ am Smartphone speichert ein Standbild in der Galerie. Ton und Video werden nicht gespeichert. Empfangsgeräte können den Stream aufzeichnen. Externe Links öffnen sich nur auf Wunsch.</p></details></div></section>
+<section id="specs" class="split grid grid-cols-1 lg:grid-cols-[2fr_3fr]">
+<div><h2>Technische Daten</h2>
+<p>Welche Kamerafunktionen verfügbar sind, hängt vom Smartphone ab. Auflösung und Bildrate sind Zielwerte und können je nach Gerät niedriger ausfallen.</p>
+<a href="#build">Zur Bauanleitung</a></div><div>
+<details open><summary>Kamera und Vergrößerung</summary><dl>
+<dt>Kameraauswahl</dt><dd>Android Camera2 mit logischen Kameras und zugänglichen physischen Objektiven. Die IDs sind geräteabhängig.</dd>
+<dt>Vorschauauflösung</dt><dd>Das größte angebotene Format bis 2.073.600 Pixel mit maximal 1.920 Pixeln an der langen Seite. Typisch sind 1920 × 1080 oder 1080 × 1920. Passt kein Format, versucht die App das erste angebotene.</dd>
+<dt>Live-Zoom</dt><dd>1- bis 16-fach, am Regler in Schritten von 0,1. Zunächst Kamerazoom, danach digitale Vergrößerung. Die digitale Vergrößerung erzeugt keine zusätzlichen Bilddetails.</dd>
+<dt>Fokus und Licht</dt><dd>In der Mitte oder durch Antippen eines Bildpunkts fokussieren. Bei geeigneten Objektiven kehrt der kontinuierliche Autofokus nach drei Sekunden zurück. Fixfokus-Kameras können nicht nachfokussieren. Das Licht setzt einen Blitz voraus.</dd>
+<dt>Standbild</dt><dd>Zusätzliche 1- bis 10-fache Vergrößerung für die Ansicht. Das Telefon kann das Standbild vor der JPEG-Kompression verlustfrei als PNG speichern. Filter, Drehung und Spiegelung bleiben erhalten, der Ausschnitt der Ansicht wird weggelassen. Die Auflösung entspricht der Vorschau. Die Kamera nimmt dafür kein neues Foto auf.</dd>
+</dl></details>
+<details><summary>Bildverarbeitung und alle 18 Ansichten</summary><dl>
+<dt>Bildverarbeitung</dt><dd>Camera2 → SurfaceTexture → OpenGL ES 2.0. Je nach Modus verwenden GLSL-Shader gewichtete Helligkeit, geglättete Kontrastübergänge, einen 3 × 3-Sobel-Operator zur Kantenerkennung oder vier Nachbarpixel zum Schärfen.</dd>
+<dt>Ansichten</dt><dd>Original, Invertiert, Gelb auf Schwarz, Schwarz auf Gelb, Blau auf Gelb, Gelb auf Blau, Grün auf Schwarz, Rot auf Schwarz, Hoher Kontrast, Warmton, Kantenverstärkung, Graustufen, Farbkanten, Weiß auf Schwarz, Cyan auf Schwarz, Gold auf Dunkelblau, Scharfe Schrift, Weiches Negativ.</dd>
+<dt>Ausrichtung</dt><dd>Für das Netzwerk stehen automatische Ausrichtung, Hoch- und Querformat zur Wahl. Drehung in 90°-Schritten und horizontale Spiegelung. Die 180°-Korrektur im Browser gilt nur für den aktuellen Tab.</dd>
+</dl></details>
+<details><summary>Streamformate und Datenrate</summary><dl>
+<dt><code>/stream</code></dt><dd>Nur Bild. HTTP-Multipart-MJPEG, JPEG-Qualität 95 von 100, mindestens 33 ms zwischen Kodierversuchen. Bis etwa 30 Bilder/s. Bei Auslastung überspringt der Encoder Bilder.</dd>
+<dt><code>/audio.wav</code></dt><dd>Nur Ton. Live-WAV ohne feste Länge. Lineares PCM mit Vorzeichen, Little Endian, 16.000 Hz, mono, 16 Bit. Nutzdaten pro Hörer 32.000 Byte/s oder 256 kbit/s.</dd>
+<dt><code>/live.mkv</code></dt><dd>Matroska mit Motion JPEG und PCM, Zeitbasis eine Millisekunde. Beide Quellen erforderlich. Ausschalten des Mikrofons beendet diesen Stream. Nach dem Wiedereinschalten erneut öffnen.</dd>
+<dt><code>/audio</code></dt><dd>Binäres PCM per WebSocket für den Browser. AudioRecord liest bis zu 640 Byte je Block (20 ms). Pro Hörer werden maximal sechs Blöcke gepuffert. Bei vollem Puffer entfällt der älteste Block.</dd>
+<dt>Beispiel für die Videodatenrate</dt><dd>Bei 100 kB pro Bild und 20 Bildern/s ergeben sich rechnerisch 16 Mbit/s pro Betrachter zuzüglich Protokolldaten. Die tatsächliche JPEG-Größe hängt von Bildinhalt und Filter ab.</dd>
+</dl></details>
+<details><summary>LAN-Steuerung und Grenzen</summary><dl>
+<dt>Verbindung</dt><dd>TCP-Port 8765 auf privaten IPv4-Schnittstellen, darunter gegebenenfalls VPNs. HTTP und WebSocket ohne Verschlüsselung oder Anmeldung. Den Port nicht ins Internet weiterleiten.</dd>
+<dt>Steuerschnittstelle</dt><dd>GET /state liefert JSON. GET /cameras listet bei Videofreigabe die IDs. POST /control akzeptiert pro Anfrage einen URL-kodierten Befehl vom selben HTTP-Ursprung.</dd>
+<dt>Grenzen</dt><dd>12 gleichzeitige TCP-Verbindungen für alle Teilnehmer zusammen. Ein Tab kann mehrere belegen. 8 KiB pro Anfragekopf, 512 Byte pro Steueranfragekörper und 40 akzeptierte Befehle je Einsekundenfenster für den gesamten Server.</dd>
+</dl></details>
+<details><summary>Android, Berechtigungen und Build</summary><dl>
+<dt>Paket</dt><dd><code>org.zerodot1.zoomcraft</code> · AGPL-3.0-or-later · ZeroDot1</dd>
+<dt>Plattform</dt><dd>Ab Android 17. Mindest- und Ziel-API 37. Compile SDK 37.2, Build Tools 37.0.0, Java 17, Android Gradle Plugin 9.4.1. Keine externen Laufzeitbibliotheken.</dd>
+<dt>Bedienungshilfen</dt><dd>Android-Bedienungshilfen-Taste und Kachel in den Schnelleinstellungen. Bediengröße von 100 % bis 250 %. Die App liest keine anderen Apps aus.</dd>
+<dt>Berechtigungen</dt><dd>Kamera für die Lupe, Mikrofon für Tonfreigabe, lokales Netzwerk und Socket-Zugriff für die LAN-Funktion. Der Vordergrunddienst hält Verbindung und Quellen aktiv. Die Benachrichtigung enthält eine Stopp-Taste. PNG-Export über MediaStore ohne allgemeine Speicherberechtigung.</dd>
+<dt>Prüfstand</dt><dd>Android-17-Emulator mit x86_64. Vorschau und Netzwerkbild wurden im Hochformat und in beiden Querformatrichtungen verglichen. Reale Kameras, Mikrofonwahl, TalkBack und Wärmeentwicklung müssen am jeweiligen Gerät geprüft werden.</dd>
+</dl></details>
+</div></section>
 <section class="split grid grid-cols-1 lg:grid-cols-[2fr_3fr]" id="help"><h2>Die Lupe mitgestalten</h2>
 <div><p>ZoomCraft wird entwickelt von <a href="https://github.com/ZeroDot1">ZeroDot1</a>. Issues, Pull Requests und Spenden sind willkommen. Nenne uns Gerät, Screenreader und Einstellungen. Bitte lasse private Bilder und Adressen weg.</p>
-<div class="actions flex flex-wrap items-center"><a href="https://github.com/ZeroDot1/ZoomCraft/issues">Issues</a><a href="https://github.com/ZeroDot1/ZoomCraft/pulls">Pull Requests</a><a href="https://www.amazon.de/hz/wishlist/ls/WRMQJT0MKFEL/">Über die Amazon-Wunschliste spenden</a></div></div></section>
+<div class="actions flex flex-wrap items-center"><a href="https://github.com/ZeroDot1/ZoomCraft/issues">Issues</a><a href="https://github.com/ZeroDot1/ZoomCraft/pulls">Pull Requests</a><a href="https://www.amazon.de/hz/wishlist/ls/WRMQJT0MKFEL/">Spenden</a></div></div></section>
 <section class="split grid grid-cols-1 lg:grid-cols-[2fr_3fr]" id="build">
 <h2>Aus dem Quellcode bauen</h2><div>
 <p>Die Befehle sind für eine Linux- oder macOS-Shell gedacht. Beim ersten Build brauchst du Internet für die Werkzeuge. Die installierte Lupe läuft offline.</p>

@@ -12,6 +12,7 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.ServiceInfo;
 import android.graphics.SurfaceTexture;
+import android.hardware.display.DisplayManager;
 import android.os.Binder;
 import android.os.Handler;
 import android.os.IBinder;
@@ -31,7 +32,6 @@ public final class ZoomCraftService extends Service {
     private static final String KEY_CAMERA = "camera_id";
     private static final String KEY_ZOOM = "zoom";
     private static final String KEY_FILTER = "filter";
-    private static final String KEY_MIC = "mic_id";
     private static final String KEY_ROTATION_OFFSET = "rotation_offset_v2";
     private static final String KEY_MIRROR_X = "mirror_x_v2";
     private static final String KEY_ORIENTATION_TRANSFORM_V3 = "orientation_transform_v3";
@@ -56,6 +56,17 @@ public final class ZoomCraftService extends Service {
     private MagnifierEngine engine;
     private volatile LocalControlServer server;
     private android.view.OrientationEventListener orientation;
+    private DisplayManager displayManager;
+    private final DisplayManager.DisplayListener displayListener = new DisplayManager.DisplayListener() {
+        @Override public void onDisplayAdded(int displayId) { }
+        @Override public void onDisplayRemoved(int displayId) { }
+        @Override public void onDisplayChanged(int displayId) {
+            if (displayId == android.view.Display.DEFAULT_DISPLAY) {
+                refreshRotation();
+            }
+        }
+    };
+    private int quadrant = -1;
     private volatile Object activeSession;
     private volatile int layoutMode;
 
@@ -78,7 +89,7 @@ public final class ZoomCraftService extends Service {
     private volatile String selectedCamera;
     private volatile float zoom = 1f;
     private volatile MagnifierEngine.Filter filter = MagnifierEngine.Filter.NONE;
-    private int micDeviceId = -1;
+    private int micDeviceId = MicrophoneCapture.SYSTEM_DEFAULT;
     private int rotationOffset;
     private volatile boolean mirrorX;
     private volatile boolean frozen;
@@ -97,7 +108,7 @@ public final class ZoomCraftService extends Service {
         } catch (IllegalArgumentException ignored) {
             filter = MagnifierEngine.Filter.NONE;
         }
-        micDeviceId = prefs.getInt(KEY_MIC, -1);
+        if (prefs.contains("mic_id")) prefs.edit().remove("mic_id").apply();
         if (!prefs.getBoolean(KEY_ORIENTATION_TRANSFORM_V3, false)) {
             // Previous releases applied Camera2's clockwise values directly as OpenGL
             // counterclockwise angles and allowed automatic front-camera mirroring. Reset
@@ -150,14 +161,24 @@ public final class ZoomCraftService extends Service {
             }
         });
         setLayoutMode(prefs.getInt("layout", 0));
+        displayManager = (DisplayManager) getSystemService(DISPLAY_SERVICE);
+        if (displayManager != null) displayManager.registerDisplayListener(displayListener, ui);
         orientation = new android.view.OrientationEventListener(this) {
-            private int quadrant = -1;
             @Override public void onOrientationChanged(int degrees) {
-                if (degrees < 0 || engine == null) return;
+                if (engine == null) return;
+                // Flat on a reading stand, the sensor cannot tell which edge is up.
+                if (degrees < 0) {
+                    if (quadrant >= 0) {
+                        quadrant = -1;
+                        engine.setDeviceAngle(-1);
+                    }
+                    return;
+                }
                 int next = ((degrees + 45) / 90) % 4;
                 if (next != quadrant && Math.abs(degrees - Math.round(degrees / 90f) * 90) < 35) {
                     quadrant = next;
                     engine.setDeviceAngle(next * 90);
+                    engine.refreshRotation();
                 }
             }
         };
@@ -165,7 +186,6 @@ public final class ZoomCraftService extends Service {
         engine.setFilter(filter);
         engine.setRotationOffset(rotationOffset);
         engine.setMirrorX(mirrorX);
-        if (micDeviceId != -1) engine.setMicrophoneDevice(micDeviceId);
         engine.setAudioSink(data -> {
             LocalControlServer s = server;
             if (s != null) s.audio(data);
@@ -272,6 +292,23 @@ public final class ZoomCraftService extends Service {
         if (engine != null) engine.freeze(value);
     }
 
+    private boolean saving;
+
+    void saveStill(java.util.function.Consumer<Boolean> done) {
+        if (saving || !frozen || engine == null) {
+            done.accept(false);
+            return;
+        }
+        saving = true;
+        engine.readStill(image -> new Thread(() -> {
+            boolean success = image != null && StillImage.write(getContentResolver(), image);
+            ui.post(() -> {
+                saving = false;
+                done.accept(success);
+            });
+        }, "ZoomCraft-PNG").start());
+    }
+
     void setFrozenTransform(float zoom, float panX, float panY) {
         if (engine != null) engine.setFrozenTransform(zoom, panX, panY);
     }
@@ -287,7 +324,6 @@ public final class ZoomCraftService extends Service {
 
     void setMicrophoneDevice(int id) {
         micDeviceId = id;
-        prefs.edit().putInt(KEY_MIC, id).apply();
         if (engine != null) engine.setMicrophoneDevice(id);
     }
 
@@ -340,6 +376,8 @@ public final class ZoomCraftService extends Service {
                     if (server == fresh) {
                         serverUrls = urls;
                         if (video) {
+                            quadrant = -1;
+                            engine.setDeviceAngle(-1);
                             orientation.enable();
                             startCameraIfPermitted();
                             engine.setJpegEnabled(true);
@@ -408,6 +446,7 @@ public final class ZoomCraftService extends Service {
     private void handleRemoteCommand(String command, String value) {
         switch (command) {
             case "zoom":
+                if (frozen) return;
                 try {
                     setZoom(Float.parseFloat(value));
                 } catch (NumberFormatException ignored) {
@@ -426,6 +465,7 @@ public final class ZoomCraftService extends Service {
                 setTorch(Boolean.parseBoolean(value));
                 break;
             case "cameraId":
+                if (frozen) return;
                 selectCamera(value);
                 break;
             case "layout":
@@ -493,6 +533,10 @@ public final class ZoomCraftService extends Service {
 
     @Override
     public void onDestroy() {
+        if (displayManager != null) {
+            displayManager.unregisterDisplayListener(displayListener);
+            displayManager = null;
+        }
         stopServer();
         if (engine != null) {
             engine.close();

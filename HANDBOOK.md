@@ -21,7 +21,7 @@ Camera selection targets the largest advertised preview within 1,920 pixels on t
 
 ## Privacy
 
-The server is off at launch. Local magnification needs no network. No media files, media logs, ad services, analytics, remote fonts or runtime downloads are used. A frozen image, the latest encoded frame and audio buffers live in memory. Camera ID, zoom, filter, rotation, mirroring, input ID, network orientation, control size and notification prompt state are local preferences. The browser stores its own control size in local storage. A successful start copies the full LAN address including port to the Android clipboard. External project and donation links leave the app only when selected.
+The server is off at launch. Local magnification needs no network. Only the Save PNG button on the phone saves a still image to the gallery. Audio and video are never saved. There are no media logs, ad services, analytics, remote fonts or runtime downloads. A frozen image, the latest encoded frame and audio buffers live in memory. Camera ID, zoom, filter, rotation, mirroring, network orientation, control size and notification prompt state are local preferences. The browser stores its own control size in local storage. A successful start copies the full LAN address including port to the Android clipboard. External project and donation links leave the app only when selected.
 
 | Android permission | Purpose |
 |---|---|
@@ -33,6 +33,14 @@ The server is off at launch. Local magnification needs no network. No media file
 | POST_NOTIFICATIONS | Show server status and the stop action. If denied, stop in the app |
 
 No accessibility service reads other apps. No storage permission is requested. Android can interrupt foreground work, for example after a force stop. The server does not restart automatically. After an address change, stop and start it again.
+
+### Still images and the default microphone
+
+Freeze frame shows Live view and Save PNG side by side. The graphics thread reads the frozen texture before JPEG encoding. The file contains the entire frame at the selected preview resolution with the active filter, rotation and mirroring. Additional digital zoom and pan affect viewing only. Saving does not trigger a new full-sensor photo. A background worker publishes the PNG through MediaStore in Pictures/ZoomCraft. Gallery software may sync this folder according to device settings. The server exposes no save command or gallery access.
+
+The Android default microphone is preselected at startup. Sharing remains off. Capture binds to the first actual input route and stops if the route changes. A different choice only lasts for the current service session.
+
+Browser navigation jumps to each group of controls. On large windows the side panel scrolls independently of the picture. Rotate this view 180°, frozen image zoom and panning affect only the current tab.
 
 ## LAN protocol
 

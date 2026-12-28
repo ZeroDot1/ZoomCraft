@@ -14,6 +14,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="flex flex-wrap items-center"><div class="brand flex flex-wrap items-center"><img src="icon.svg" width="48" height="48" alt="">ZoomCraft</div>
 <a class="order-0 lg:order-1" href="de.html" lang="de">Deutsch</a><nav class="flex flex-wrap items-center"><a href="#guide">Guide</a><a href="#lan">Big screen</a>
+<a href="#specs">Tech specs</a>
 <a href="#help">Contribute</a></nav></header>
 <main id="main">
 <section class="hero grid grid-cols-1 lg:grid-cols-[1.1fr_1fr]">
@@ -37,7 +38,8 @@
 <figure><a href="screens/en-server.png"><img width="1080" height="2400" src="screens/en-server.png" alt="Server turned off. Camera and microphone have separate checkboxes."></a><figcaption>Server turned off. Camera and microphone have separate checkboxes.</figcaption></figure>
 </div></section>
 <section class="split grid grid-cols-1 lg:grid-cols-[2fr_3fr]" id="why"><h2>Why I build ZoomCraft</h2><div>
-<p>In my experience, many electronic magnifiers funded by statutory health insurers in Germany fall short in everyday use. I see this as a serious problem. When you read a letter at high magnification, you still need to find the start of the next line.</p>
+<p>I developed ZoomCraft because I believe all electronic magnifiers paid for by statutory health insurers in Germany are too expensive. In my view, these excessive prices rip off most people with disabilities. That is why I want everyone to be able to use this magnifier for free.</p>
+<p>Ease of use matters to me, too. When you read a letter at high magnification, you still need to find the start of the next line.</p>
 <p>The German National Association of Statutory Health Insurance Funds describes how small screens limit the amount of visible text at high magnification in its <a href="https://www.gkv-spitzenverband.de/media/dokumente/krankenversicherung/hilfsmittel/fortschreibungen_aktuell/2025_02/2025_02_20_Fortschreibung_Produktgruppe_25_Sehhilfen.pdf#page=175" hreflang="de">directory of visual aids (German PDF)</a>.</p>
 <p>I want people with low vision to have a free alternative. Use your phone as a magnifier on the go. At home, move the page to a larger screen and choose the colours and magnification that work for you.</p>
 <p>— <a href="https://github.com/ZeroDot1">ZeroDot1</a></p></div></section>
@@ -58,21 +60,57 @@
 <section class="split grid grid-cols-1 lg:grid-cols-[2fr_3fr]" id="guide"><h2>Start reading</h2><div><ol>
 <li>Allow camera access. Hold the phone above the text. If the letters blur, move back a little and choose Focus centre.</li>
 <li>Adjust zoom with the slider. Under Filters, try White on black to reduce glare. Freeze the image to read it at a more comfortable angle.</li>
-<li>Open navigation to enlarge the controls. With TalkBack, swipe between controls and double-tap to activate. Use the slider and direction buttons to explore a frozen image.</li></ol>
+<li>Open navigation to enlarge the controls. With TalkBack, swipe between controls and double-tap to activate. Drag the magnified still or use the zoom slider’s TalkBack actions. Use Save PNG to save the complete filtered image to Pictures/ZoomCraft.</li></ol>
 <details><summary>Open from the accessibility button</summary>
 <p>Open accessibility settings from the app menu. Assign ZoomCraft to the accessibility shortcut. Android determines the position of the button. Alternatively edit Quick Settings and add the ZoomCraft tile.</p></details></div></section>
 <section class="split grid grid-cols-1 lg:grid-cols-[2fr_3fr]" id="lan"><h2>Read on a larger screen</h2><div>
 <p class="warning">Use a trusted private network only. There is no password or encryption. Anyone on the LAN can see and control shared video and turn on or hear a permitted microphone.</p>
 <ol><li>Place the phone on a stable stand above the page. Connect both devices to the same network.</li>
-<li>Under Server, choose camera, microphone with input device, both or neither. Set image orientation and start the server.</li>
-<li>Open the displayed address including the port in your browser. The microphone switch affects everyone. Listen here controls only your browser.</li>
+<li>Under Server, choose camera, microphone, both or neither. The default microphone is preselected. You can choose a different input. Set image orientation and start the server.</li>
+<li>Open the displayed address including the port in your browser. The microphone switch affects everyone. Listen here controls only your browser. Select Streams to copy player addresses. If the image is upside down, use Rotate this view 180°.</li>
 <li>Stop the server on the phone or in the notification when finished. Closing the browser leaves the server running.</li></ol>
 <details><summary>mpv &amp; VLC</summary><p>Copy the full stream address from the web controls. In VLC open a network stream. For mpv use <code>mpv "URL"</code>.</p>
 <ul><li><code>/live.mkv</code> · Picture and sound</li><li><code>/audio.wav</code> · Audio only</li><li><code>/stream</code> · Video only</li></ul></details>
-<details><summary>Privacy</summary><p>The magnifier works offline. Settings stay on the phone. ZoomCraft does not store images or audio. A receiving device can record the stream. External links open only when selected.</p></details></div></section>
+<details><summary>Privacy</summary><p>The magnifier works offline. Settings stay on the phone. Only the Save PNG button on the phone saves a still image to the gallery. Audio and video are never saved. A receiving device can record the stream. External links open only when selected.</p></details></div></section>
+<section id="specs" class="split grid grid-cols-1 lg:grid-cols-[2fr_3fr]">
+<div><h2>Technical specifications</h2>
+<p>Camera modes depend on the phone. Resolution and frame rate are targets, not guaranteed measurements.</p>
+<a href="#build">Build instructions</a></div><div>
+<details open><summary>Camera and magnification</summary><dl>
+<dt>Camera selection</dt><dd>Android Camera2 with logical cameras and exposed physical lenses. IDs vary by phone.</dd>
+<dt>Preview resolution</dt><dd>The largest advertised format within 2,073,600 pixels and a 1,920-pixel long edge. Typically 1920 × 1080 or 1080 × 1920. If none fits, the first advertised format is tried.</dd>
+<dt>Live zoom</dt><dd>1× to 16× in 0.1× slider steps. Camera zoom first, then digital scaling. Digital scaling adds no new image detail.</dd>
+<dt>Focus and light</dt><dd>Focus on the centre or tap a point. Continuous autofocus resumes after three seconds on supported lenses. Fixed-focus cameras cannot refocus. Torch requires a flash.</dd>
+<dt>Frozen frame</dt><dd>Additional 1× to 10× viewing zoom. The phone can export a lossless PNG from the frozen texture before JPEG compression. It keeps the filter, rotation and mirroring, without the viewing crop. This uses the preview resolution, not a new full-resolution photo.</dd>
+</dl></details>
+<details><summary>Image processing and all 18 views</summary><dl>
+<dt>Graphics pipeline</dt><dd>Camera2 → SurfaceTexture → OpenGL ES 2.0. GLSL shaders use weighted brightness, smooth contrast transitions, 3 × 3 Sobel edge detection and four-neighbour sharpening depending on the selected mode.</dd>
+<dt>Views</dt><dd>Original, Invert, Yellow on black, Black on yellow, Blue on yellow, Yellow on blue, Green on black, Red on black, High contrast, Warm amber, Edge enhancement, Grayscale, Colored edges, White on black, Cyan on black, Gold on navy, Sharp text, Soft negative.</dd>
+<dt>Orientation</dt><dd>Follow phone, portrait or landscape for network video. Rotate in 90° steps or mirror horizontally. The 180° browser correction affects only that tab.</dd>
+</dl></details>
+<details><summary>Stream formats and bandwidth</summary><dl>
+<dt><code>/stream</code></dt><dd>Video only. HTTP multipart MJPEG, JPEG quality 95/100, minimum 33 ms between encoding attempts. Up to about 30 frames/s. When busy, the encoder skips frames.</dd>
+<dt><code>/audio.wav</code></dt><dd>Audio only. Live WAV with no fixed duration. Signed linear PCM, little-endian, 16,000 Hz, mono, 16 bit. Raw payload 32,000 bytes/s or 256 kbit/s per listener.</dd>
+<dt><code>/live.mkv</code></dt><dd>Matroska with Motion JPEG and PCM, millisecond time base. Requires both sources. Turning off the microphone ends this stream. Reopen it after restarting audio.</dd>
+<dt><code>/audio</code></dt><dd>Binary PCM via WebSocket for the browser. AudioRecord reads up to 640 bytes per block (20 ms). Each listener has a six-block queue. A full queue discards the oldest block.</dd>
+<dt>Video bandwidth example</dt><dd>A frame of 100 kB at 20 frames/s requires 16 Mbit/s per viewer before protocol overhead. This is a calculation. Actual JPEG sizes vary with the image and filter.</dd>
+</dl></details>
+<details><summary>LAN control and limits</summary><dl>
+<dt>Connection</dt><dd>TCP port 8765 on private IPv4 interfaces, including eligible VPNs. HTTP and WebSocket traffic has no encryption or authentication. Never forward the port to the internet.</dd>
+<dt>Control API</dt><dd>GET /state returns JSON. GET /cameras lists IDs when video is enabled. POST /control accepts one URL-encoded command per request from the same HTTP origin.</dd>
+<dt>Limits</dt><dd>12 simultaneous TCP connections shared across all clients. One tab may use several. 8 KiB request headers, 512 bytes per control body, 40 accepted commands per one-second window across the server.</dd>
+</dl></details>
+<details><summary>Android, permissions and build</summary><dl>
+<dt>Package</dt><dd><code>org.zerodot1.zoomcraft</code> · AGPL-3.0-or-later · ZeroDot1</dd>
+<dt>Platform</dt><dd>Android 17 or newer. Minimum and target API 37. Compile SDK 37.2, Build Tools 37.0.0, Java 17, Android Gradle Plugin 9.4.1. No external runtime libraries.</dd>
+<dt>Accessibility</dt><dd>Android accessibility shortcut and Quick Settings tile. Adjustable controls from 100% to 250%. The app does not read other apps.</dd>
+<dt>Permissions</dt><dd>Camera for magnification, microphone for shared sound, local network and socket access for LAN use. Foreground service permissions keep the connection and shared sources active. Notifications provide a stop action. PNG export uses MediaStore without broad storage access.</dd>
+<dt>Verification</dt><dd>Android 17 x86_64 emulator. Preview and network image compared in portrait and both landscape directions. Real cameras, microphone routing, TalkBack and thermal behaviour require tests on the intended device.</dd>
+</dl></details>
+</div></section>
 <section class="split grid grid-cols-1 lg:grid-cols-[2fr_3fr]" id="help"><h2>Help improve the magnifier</h2>
 <div><p>ZoomCraft is developed by <a href="https://github.com/ZeroDot1">ZeroDot1</a>. Issues, pull requests and donations are welcome. Tell us which device, screen reader and settings you used. Please omit private images and addresses.</p>
-<div class="actions flex flex-wrap items-center"><a href="https://github.com/ZeroDot1/ZoomCraft/issues">Issues</a><a href="https://github.com/ZeroDot1/ZoomCraft/pulls">Pull Requests</a><a href="https://www.amazon.de/hz/wishlist/ls/WRMQJT0MKFEL/">Donate via Amazon wishlist</a></div></div></section>
+<div class="actions flex flex-wrap items-center"><a href="https://github.com/ZeroDot1/ZoomCraft/issues">Issues</a><a href="https://github.com/ZeroDot1/ZoomCraft/pulls">Pull Requests</a><a href="https://www.amazon.de/hz/wishlist/ls/WRMQJT0MKFEL/">Donate</a></div></div></section>
 <section class="split grid grid-cols-1 lg:grid-cols-[2fr_3fr]" id="build">
 <h2>Build from source</h2><div>
 <p>These commands use a Linux or macOS shell. The first build needs internet access to obtain tools. The installed magnifier works offline.</p>

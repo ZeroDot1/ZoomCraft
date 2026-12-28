@@ -7,69 +7,105 @@
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--lime:#baff00;font:100%/1.45 system-ui,sans-serif;background:black;color:white}
-body{margin:0 auto;max-width:128rem;padding:1rem}
-header,footer,.row{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
-header{margin-bottom:1rem}h1,h2,p{margin:0}h1{font-size:1.35rem;margin-right:auto}h2{font-size:1.1rem}
-main{display:grid;grid-template-columns:minmax(0,1fr) min(23rem,38%);gap:1.3rem}
-aside,section,details{display:grid;align-content:start;gap:.8rem;min-width:0}
-section,details,footer{border-top:1px solid #666;padding:1rem 0}
-#stage{display:grid;place-items:center;position:relative;background:black;border:1px solid #666;border-radius:1rem;height:calc(100dvh - 7rem);overflow:hidden;position:sticky;top:.5rem}
+body{margin:0;padding:clamp(.5rem,1vw,1rem);overflow-wrap:anywhere}
+header,footer,.row,nav{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+header{margin-bottom:.65rem}
+h1,h2,p{margin:0}h1{font-size:1.28rem;margin-right:auto}h2{font-size:1.1rem}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(20rem,24vw,29rem);gap:1rem;min-height:0}
+aside,section,details{display:grid;align-content:start;gap:.5rem;min-width:0}
+aside{padding:0 .45rem .45rem;scroll-padding:.5rem}
+section,details,footer{border-top:1px solid #666;padding:.7rem 0}
+#stage{display:grid;place-items:center;position:relative;background:black;border:1px solid #666;border-radius:1rem;overflow:hidden;min-height:0}
 #stage:fullscreen{height:100%;border:0}
-#view{width:100%;height:100%;object-fit:contain;position:absolute}
+#view{width:100%;height:100%;object-fit:contain;position:absolute;transform-origin:center}
 #exit{position:absolute;bottom:.6rem;right:.6rem}
-#stage:not(:fullscreen) #exit,[hidden]{display:none!important}
-button,input,select,summary{font:inherit;min-height:max(44px,2.7rem);max-width:100%;accent-color:var(--lime);cursor:pointer}
-button,select{background:black;color:white;border:1px solid #999;border-radius:.65rem;padding:.45rem .8rem}
-.row>*{flex:1 1 auto}button:hover,select:hover{border-color:var(--lime)}
-button:disabled,fieldset:disabled button{color:#aaa;border-color:#555;cursor:default}
+#stage:not(:fullscreen) #exit,[hidden],#feedback:empty{display:none!important}
+button,input,select,summary,nav a{font:inherit;min-height:max(44px,2.7rem);max-width:100%;accent-color:var(--lime);cursor:pointer}
+button,select,nav a{background:black;color:white;border:1px solid #999;border-radius:.65rem;padding:.4rem .7rem;white-space:normal}
+nav a{display:flex;align-items:center;font-weight:600;text-decoration:none}
+.row>*{flex:1 1 auto;min-width:0}button:hover,select:hover,nav a:hover{border-color:var(--lime)}
+button:disabled{color:#aaa;border-color:#555;cursor:default}
 button[aria-pressed=true],#focus:enabled{color:black;background:var(--lime);border-color:var(--lime)}
-a,output,summary,#status{color:var(--lime)}a{overflow-wrap:anywhere;text-underline-offset:.2em}
-:focus-visible{outline:4px solid #ffbd52;outline-offset:3px}
-input,select{width:100%}input{margin:0}output{float:right}
-#warning{padding:1rem 0;color:#ffdf80}details p{margin-block:.6rem}
-footer{gap:1rem}#idle{padding:2rem;text-align:center}
-@media(max-width:54rem){main{grid-template-columns:100%}#stage{height:48dvh;position:relative;top:auto}}
+a,output,summary,#status{color:var(--lime)}a{text-underline-offset:.2em}
+:focus-visible{outline:3px solid #ffbd52;outline-offset:2px}
+input,select{width:100%;min-width:0}input{margin:0}output{float:right}
+#warning{padding:.75rem 0;color:#ffdf80}details p{margin-block:.45rem}
+footer{gap:1rem}#idle{padding:1rem;text-align:center}
+#streams a{display:block;user-select:all}
+#streams button{min-height:44px;margin-top:.3rem}
+#pan{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
+#pan button{min-width:0}
+@media(min-width:55rem) and (min-height:30rem){
+ body{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr)}
+ aside{overflow:auto;scrollbar-color:#baff00 #222}
+}
+@media(max-width:54.999rem),(max-height:29.999rem){
+ main{grid-template-columns:100%;gap:.6rem}
+ #stage{height:clamp(10rem,46dvh,36rem)}
+ #stage:has(#view[hidden]){height:auto}
+ aside{padding:.3rem}
+}
+@media(max-width:36rem){
+ header{gap:.4rem}header img{width:32px;height:32px}
+ nav{order:1;width:100%}nav a{flex:auto;justify-content:center}
+ #status{font-size:.92rem}
+}
+@media(orientation:landscape) and (max-height:30rem) and (min-width:40rem){
+ main{grid-template-columns:minmax(0,1fr) min(42%,22rem)}
+ #stage{height:calc(100dvh - 1rem);position:sticky;top:.5rem}
+}
+html.large main{grid-template-columns:100%}
+html.large body{display:block;height:auto}
+html.large #stage:not(:fullscreen){height:45dvh;position:relative}
+html.large aside{overflow:visible}
 </style>
 <header><img src="/icon.svg" width="44" height="44" alt=""><h1>ZoomCraft</h1>
+<nav><a id="jump" href="#picture" data-de="Lupe">Magnifier</a><a href="#audio" data-de="Ton">Audio</a>
+<a href="#streams">Streams</a><a href="#settings" data-de="Einstellungen">Settings</a></nav>
 <span role="status" id="status">…</span><button id="lang" lang="de">Deutsch</button></header>
 <main>
 <div id="stage"><img hidden id="view" alt="Camera"><p id="idle" data-de="Kamera am Smartphone freigeben.">Share the camera on your phone.</p>
 <button id="exit" data-de="Vollbild beenden">Exit full screen</button></div>
-<aside>
-<section id="picture" hidden>
+<aside tabindex="0" aria-label="ZoomCraft">
+<section id="picture" tabindex="-1" hidden>
 <h2 data-de="Lupe">Magnifier</h2>
-<label for="zoom">Zoom <output id="factor" for="zoom"></output></label>
+<label for="zoom"><span id="zoomName">Zoom</span> <output id="factor" for="zoom"></output></label>
 <input id="zoom" type="range" min="1" max="16" step=".1" value="1">
+<div id="pan" hidden>
+<button id="left" data-de="← Links">← Left</button><button id="right" data-de="Rechts →">Right →</button>
+<button id="up" data-de="↑ Oben">↑ Up</button><button id="down" data-de="↓ Unten">↓ Down</button>
+</div>
 <div class="row"><button id="focus" data-de="Mitte fokussieren">Focus centre</button><button id="freeze" data-de="Standbild">Freeze</button>
 <button id="torch" data-de="Licht">Torch</button></div>
 <label for="filter">Filter</label><select id="filter"></select>
 <div class="row"><button id="rotate" data-de="90° drehen">Rotate 90°</button><button id="mirror" data-de="Spiegeln">Mirror</button>
 <button id="full" data-de="Vollbild">Full screen</button></div>
+<button id="invertView" aria-pressed="false" data-de="Nur hier um 180° drehen">Rotate this view 180°</button>
 <label for="layout" data-de="Bildausrichtung im Netzwerk">Network video orientation</label>
 <select id="layout"><option value="0" data-de="Dem Smartphone folgen">Follow phone</option><option value="1" data-de="Hochformat">Portrait</option><option value="2" data-de="Querformat">Landscape</option></select>
 <label for="cameraId" data-de="Kamera">Camera</label><select id="cameraId"></select>
 </section>
-<section>
+<section id="audio" tabindex="-1">
 <h2 data-de="Ton">Audio</h2>
 <p id="permission" data-de="Mikrofon am Smartphone freigeben.">Allow microphone access on your phone.</p>
 <div class="row"><button disabled id="mic" aria-pressed="false" data-de="Mikrofon">Microphone</button>
 <button disabled id="listen" aria-pressed="false" data-de="Hier mithören">Listen here</button></div>
 <p role="status" id="feedback"></p>
 </section>
-<details open><summary data-de="Streams für mpv und VLC">Streams for mpv and VLC</summary>
+<details id="streams" tabindex="-1" open><summary data-de="Streams für mpv und VLC">Streams for mpv and VLC</summary>
 <p data-de="Adresse kopieren und im Player als Netzwerkstream öffnen. Für Bild mit Ton beide Quellen einschalten.">Copy an address and open it as a network stream in your player. Enable both sources for video with sound.</p>
 <p id="none" data-de="Keine Quelle aktiv.">No source active.</p>
 <p id="mixed"><strong data-de="Bild und Ton">Video and audio</strong><br><a href="/live.mkv"></a></p>
 <p id="sound"><strong data-de="Nur Ton">Audio only</strong><br><a href="/audio.wav"></a></p>
 <p id="video"><strong data-de="Nur Bild">Video only</strong><br><a href="/stream"></a></p>
-</details>
-<section><label for="size"><span data-de="Größe der Bedienelemente">Control size</span> <output id="percent" for="size"></output></label>
+<p id="copyStatus" role="status"></p></details>
+<section id="settings" tabindex="-1"><label for="size"><span data-de="Größe der Bedienelemente">Control size</span> <output id="percent" for="size"></output></label>
 <input id="size" type="range" min="100" max="250" step="any" value="100"></section>
-</aside>
-</main>
 <p id="warning" data-de="Unverschlüsselt, ohne Passwort. Alle im LAN können freigegebene Quellen ansehen, hören und steuern, auch das freigegebene Mikrofon einschalten. Zum Widerrufen den Server am Smartphone stoppen.">Unencrypted, no password. Anyone on this LAN can view, hear and control shared sources, including turning on the permitted microphone. Stop the server on your phone to revoke access.</p>
 <footer><a href="https://github.com/ZeroDot1">ZeroDot1</a><a href="https://github.com/ZeroDot1/ZoomCraft" data-de="Quellcode · Issues · Pull Requests">Source · Issues · Pull requests</a>
-<a href="https://www.amazon.de/hz/wishlist/ls/WRMQJT0MKFEL/" data-de="Spenden über die Amazon-Wunschliste">Donate via Amazon wishlist</a><a href="/license">AGPL-3.0+</a></footer>
+<a href="https://www.amazon.de/hz/wishlist/ls/WRMQJT0MKFEL/" data-de="Spenden">Donate</a><a href="/license">AGPL-3.0+</a></footer>
+</aside>
+</main>
 <script>
 'use strict';
 const el=id=>document.getElementById(id);
@@ -167,7 +203,55 @@ const filters=[
   "Weiches Negativ"
  ]
 ];
-for(const a of document.querySelectorAll('details a')) a.textContent=a.href;
+let magnification=1, panX=0, panY=0, upsideDown=false;
+const streamNames={mixed:['video and audio','Bild und Ton'],sound:['audio','Ton'],video:['video','Bild']};
+for(const a of document.querySelectorAll('#streams a')){
+ a.textContent=a.href;
+ const copy=document.createElement('button');
+ copy.type='button';
+ copy.dataset.en='Copy '+streamNames[a.parentElement.id][0]+' URL';
+ copy.dataset.de='Adresse kopieren · '+streamNames[a.parentElement.id][1];
+ copy.onclick=async()=>{
+  try{
+   if(navigator.clipboard)await navigator.clipboard.writeText(a.href);
+   else {
+    const range=document.createRange();
+    range.selectNodeContents(a);
+    const selection=window.getSelection();
+    selection.removeAllRanges();selection.addRange(range);
+    if(!document.execCommand('copy'))throw Error();
+   }
+   el('copyStatus').textContent=tr('Address copied','Adresse kopiert');
+  }catch{el('copyStatus').textContent=tr('Select the address and copy it manually.','Adresse auswählen und manuell kopieren.')}
+ };
+ a.after(copy);
+}
+document.querySelectorAll('nav a').forEach(a=>a.onclick=event=>{
+ event.preventDefault();
+ const target=document.querySelector(a.hash);
+ if(target.tagName==='DETAILS')target.open=true;
+ target.focus({preventScroll:true});
+ target.scrollIntoView({block:'start'});
+});
+function transform(){
+ const view=el('view');
+ const width=view.clientWidth, height=view.clientHeight;
+ const fit=Math.min(width/(view.naturalWidth||1),height/(view.naturalHeight||1));
+ const limitX=Math.max(0,((view.naturalWidth||0)*fit*magnification-width)/2);
+ const limitY=Math.max(0,((view.naturalHeight||0)*fit*magnification-height)/2);
+ panX=Math.max(-limitX,Math.min(limitX,panX));
+ panY=Math.max(-limitY,Math.min(limitY,panY));
+ view.style.transform='translate('+panX+'px,'+panY+'px) scale('+magnification+') rotate('+(upsideDown?180:0)+'deg)';
+ el('left').disabled=panX>=limitX;
+ el('right').disabled=panX<=-limitX;
+ el('up').disabled=panY>=limitY;
+ el('down').disabled=panY<=-limitY;
+}
+for(const [id,x,y] of [['left',1,0],['right',-1,0],['up',0,1],['down',0,-1]]){
+ el(id).onclick=()=>{panX+=x*el('view').clientWidth*.25;panY+=y*el('view').clientHeight*.25;transform()};
+}
+new ResizeObserver(transform).observe(el('stage'));
+el('invertView').onclick=()=>{upsideDown=!upsideDown;pressed('invertView',upsideDown);transform()};
 function language(){
  document.documentElement.lang=de?'de':'en';
  el('lang').textContent=tr('Deutsch','English');
@@ -177,6 +261,8 @@ function language(){
   item.textContent=de?item.dataset.de:item.dataset.en;
  }
  el('feedback').textContent='';
+ el('copyStatus').textContent='';
+ el('zoomName').textContent=state.frozen?tr('Still image zoom','Standbild vergrößern'):'Zoom';
  el('view').alt=tr('Magnified camera image','Vergrößertes Kamerabild');
  el('filter').replaceChildren(...filters.map(([id,en,german])=>new Option(tr(en,german),id)));
  if(state.filter) el('filter').value=state.filter;
@@ -191,6 +277,7 @@ el('lang').onclick=()=>{de=!de;language()};
 function resize(){
  const value=el('size').value;
  document.documentElement.style.fontSize=value+'%';
+ document.documentElement.classList.toggle('large',value>150);
  el('percent').value=Math.round(value)+'%';
  try{localStorage.setItem('size',value)}catch{}
 }
@@ -227,11 +314,18 @@ el('listen').onclick=async()=>{
  }catch{stopListening();error()}
 };
 function show(s){
+ if(!!state.frozen!==!!s.frozen){
+  clearTimeout(timer);
+  magnification=1;panX=panY=0;
+  el('zoom').max=s.frozen?10:16;
+  el('zoom').value=s.frozen?1:s.zoom;
+ }
  state=s;
+ el('jump').hidden=!s.video;
  for(const id of ['picture','view','video'])el(id).hidden=!s.video;
  el('idle').hidden=s.video;
  if(s.video&&!el('view').hasAttribute('src'))el('view').src='/stream';
- if(!s.video)el('view').removeAttribute('src');
+ if(!s.video&&el('view').hasAttribute('src'))el('view').removeAttribute('src');
  el('permission').hidden=s.allowed;
  el('mic').disabled=!s.allowed;
  el('listen').disabled=!s.mic;
@@ -240,9 +334,13 @@ function show(s){
  el('none').hidden=s.video||s.mic;
  if(!s.mic&&socket)stopListening();
  for(const id of ['mic','torch','freeze','mirror'])pressed(id,id==='freeze'?s.frozen:s[id]);
- for(const id of ['zoom','filter','cameraId','layout'])if(document.activeElement!==el(id))el(id).value=s[id];
+ for(const id of ['filter','cameraId','layout'])if(document.activeElement!==el(id)&&s[id]!=null)el(id).value=s[id];
+ if(!s.frozen&&s.zoom!=null&&document.activeElement!==el('zoom'))el('zoom').value=s.zoom;
  el('factor').value=el('zoom').value+'×';
- el('zoom').disabled=el('focus').disabled=!!s.frozen;
+ el('cameraId').disabled=el('focus').disabled=!!s.frozen;
+ el('zoomName').textContent=s.frozen?tr('Still image zoom','Standbild vergrößern'):'Zoom';
+ el('pan').hidden=!s.frozen;
+ transform();
 }
 async function poll(){
  try{
@@ -263,14 +361,14 @@ async function send(id,value){
   if(!res.ok)throw Error();
   el('feedback').textContent='';
   if(['torch','mic','freeze'].includes(id)){
-   state[id==='freeze'?'frozen':id]=value;
-   show(state);
+   show({...state,[id==='freeze'?'frozen':id]:value});
   }
  }catch{error()}
 }
 el('zoom').oninput=e=>{
  const value=e.target.value;
  el('factor').value=value+'×';
+ if(state.frozen){magnification=Number(value);transform();return}
  clearTimeout(timer);timer=setTimeout(()=>send('zoom',value),65);
 };
 for(const id of ['filter','cameraId','layout'])el(id).onchange=e=>send(id,e.target.value);
@@ -279,7 +377,7 @@ el('focus').onclick=()=>send('focus','center');
 el('rotate').onclick=()=>send('rotate',90);
 el('mirror').onclick=()=>send('mirror','toggle');
 el('view').onerror=()=>setTimeout(()=>el('view').removeAttribute('src'),1500);
-el('full').onclick=()=>el('stage').requestFullscreen().catch(error);
+el('full').onclick=async()=>{try{await el('stage').requestFullscreen()}catch{error()}};
 el('exit').onclick=()=>document.exitFullscreen();
 window.addEventListener('pagehide',stopListening);
 poll();

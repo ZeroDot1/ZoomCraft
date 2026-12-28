@@ -1,8 +1,8 @@
 Nutze dein Smartphone als Lupe. Vergrößere Schrift, halte das Bild an und verschiebe den Ausschnitt. Wähle aus 18 Ansichten, darunter hoher Kontrast, scharfe Schrift und weiches Negativ. Passe die Größe der Bedienelemente an. Starte ZoomCraft über die Bedienungshilfen oder die Schnelleinstellungen.
 
-Die Lupe arbeitet offline ohne Konto, Werbung oder Tracking. Zum Vergrößern brauchst du eine Kamera. ZoomCraft speichert weder Bilder noch Ton.
+Die Lupe arbeitet offline ohne Konto, Werbung oder Tracking. Zum Vergrößern brauchst du eine Kamera. Nur die Taste „PNG speichern“ am Smartphone speichert ein Standbild in der Galerie. Ton und Video werden nicht gespeichert.
 
-Über das lokale Netzwerk kannst du einen großen Bildschirm nutzen. Gib am Smartphone Kamera, Mikrofon, beides oder keine Quelle frei. Wähle für den Ton einen Mikrofoneingang. Öffne die Übertragung im Browser, in mpv oder VLC im selben Netz.
+Über das lokale Netzwerk kannst du einen großen Bildschirm nutzen. Gib am Smartphone Kamera, Mikrofon, beides oder keine Quelle frei. Das Standardmikrofon ist vorausgewählt. Du kannst den Eingang vor der Freigabe wechseln. Öffne die Übertragung im Browser, in mpv oder VLC im selben Netz.
 
 Nutze nur ein vertrauenswürdiges LAN. Die Übertragung ist unverschlüsselt und ohne Passwort. Alle im LAN können das freigegebene Bild steuern und das freigegebene Mikrofon einschalten oder mithören. Stoppe den Server am Smartphone, um den Zugriff zu beenden.
 

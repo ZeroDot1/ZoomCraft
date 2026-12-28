@@ -459,6 +459,10 @@ final class MagnifierEngine implements AutoCloseable {
         gpu.setFrozen(value);
     }
 
+    void readStill(Consumer<android.graphics.Bitmap> result) {
+        gpu.readStill(result);
+    }
+
     void setFrozenTransform(float zoom, float panX, float panY) {
         gpu.setFrozenTransform(zoom, panX, panY);
     }

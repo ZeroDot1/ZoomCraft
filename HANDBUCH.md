@@ -21,7 +21,7 @@ Die Kamera nutzt möglichst viele Pixel innerhalb von 1.920 Pixeln an der langen
 
 ## Datenschutz
 
-Der Server ist beim ersten Start aus. Die Lupe funktioniert ohne Netz. ZoomCraft speichert keine Mediendateien oder Medienprotokolle. Werbung, Analysewerkzeuge, externe Schriftarten und Downloads zur Laufzeit entfallen. Standbild, letztes kodiertes Bild und Audiopuffer liegen im Arbeitsspeicher. Kamera-ID, Zoom, Filter, Drehung, Spiegelung, Eingangs-ID, Netzwerkausrichtung, Bediengröße und der Status der Benachrichtigungsabfrage bleiben in lokalen Einstellungen. Der Browser speichert seine Bediengröße lokal. Nach erfolgreichem Serverstart kopiert die App die vollständige LAN-Adresse samt Port in die Android-Zwischenablage. Externe Projekt- und Spendenlinks öffnen sich nur durch Auswahl.
+Der Server ist beim ersten Start aus. Die Lupe funktioniert ohne Netz. Nur die Taste „PNG speichern“ am Smartphone speichert ein Standbild in der Galerie. Ton und Video werden nicht gespeichert. Mediendaten werden nicht protokolliert. Werbung, Analysewerkzeuge, externe Schriftarten und Downloads zur Laufzeit entfallen. Standbild, letztes kodiertes Bild und Audiopuffer liegen im Arbeitsspeicher. Kamera-ID, Zoom, Filter, Drehung, Spiegelung, Netzwerkausrichtung, Bediengröße und der Status der Benachrichtigungsabfrage bleiben in lokalen Einstellungen. Der Browser speichert seine Bediengröße lokal. Nach erfolgreichem Serverstart kopiert die App die vollständige LAN-Adresse samt Port in die Android-Zwischenablage. Externe Projekt- und Spendenlinks öffnen sich nur durch Auswahl.
 
 | Android-Berechtigung | Zweck |
 |---|---|
@@ -32,7 +32,15 @@ Der Server ist beim ersten Start aus. Die Lupe funktioniert ohne Netz. ZoomCraft
 | FOREGROUND_SERVICE_CAMERA, FOREGROUND_SERVICE_MICROPHONE | Freigegebene Quellen im Hintergrund weiterbetreiben |
 | POST_NOTIFICATIONS | Serverstatus und Stopp-Taste anzeigen. Bei Ablehnung in der App stoppen |
 
-ZoomCraft liest keine anderen Apps per Bedienungshilfendienst aus und benötigt keinen Speicherzugriff. Android kann den Dienst etwa beim erzwungenen Beenden unterbrechen. Er startet dann nicht automatisch neu. Nach einer Änderung der Netzwerkadresse den Server stoppen und neu starten.
+ZoomCraft liest keine anderen Apps per Bedienungshilfendienst aus und benötigt keine allgemeine Speicherberechtigung. Android kann den Dienst etwa beim erzwungenen Beenden unterbrechen. Er startet dann nicht automatisch neu. Nach einer Änderung der Netzwerkadresse den Server stoppen und neu starten.
+
+### Standbilder und Standardmikrofon
+
+Unter „Standbild“ stehen „Livebild“ und „PNG speichern“ direkt nebeneinander. Das Bild wird auf dem Grafik-Thread vor der JPEG-Kodierung ausgelesen. Die Datei enthält das vollständige eingefrorene Kamerabild in der gewählten Vorschauauflösung mit Filter, Drehung und Spiegelung. Die digitale Ausschnittvergrößerung und Verschiebung dienen nur der Ansicht. Es wird keine neue Aufnahme in der maximalen Fotoauflösung des Sensors ausgelöst. Die App schreibt im Hintergrund über MediaStore nach Pictures/ZoomCraft. Die Galerie kann diesen Ordner je nach Systemeinstellungen synchronisieren. Der Server bietet keinen Speicherbefehl und keinen Zugriff auf die Galerie.
+
+Beim Start ist das Android-Standardmikrofon vorausgewählt, die Freigabe bleibt ausgeschaltet. Die Aufnahme bindet sich an den ersten tatsächlich verwendeten Eingang und stoppt bei einem Gerätewechsel. Eine abweichende Auswahl gilt nur für die aktuelle Dienstsitzung.
+
+Im Browser führen die Sprunglinks direkt zu den Bediengruppen. In großen Fenstern scrollt die Seitenleiste unabhängig vom Bild. „Nur hier um 180° drehen“ sowie Vergrößern und Verschieben eines Standbilds wirken ausschließlich im aktuellen Tab.
 
 ## LAN-Protokoll
 

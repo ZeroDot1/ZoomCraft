@@ -434,8 +434,7 @@ final class GpuRenderer implements AutoCloseable {
         } else if (jpegEnabled && now - lastJpegMs >= 33 && encodingJpeg.compareAndSet(false, true)) {
             lastJpegMs = now;
             EGL14.eglMakeCurrent(eglDisplay, pbufferSurface, pbufferSurface, eglContext);
-            int angle = deviceAngle;
-            int rot = ((angle < 0 ? rotationDegrees : 360 - angle) + rotationOffset) % 360;
+            int rot = StreamRotation.degrees(deviceAngle, rotationDegrees, rotationOffset);
             boolean swapped = (Math.abs(texMatrix[0]) < Math.abs(texMatrix[1])) ^ (rot % 180 != 0);
             boolean portrait = swapped ? cameraW > cameraH : cameraH > cameraW;
             int mode = layoutMode;
@@ -475,7 +474,40 @@ final class GpuRenderer implements AutoCloseable {
         }
     }
 
+    void readStill(Consumer<Bitmap> result) {
+        if (closed || !glHandler.post(() -> {
+            Bitmap image = null;
+            try {
+                if (!closed && ready && frozen && cameraTexture.getTimestamp() != 0
+                        && EGL14.eglMakeCurrent(eglDisplay, pbufferSurface, pbufferSurface, eglContext)) {
+                    int rot = (rotationDegrees + rotationOffset) % 360;
+                    boolean swapped = (Math.abs(texMatrix[0]) < Math.abs(texMatrix[1])) ^ (rot % 180 != 0);
+                    int w = swapped ? cameraH : cameraW;
+                    int h = swapped ? cameraW : cameraH;
+                    if (Math.max(w, h) <= PBUFFER_W && (long) w * h * 4 <= pixelBuf.capacity()) {
+                        // Export the entire frozen texture, independent of screen size and viewing crop.
+                        drawQuad(w, h, true, rot, false);
+                        pixelBuf.rewind();
+                        GLES20.glReadPixels(0, 0, w, h, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, pixelBuf);
+                        if (GLES20.glGetError() == GLES20.GL_NO_ERROR) {
+                            image = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+                            image.copyPixelsFromBuffer(pixelBuf.rewind());
+                        }
+                    }
+                }
+            } catch (RuntimeException | OutOfMemoryError failure) {
+                if (image != null) image.recycle();
+                image = null;
+            }
+            result.accept(image);
+        })) result.accept(null);
+    }
+
     private void drawQuad(int w, int h, boolean flipY, int rot) {
+        drawQuad(w, h, flipY, rot, true);
+    }
+
+    private void drawQuad(int w, int h, boolean flipY, int rot, boolean viewing) {
         GLES20.glViewport(0, 0, w, h);
         GLES20.glClearColor(0f, 0f, 0f, 1f);
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT);
@@ -499,11 +531,12 @@ final class GpuRenderer implements AutoCloseable {
         if (flipY) {
             Matrix.scaleM(modelMatrix, 0, 1f, -1f, 1f);
         }
-        if (frozen && frozenZoom > 1f) {
+        if (viewing && frozen && frozenZoom > 1f) {
             Matrix.translateM(modelMatrix, 0, frozenPanX, frozenPanY, 0f);
             Matrix.scaleM(modelMatrix, 0, frozenZoom, frozenZoom, 1f);
         }
-        Matrix.scaleM(modelMatrix, 0, scaleX * extraZoom, scaleY * extraZoom, 1f);
+        float digitalScale = viewing ? extraZoom : 1f;
+        Matrix.scaleM(modelMatrix, 0, scaleX * digitalScale, scaleY * digitalScale, 1f);
         if (mirrorX) {
             Matrix.scaleM(modelMatrix, 0, -1f, 1f, 1f);
         }
