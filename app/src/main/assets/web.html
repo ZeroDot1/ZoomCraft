@@ -95,9 +95,9 @@ html.large aside{overflow:visible}
 <details id="streams" tabindex="-1" open><summary data-de="Streams für mpv und VLC">Streams for mpv and VLC</summary>
 <p data-de="Adresse kopieren und im Player als Netzwerkstream öffnen. Für Bild mit Ton beide Quellen einschalten.">Copy an address and open it as a network stream in your player. Enable both sources for video with sound.</p>
 <p id="none" data-de="Keine Quelle aktiv.">No source active.</p>
-<p id="mixed"><strong data-de="Bild und Ton">Video and audio</strong><br><a href="/live.mkv"></a></p>
-<p id="sound"><strong data-de="Nur Ton">Audio only</strong><br><a href="/audio.wav"></a></p>
-<p id="video"><strong data-de="Nur Bild">Video only</strong><br><a href="/stream"></a></p>
+<p id="mixed"><strong data-de="Bild und Ton">Video and audio</strong> · <span id="mixedState"></span><br><a href="/live.mkv">/live.mkv</a></p>
+<p id="sound"><strong data-de="Nur Ton">Audio only</strong> · <span id="soundState"></span><br><a href="/audio.wav">/audio.wav</a></p>
+<p id="video"><strong data-de="Nur Bild">Video only</strong> · <span id="videoState"></span><br><a href="/stream">/stream</a></p>
 <p id="copyStatus" role="status"></p></details>
 <section id="settings" tabindex="-1"><label for="size"><span data-de="Größe der Bedienelemente">Control size</span> <output id="percent" for="size"></output></label>
 <input id="size" type="range" min="100" max="250" step="any" value="100"></section>
@@ -252,6 +252,14 @@ for(const [id,x,y] of [['left',1,0],['right',-1,0],['up',0,1],['down',0,-1]]){
 }
 new ResizeObserver(transform).observe(el('stage'));
 el('invertView').onclick=()=>{upsideDown=!upsideDown;pressed('invertView',upsideDown);transform()};
+function streamStatus(){
+ const {video,mic}=state;
+ for(const [id,active] of Object.entries({video,sound:mic,mixed:video&&mic})){
+  const label=el(id+'State');
+  const message=!online?tr('Unknown','Unbekannt'):active?tr('Active','Aktiv'):tr('Off','Aus');
+  if(label.textContent!==message)label.textContent=message;
+ }
+}
 function language(){
  document.documentElement.lang=de?'de':'en';
  el('lang').textContent=tr('Deutsch','English');
@@ -267,6 +275,7 @@ function language(){
  el('filter').replaceChildren(...filters.map(([id,en,german])=>new Option(tr(en,german),id)));
  if(state.filter) el('filter').value=state.filter;
  connection(online);
+ streamStatus();
 }
 function connection(ok){
  online=ok;
@@ -322,15 +331,14 @@ function show(s){
  }
  state=s;
  el('jump').hidden=!s.video;
- for(const id of ['picture','view','video'])el(id).hidden=!s.video;
+ for(const id of ['picture','view'])el(id).hidden=!s.video;
  el('idle').hidden=s.video;
  if(s.video&&!el('view').hasAttribute('src'))el('view').src='/stream';
  if(!s.video&&el('view').hasAttribute('src'))el('view').removeAttribute('src');
  el('permission').hidden=s.allowed;
  el('mic').disabled=!s.allowed;
  el('listen').disabled=!s.mic;
- el('sound').hidden=!s.mic;
- el('mixed').hidden=!(s.mic&&s.video);
+ streamStatus();
  el('none').hidden=s.video||s.mic;
  if(!s.mic&&socket)stopListening();
  for(const id of ['mic','torch','freeze','mirror'])pressed(id,id==='freeze'?s.frozen:s[id]);

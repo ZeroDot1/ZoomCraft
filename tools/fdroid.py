@@ -17,15 +17,22 @@ if code < 1:
     raise SystemExit('Invalid version code')
 repo = 'https://github.com/ZeroDot1/ZoomCraft'
 print(f'''Categories:
+  - Accessibility
   - Reading
 License: AGPL-3.0-or-later
 AuthorName: ZeroDot1
 AuthorWebSite: https://github.com/ZeroDot1
+WebSite: https://zerodot1.github.io/ZoomCraft/
 SourceCode: {repo}
 IssueTracker: {repo}/issues
 
+AutoName: ZoomCraft
+
 RepoType: git
 Repo: {repo}.git
+Binaries: {repo}/releases/download/v%v/ZoomCraft-%v.apk
+
+AllowedAPKSigningKeys: 3ef2515babadc6c650e303e415d1760f906c67b0a4041b811b6153349fb3d4c1
 
 Builds:
   - versionName: {version}

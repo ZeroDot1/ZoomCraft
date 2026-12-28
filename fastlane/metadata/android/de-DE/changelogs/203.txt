@@ -1,0 +1,1 @@
+Die Weboberfläche zeigt alle drei Stream-Adressen mit Status an. Adressen können auch bei ausgeschalteter Kamera oder ausgeschaltetem Mikrofon kopiert werden.

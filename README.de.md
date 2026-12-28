@@ -1,5 +1,7 @@
 # ZoomCraft
 
+[Webseite](https://zerodot1.github.io/ZoomCraft/de.html) · [APK](https://github.com/ZeroDot1/ZoomCraft/releases/latest/download/ZoomCraft.apk)
+
 [English](README.md) · [Anleitung](docs/de.html) · [Technik und Prüfungen](HANDBUCH.md) · [Lizenz](LICENSE)
 
 **Kostenlose Android-Lupe für Menschen mit Sehbehinderung, entwickelt von [ZeroDot1](https://github.com/ZeroDot1).** Lies unterwegs ein Etikett, halte einen Brief als Standbild fest oder nutze dein Smartphone mit Halterung und großem Monitor als Bildschirmlesegerät.

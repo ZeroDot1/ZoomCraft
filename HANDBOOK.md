@@ -88,7 +88,7 @@ Before release, test real devices with front, back and fixed-focus lenses, a dis
 1. Use Java 17, Android SDK platform 37.2, Build Tools 37.0.0, AGP 9.4.1 and the included Gradle wrapper. SDK and build tool provisioning may need internet. With the build cache populated, use Gradle’s `--offline` option.
 2. Update only [VERSION](VERSION). Four numbers in the range 0–99 are folded in base 100 to produce the code. Verify it increases. Build and test. Install the debug build with `adb install -r app/build/outputs/apk/debug/app-debug.apk` on a test device.
 3. Inspect `app/build/outputs/apk/release/app-release-unsigned.apk`. This is an unsigned build and cannot be installed directly. Never commit signing material. The workflow builds on main and pull requests. Signing for GitHub happens separately in the release job.
-4. For F-Droid, make the source public when ready. From a clean release commit run `python3 tools/fdroid.py > /tmp/org.zerodot1.zoomcraft.yml`. Review the draft, its commit hash, licence, category and manual update policy. Store listings and screenshots live under fastlane/metadata/android. Check SDK availability and validate the recipe in fdroiddata before submitting a merge request. No inclusion or reproducible-build verification is implied. [Official submission guide](https://f-droid.org/en/docs/Submitting_to_F-Droid_Quick_Start_Guide/)
+4. From a clean release commit run `python3 tools/fdroid.py > /tmp/org.zerodot1.zoomcraft.yml`. Review the draft, its commit hash, licence, category and manual update policy. Store listings and screenshots live under fastlane/metadata/android. Check SDK availability and validate the recipe in fdroiddata before submitting a merge request. No inclusion or reproducible-build verification is implied. [Official submission guide](https://f-droid.org/en/docs/Submitting_to_F-Droid_Quick_Start_Guide/)
 
 ## Automated GitHub releases
 
@@ -98,10 +98,11 @@ A push to main that increases VERSION creates the tag `v<VERSION>` on the tested
 |---|---|
 | `ZoomCraft-<version>.apk` | Signed GitHub build for Android 17 or newer |
 | `ZoomCraft-<version>-unsigned.apk` | Unsigned copy for inspection or independent signing |
-| `SHA256SUMS.txt` | SHA-256 checksums for both APKs |
+| `ZoomCraft.apk` | Identical signed copy for direct website downloads |
+| `SHA256SUMS.txt` | SHA-256 checksums for all APK files |
 | `signature.txt` | Android apksigner verification report |
 
-Download both packages and checksums to an empty directory. Run `sha256sum -c SHA256SUMS.txt` and check the signed file with `apksigner verify --print-certs FILE.apk`. The GitHub signing certificate SHA-256 fingerprint is `3ef2515babadc6c650e303e415d1760f906c67b0a4041b811b6153349fb3d4c1`. APK checksums change with updates, while the certificate fingerprint remains stable. F-Droid, debug and personal builds can use different signatures. Uninstalling clears settings.
+Download all three APK files and checksums to an empty directory. Run `sha256sum -c SHA256SUMS.txt` and check the signed file with `apksigner verify --print-certs FILE.apk`. The GitHub signing certificate SHA-256 fingerprint is `3ef2515babadc6c650e303e415d1760f906c67b0a4041b811b6153349fb3d4c1`. APK checksums change with updates, while the certificate fingerprint remains stable. F-Droid, debug and personal builds can use different signatures. Uninstalling clears settings.
 
 A manual run of **Android Build & Release** on main verifies signing without tagging or publishing. The test artifact expires after three days. Investigate failures and retry the original run after resolving transient issues. Do not overwrite existing tags.
 

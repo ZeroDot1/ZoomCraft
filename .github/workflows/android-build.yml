@@ -129,6 +129,7 @@ jobs:
 
           grep -Fx "Number of signers: 1" publish/signature.txt
           grep -F "certificate SHA-256 digest: 3ef2515babadc6c650e303e415d1760f906c67b0a4041b811b6153349fb3d4c1" publish/signature.txt
+          cp "$apk" publish/ZoomCraft.apk
           (cd publish && sha256sum *.apk > SHA256SUMS.txt)
 
       - name: Upload signed test artifact on a manual run

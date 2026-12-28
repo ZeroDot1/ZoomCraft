@@ -1,5 +1,7 @@
 # ZoomCraft
 
+[Website](https://zerodot1.github.io/ZoomCraft/) · [APK](https://github.com/ZeroDot1/ZoomCraft/releases/latest/download/ZoomCraft.apk)
+
 [Deutsch](README.de.md) · [User guide](docs/index.html) · [Engineering and verification](HANDBOOK.md) · [License](LICENSE)
 
 **A free Android magnifier for people with low vision, developed by [ZeroDot1](https://github.com/ZeroDot1).** Read a label with your phone, freeze a letter to move closer, or use a stand and a large monitor as a reading station.

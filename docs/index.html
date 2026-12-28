@@ -45,7 +45,9 @@
 <p>— <a href="https://github.com/ZeroDot1">ZeroDot1</a></p></div></section>
 <section class="split grid grid-cols-1 lg:grid-cols-[2fr_3fr]" id="install"><h2>Get ZoomCraft</h2><div>
 <p>You need Android 17 or newer and a camera for magnification. ZoomCraft is being prepared for F-Droid. When the version number in <code>VERSION</code> increases on the main branch, GitHub Actions creates a release after checks pass.</p>
-<p><a class="cta" href="https://github.com/ZeroDot1/ZoomCraft/releases">Browse GitHub releases</a></p>
+<p><a class="cta" href="https://github.com/ZeroDot1/ZoomCraft/releases/latest/download/ZoomCraft.apk">Download signed APK</a></p>
+<p>ZoomCraft.apk is identical to the signed file with a version number. Both checksums are in SHA256SUMS.txt.</p>
+<p><a href="https://github.com/ZeroDot1/ZoomCraft/releases">Browse GitHub releases</a></p>
 <ol><li>Look under Assets in the newest release for <code>ZoomCraft-&lt;version&gt;.apk</code>. If there is no release or only a file ending in <code>-unsigned.apk</code>, a directly installable package is not yet available. Source archives are not apps.</li>
 <li>Download the signed APK and <code>SHA256SUMS.txt</code> from the same release. Compare the matching line with the output of <code>sha256sum ZoomCraft-*.apk</code> on your computer. Discard the file if the values differ.</li>
 <li>Open the verified APK on the phone. If prompted, allow installation only for the trusted app you are using. Revoke that permission afterwards. Do not bypass security warnings.</li></ol>
