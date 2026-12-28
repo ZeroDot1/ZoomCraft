@@ -1,0 +1,89 @@
+# ZoomCraft engineering handbook
+
+[User guide](README.md) · [Deutsch](HANDBUCH.md) · [Source tree](app/src/main/java/org/zerodot1/zoomcraft)
+
+## Architecture
+
+| Component | Responsibility |
+|---|---|
+| MainActivity | Camera preview, gesture alternatives, labelled buttons, permission requests, filters, settings, clipboard and licence |
+| MagnifierTile | Opens the magnifier from Quick Settings. The accessibility shortcut targets MainActivity directly |
+| ZoomCraftService | Binds the UI to the engine, manages preferences, foreground notification and LAN session |
+| MagnifierEngine | Camera2 IDs, logical and exposed physical cameras, size selection, torch, capture requests and focus |
+| GpuRenderer | OpenGL ES 2.0 preview, filter shaders, still image in memory, separate orientation and JPEG worker |
+| MicrophoneCapture | Explicit input selection, routing checks and mono PCM blocks |
+| LocalControlServer | Bounded HTTP server, browser controls, WebSocket audio and player endpoints |
+| LiveMatroska | Multiplexes JPEG and PCM into a live Matroska stream without a file or transcoder |
+
+The app uses platform APIs and Java. The website build is separate. Changing the order of the filter enum changes shader indices. Keep the enum, shader, swatches, localized labels and browser choices synchronized. The original modes retain their indices. Thresholds now have a narrow transition to reduce jagged edges. Additional modes are cyan on black, gold on navy, sharp text and soft negative.
+
+Camera selection targets the largest advertised preview within 1,920 pixels on the long side and a 1,920 × 1,080 pixel budget. If none fits, the engine tries the first advertised size. Network encoding uses JPEG quality 95 and targets at most about 30 frames per second. It drops work when the encoder is busy. Camera zoom is used first and the renderer scales beyond the camera limit. Digital enlargement cannot recover detail. Focus uses supported modes and returns to continuous focus where available. Fixed-focus lenses cannot refocus. Orientation, focus distance, available IDs, torch, throughput and thermal limits vary by device.
+
+## Privacy
+
+The server is off at launch. Local magnification needs no network. No media files, media logs, ad services, analytics, remote fonts or runtime downloads are used. A frozen image, the latest encoded frame and audio buffers live in memory. Camera ID, zoom, filter, rotation, mirroring, input ID, network orientation, control size and notification prompt state are local preferences. The browser stores its own control size in local storage. A successful start copies the full LAN address including port to the Android clipboard. External project and donation links leave the app only when selected.
+
+| Android permission | Purpose |
+|---|---|
+| CAMERA | Local preview and optionally shared video |
+| RECORD_AUDIO | Capture the selected input when microphone sharing is allowed |
+| INTERNET, ACCESS_LOCAL_NETWORK | Listen for browser and player connections on private IPv4 addresses |
+| FOREGROUND_SERVICE, FOREGROUND_SERVICE_CONNECTED_DEVICE, CHANGE_NETWORK_STATE | Keep a LAN session running, including sessions without media. The app does not change network settings |
+| FOREGROUND_SERVICE_CAMERA, FOREGROUND_SERVICE_MICROPHONE | Continue selected sources in the background |
+| POST_NOTIFICATIONS | Show server status and the stop action. If denied, stop in the app |
+
+No accessibility service reads other apps. No storage permission is requested. Android can interrupt foreground work, for example after a force stop. The server does not restart automatically. After an address change, stop and start it again.
+
+## LAN protocol
+
+**No authentication, no encryption.** Use a trusted private network. Binding includes eligible private IPv4 interfaces, potentially including VPNs. Never forward port 8765. Other participants may send commands, record or intercept media, or occupy connections. Host and origin checks do not establish identity. Stopping the server revokes access. Muting the microphone in the browser still permits another client to switch it on if the phone authorized it.
+
+| Method and path | Description |
+|---|---|
+| GET / | Embedded English/German web UI. The language initially follows the browser |
+| GET /icon.svg, /license | Local assets |
+| GET /state, /cameras | Current sharing flags and, when video is shared, controls and camera IDs |
+| GET /stream | Multipart JPEG. Receivers see the latest frame |
+| GET /audio | WebSocket binary PCM for the browser |
+| GET /audio.wav | Non-seekable WAV with unknown length, 16,000 Hz mono signed little-endian 16 bit |
+| GET /live.mkv | Live JPEG and PCM tracks, millisecond time base. Requires both sources |
+| POST /control | One URL-encoded key/value pair. Exact local HTTP origin required |
+
+Commands are `zoom` (1–16), `cameraId` (listed ID), `filter` (enum name), `freeze`, `torch`, `mic` (booleans), `rotate=90`, `mirror=toggle`, `focus=center` or normalized coordinates, and `layout` (0 follow, 1 portrait, 2 landscape). Video commands require video sharing. Only the phone grants microphone permission. A routing mismatch stops audio. Select the input again after disconnecting hardware.
+
+The server accepts 12 simultaneous connections, 8 KiB request headers, 512-byte control bodies and 40 accepted controls per one-second window. Each listener has a six-block audio queue. Slow consumers can lose audio and video. WAV length warnings are possible. VLC may reject the live Matroska header in its native demultiplexer and then use avformat. Reopen the player after changing aspect ratio or restarting audio. Use the separate streams if the player lacks a compatible decoder.
+
+## Verification
+
+Run the following at the project root. Host tests use synthetic data over loopback. FFmpeg tools are test dependencies only.
+
+```sh
+./gradlew clean assembleDebug assembleRelease lintDebug
+./gradlew :app:dependencies --configuration releaseRuntimeClasspath
+python3 tests/check_assets.py
+tests/streams.sh
+PLAYERS=yes tests/streams.sh
+```
+
+| Check | Observed during development |
+|---|---|
+| Gradle | Debug and unsigned release assembled. No release runtime dependencies. All four sharing modes were exercised in the emulator. Lint reported two spelling warnings about ZeroDot1 and a touch accessibility warning on the preview. The preview overrides performClick and has separate focus and pan controls. See the generated lint report under app/build/reports |
+| Android 17 x86_64 emulator | Launch, camera preview initialization, accessibility intent resolution, language switching, settings and server operation |
+| Emulator media probe | Portrait 1080 × 1920 and landscape 1920 × 1080, PCM at 16 kHz, microphone off/on and combined stream in background |
+| Synthetic streams | ffprobe identified the separate and combined tracks. mpv and VLC tested with dummy output. VLC used avformat fallback for Matroska |
+| Browser | Chrome at 320, 375, 430, 768 and 1280 CSS pixels. Both website languages, browser controls, microphone toggle and local playback. No third-party requests observed |
+
+Before release, test real devices with front, back and fixed-focus lenses, a disconnected microphone, rotation lock, revoked permissions and all four sharing modes. Test TalkBack, keyboard-only navigation, large system fonts, screen readers in multiple browsers, physical accessibility buttons and prolonged use. Check actual sound, latency and legibility with people with low vision. Emulator and automated tests do not establish accessibility conformance or universal device compatibility.
+
+## Release
+
+1. Use Java 17, Android SDK platform 37.2, Build Tools 37.0.0, AGP 9.4.1 and the included Gradle wrapper. SDK and build tool provisioning may need internet. With the build cache populated, use Gradle’s `--offline` option.
+2. Update only [VERSION](VERSION). Four numbers in the range 0–99 are folded in base 100 to produce the code. Verify it increases. Build and test. Install the debug build with `adb install -r app/build/outputs/apk/debug/app-debug.apk` on a test device.
+3. Inspect `app/build/outputs/apk/release/app-release-unsigned.apk`. This is an unsigned build and cannot be installed directly. Never commit signing material. The workflow builds on main and pull requests. A matching version tag prefixed with v creates a GitHub release containing the unsigned APK and checksum.
+4. For F-Droid, make the source public when ready. From a clean release commit run `python3 tools/fdroid.py > /tmp/org.zerodot1.zoomcraft.yml`. Review the draft, its commit hash, licence, category and manual update policy. Store listings and screenshots live under fastlane/metadata/android. Check SDK availability and validate the recipe in fdroiddata before submitting a merge request. No inclusion or reproducible-build verification is implied. [Official submission guide](https://f-droid.org/en/docs/Submitting_to_F-Droid_Quick_Start_Guide/)
+
+## Project website
+
+Open [index.html](docs/index.html) or serve locally with `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs`. Keep both languages aligned. For CSS changes use `npm --prefix tools/site ci --ignore-scripts` followed by `npm --prefix tools/site run build`. Commit the generated docs/site.css. Tailwind is a development tool with its [MIT notice](docs/Tailwind-LICENSE.txt). The static site loads local assets and system fonts only. Named external links are intentional. The LAN interface is packaged separately in app/src/main/assets.
+
+The Pages workflow skips private repositories. After making the repository public, choose **Settings → Pages → GitHub Actions** and run **Publish ZoomCraft website** on main. Subsequent changes to docs on main trigger publication. Only docs is uploaded. Expected URL after deployment is [zeroDot1.github.io/ZoomCraft](https://zerodot1.github.io/ZoomCraft/). Review hosting disclosures and contact details before publishing. [GitHub Pages documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="x-dns-prefetch-control" content="off">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZoomCraft · Free Android magnifier</title>
+<meta name="description" content="Use your Android phone as a magnifier. Read a letter, check a label or follow a whole page on a larger screen. Free, with no ads or account.">
+<link rel="alternate" hreflang="de" href="de.html">
+<link rel="icon" href="icon.svg"><link rel="stylesheet" href="site.css">
+<script defer src="demo.js"></script>
+<body class="bg-black font-sans text-white">
+<a class="skip" href="#main">Skip to content</a>
+<header class="flex flex-wrap items-center"><div class="brand flex flex-wrap items-center"><img src="icon.svg" width="48" height="48" alt="">ZoomCraft</div>
+<a class="order-0 lg:order-1" href="de.html" lang="de">Deutsch</a><nav class="flex flex-wrap items-center"><a href="#guide">Guide</a><a href="#lan">Big screen</a>
+<a href="#help">Contribute</a></nav></header>
+<main id="main">
+<section class="hero grid grid-cols-1 lg:grid-cols-[1.1fr_1fr]">
+<div><p class="eyebrow">Android 17+ · Offline magnifier</p>
+<h1>Read at your own size.</h1>
+<p>Use your Android phone as a magnifier. Read a letter, check a label or follow a whole page on a larger screen. Free, with no ads or account.</p>
+<div class="actions flex flex-wrap items-center"><a class="cta hover:brightness-110" href="#guide">Get started</a>
+<a href="#install">Installation</a></div></div>
+<figure><figcaption>Try a reading sample without a camera</figcaption>
+<div id="sample">Aa</div>
+<label for="size">Text size</label><output for="size">4×</output>
+<input id="size" type="range" min="1" max="9" value="4" step=".1">
+<label for="palette">Contrast</label>
+<select id="palette"><option value="#baff00/black">Lime on black</option>
+<option value="white/black">White on black</option>
+<option value="cyan/black">Cyan on black</option>
+<option value="#ffca44/#030826">Gold on navy</option></select></figure>
+</section>
+<section><h2>Inside the app</h2><p>Android 17 emulator · Select an image to enlarge.</p><div class="gallery grid grid-cols-1 md:grid-cols-3"><figure><a href="screens/en-menu.png"><img width="1080" height="2400" src="screens/en-menu.png" alt="Navigation with the control size slider and a shortcut to accessibility settings."></a><figcaption>Navigation with the control size slider and a shortcut to accessibility settings.</figcaption></figure>
+<figure><a href="screens/en-filters.png"><img width="1080" height="2400" src="screens/en-filters.png" alt="Filter list with text samples in contrasting colours."></a><figcaption>Filter list with text samples in contrasting colours.</figcaption></figure>
+<figure><a href="screens/en-server.png"><img width="1080" height="2400" src="screens/en-server.png" alt="Server turned off. Camera and microphone have separate checkboxes."></a><figcaption>Server turned off. Camera and microphone have separate checkboxes.</figcaption></figure>
+</div></section>
+<section class="split grid grid-cols-1 lg:grid-cols-[2fr_3fr]" id="why"><h2>Why I build ZoomCraft</h2><div>
+<p>In my experience, many electronic magnifiers funded by statutory health insurers in Germany fall short in everyday use. I see this as a serious problem. When you read a letter at high magnification, you still need to find the start of the next line.</p>
+<p>The German National Association of Statutory Health Insurance Funds describes how small screens limit the amount of visible text at high magnification in its <a href="https://www.gkv-spitzenverband.de/media/dokumente/krankenversicherung/hilfsmittel/fortschreibungen_aktuell/2025_02/2025_02_20_Fortschreibung_Produktgruppe_25_Sehhilfen.pdf#page=175" hreflang="de">directory of visual aids (German PDF)</a>.</p>
+<p>I want people with low vision to have a free alternative. Use your phone as a magnifier on the go. At home, move the page to a larger screen and choose the colours and magnification that work for you.</p>
+<p>— <a href="https://github.com/ZeroDot1">ZeroDot1</a></p></div></section>
+<section class="split grid grid-cols-1 lg:grid-cols-[2fr_3fr]" id="install"><h2>Get ZoomCraft</h2><div>
+<p>ZoomCraft is being prepared for F-Droid. There is no public release yet. The app needs Android 17 or newer and a camera for magnification.</p>
+<p>With repository access, open the project in Android Studio, connect your phone and select Run. Build instructions are in the README.</p>
+<a href="https://github.com/ZeroDot1/ZoomCraft">Project repository</a></div></section>
+<section class="split grid grid-cols-1 lg:grid-cols-[2fr_3fr]" id="guide"><h2>Start reading</h2><div><ol>
+<li>Allow camera access. Hold the phone above the text. If the letters blur, move back a little and choose Focus centre.</li>
+<li>Adjust zoom with the slider. Under Filters, try White on black to reduce glare. Freeze the image to read it at a more comfortable angle.</li>
+<li>Open navigation to enlarge the controls. With TalkBack, swipe between controls and double-tap to activate. Use the slider and direction buttons to explore a frozen image.</li></ol>
+<details><summary>Open from the accessibility button</summary>
+<p>Open accessibility settings from the app menu. Assign ZoomCraft to the accessibility shortcut. Android determines the position of the button. Alternatively edit Quick Settings and add the ZoomCraft tile.</p></details></div></section>
+<section class="split grid grid-cols-1 lg:grid-cols-[2fr_3fr]" id="lan"><h2>Read on a larger screen</h2><div>
+<p class="warning">Use a trusted private network only. There is no password or encryption. Anyone on the LAN can see and control shared video and turn on or hear a permitted microphone.</p>
+<ol><li>Place the phone on a stable stand above the page. Connect both devices to the same network.</li>
+<li>Under Server, choose camera, microphone with input device, both or neither. Set image orientation and start the server.</li>
+<li>Open the displayed address including the port in your browser. The microphone switch affects everyone. Listen here controls only your browser.</li>
+<li>Stop the server on the phone or in the notification when finished. Closing the browser leaves the server running.</li></ol>
+<details><summary>mpv &amp; VLC</summary><p>Copy the full stream address from the web controls. In VLC open a network stream. For mpv use <code>mpv "URL"</code>.</p>
+<ul><li><code>/live.mkv</code> · Picture and sound</li><li><code>/audio.wav</code> · Audio only</li><li><code>/stream</code> · Video only</li></ul></details>
+<details><summary>Privacy</summary><p>The magnifier works offline. Settings stay on the phone. ZoomCraft does not store images or audio. A receiving device can record the stream. External links open only when selected.</p></details></div></section>
+<section class="split grid grid-cols-1 lg:grid-cols-[2fr_3fr]" id="help"><h2>Help improve the magnifier</h2>
+<div><p>ZoomCraft is developed by <a href="https://github.com/ZeroDot1">ZeroDot1</a>. Issues, pull requests and donations are welcome. Tell us which device, screen reader and settings you used. Please omit private images and addresses.</p>
+<div class="actions flex flex-wrap items-center"><a href="https://github.com/ZeroDot1/ZoomCraft/issues">Issues</a><a href="https://github.com/ZeroDot1/ZoomCraft/pulls">Pull Requests</a><a href="https://www.amazon.de/hz/wishlist/ls/WRMQJT0MKFEL/">Donate via Amazon wishlist</a></div></div></section>
+</main><footer class="flex flex-wrap items-center"><span>© 2026 <a href="https://github.com/ZeroDot1">ZeroDot1</a></span><a href="LICENSE.txt">AGPL-3.0-or-later</a></footer>
+</body>
+</html>

@@ -1,0 +1,125 @@
+/* Copyright (C) 2026 ZeroDot1. SPDX-License-Identifier: AGPL-3.0-or-later. */
+package org.zerodot1.zoomcraft;
+
+import android.annotation.SuppressLint;
+import android.content.Context;
+import android.media.AudioDeviceInfo;
+import android.media.AudioFormat;
+import android.media.AudioManager;
+import android.media.AudioRecord;
+import android.media.MediaRecorder;
+import java.util.Arrays;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+/** Local PCM capture with explicit input-device preference; the caller owns RECORD_AUDIO permission. */
+final class MicrophoneCapture implements AutoCloseable {
+    interface Listener {
+        void pcm(byte[] data);
+        void status(String message);
+    }
+
+    private final Listener listener;
+    private final Context context;
+    private final AtomicBoolean running = new AtomicBoolean(false);
+    private volatile boolean desired;
+    private volatile AudioRecord recorder;
+    private volatile Thread thread;
+    private volatile int deviceId = -1;
+
+    MicrophoneCapture(Context context, Listener listener) {
+        this.context = context.getApplicationContext();
+        this.listener = listener;
+    }
+
+    synchronized void select(int id) {
+        deviceId = id;
+        if (running.get()) {
+            AudioRecord r = recorder;
+            if (r != null) {
+                try {
+                    r.stop();
+                } catch (RuntimeException ignored) {
+                }
+            }
+        }
+    }
+
+    synchronized void start() {
+        desired = true;
+        if (!running.compareAndSet(false, true)) return;
+        thread = new Thread(this::capture, "ZoomCraft-Microphone");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    @SuppressLint("MissingPermission")
+    private void capture() {
+        AudioRecord local = null;
+        try {
+            int min = AudioRecord.getMinBufferSize(16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT);
+            if (min <= 0) {
+                desired = false;
+                throw new IllegalStateException("Mikrofonformat nicht verfügbar");
+            }
+            local = new AudioRecord.Builder()
+                    .setAudioSource(MediaRecorder.AudioSource.MIC)
+                    .setAudioFormat(new AudioFormat.Builder()
+                            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                            .setSampleRate(16000)
+                            .setChannelMask(AudioFormat.CHANNEL_IN_MONO)
+                            .build())
+                    .setBufferSizeInBytes(Math.max(min * 2, 4096))
+                    .build();
+            int selected = deviceId;
+            AudioManager am = context.getSystemService(AudioManager.class);
+            AudioDeviceInfo input = Arrays.stream(am.getDevices(AudioManager.GET_DEVICES_INPUTS))
+                    .filter(d -> d.getId() == selected).findFirst().orElseThrow(IllegalStateException::new);
+            if (!local.setPreferredDevice(input)) throw new IllegalStateException();
+            recorder = local;
+            local.startRecording();
+            byte[] block = new byte[640];
+            while (running.get() && desired) {
+                int n = local.read(block, 0, block.length, AudioRecord.READ_BLOCKING);
+                if (!desired || selected != deviceId) break;
+                AudioDeviceInfo route = local.getRoutedDevice();
+                if (route == null || route.getId() != selected || n <= 0) throw new IllegalStateException();
+                if (running.get()) {
+                    listener.pcm(Arrays.copyOf(block, n));
+                }
+            }
+        } catch (RuntimeException e) {
+            desired = false;
+            listener.status("Mikrofon nicht verfügbar");
+        } finally {
+            recorder = null;
+            if (local != null) {
+                try {
+                    if (local.getRecordingState() == AudioRecord.RECORDSTATE_RECORDING) local.stop();
+                } catch (RuntimeException ignored) {
+                }
+                local.release();
+            }
+            synchronized (this) {
+                running.set(false);
+                if (desired) start();
+            }
+        }
+    }
+
+    synchronized void stop() {
+        desired = false;
+        if (!running.get()) return;
+        AudioRecord r = recorder;
+        if (r != null) {
+            try {
+                r.stop();
+            } catch (RuntimeException ignored) {
+            }
+        }
+    }
+
+    @Override
+    public void close() {
+        stop();
+    }
+}

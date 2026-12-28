@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="x-dns-prefetch-control" content="off">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZoomCraft · Kostenlose Android-Lupe</title>
+<meta name="description" content="Nutze dein Android-Smartphone als Lupe. Lies einen Brief, prüfe ein Etikett oder betrachte eine ganze Seite am großen Bildschirm. Kostenlos, ohne Werbung und ohne Konto.">
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="icon" href="icon.svg"><link rel="stylesheet" href="site.css">
+<script defer src="demo.js"></script>
+<body class="bg-black font-sans text-white">
+<a class="skip" href="#main">Zum Inhalt</a>
+<header class="flex flex-wrap items-center"><div class="brand flex flex-wrap items-center"><img src="icon.svg" width="48" height="48" alt="">ZoomCraft</div>
+<a class="order-0 lg:order-1" href="index.html" lang="en">English</a><nav class="flex flex-wrap items-center"><a href="#guide">Anleitung</a><a href="#lan">Großbild</a>
+<a href="#help">Mitmachen</a></nav></header>
+<main id="main">
+<section class="hero grid grid-cols-1 lg:grid-cols-[1.1fr_1fr]">
+<div><p class="eyebrow">Android 17+ · Offline-Lupe</p>
+<h1>Lesen in deiner Größe.</h1>
+<p>Nutze dein Android-Smartphone als Lupe. Lies einen Brief, prüfe ein Etikett oder betrachte eine ganze Seite am großen Bildschirm. Kostenlos, ohne Werbung und ohne Konto.</p>
+<div class="actions flex flex-wrap items-center"><a class="cta hover:brightness-110" href="#guide">Erste Schritte</a>
+<a href="#install">Installation</a></div></div>
+<figure><figcaption>Leseprobe ohne Kamera ausprobieren</figcaption>
+<div id="sample">Aa</div>
+<label for="size">Schriftgröße</label><output for="size">4×</output>
+<input id="size" type="range" min="1" max="9" value="4" step=".1">
+<label for="palette">Kontrast</label>
+<select id="palette"><option value="#baff00/black">Warngrün auf Schwarz</option>
+<option value="white/black">Weiß auf Schwarz</option>
+<option value="cyan/black">Cyan auf Schwarz</option>
+<option value="#ffca44/#030826">Gold auf Dunkelblau</option></select></figure>
+</section>
+<section><h2>Einblick in die App</h2><p>Android-17-Emulator · Zum Vergrößern ein Bild auswählen.</p><div class="gallery grid grid-cols-1 md:grid-cols-3"><figure><a href="screens/de-menu.png"><img width="1080" height="2400" src="screens/de-menu.png" alt="Navigation mit Größenregler und direktem Zugang zu den Bedienungshilfen."></a><figcaption>Navigation mit Größenregler und direktem Zugang zu den Bedienungshilfen.</figcaption></figure>
+<figure><a href="screens/de-filters.png"><img width="1080" height="2400" src="screens/de-filters.png" alt="Filterliste mit Schriftproben in kontrastreichen Farben."></a><figcaption>Filterliste mit Schriftproben in kontrastreichen Farben.</figcaption></figure>
+<figure><a href="screens/de-server.png"><img width="1080" height="2400" src="screens/de-server.png" alt="Server ausgeschaltet. Kamera und Mikrofon haben getrennte Kontrollkästchen."></a><figcaption>Server ausgeschaltet. Kamera und Mikrofon haben getrennte Kontrollkästchen.</figcaption></figure>
+</div></section>
+<section class="split grid grid-cols-1 lg:grid-cols-[2fr_3fr]" id="why"><h2>Warum ich ZoomCraft entwickle</h2><div>
+<p>Viele elektronische Lupen, die Krankenkassen in Deutschland finanzieren, überzeugen mich im Alltag nicht. Für mich ist das ein großes Problem. Wer einen Brief lesen möchte, muss auch bei hoher Vergrößerung die nächste Zeile wiederfinden können.</p>
+<p>Der GKV-Spitzenverband beschreibt in seinem <a href="https://www.gkv-spitzenverband.de/media/dokumente/krankenversicherung/hilfsmittel/fortschreibungen_aktuell/2025_02/2025_02_20_Fortschreibung_Produktgruppe_25_Sehhilfen.pdf#page=175">Hilfsmittelverzeichnis für Sehhilfen</a>, wie wenig Text bei starker Vergrößerung auf kleinen Displays sichtbar bleibt.</p>
+<p>Mit ZoomCraft möchte ich Menschen mit Sehbehinderung eine kostenlose Alternative geben. Unterwegs nutzt du dein Smartphone als Lupe. Zu Hause kannst du die Seite auf einen großen Bildschirm bringen und selbst entscheiden, welche Farben und welche Schriftgröße dir helfen.</p>
+<p>— <a href="https://github.com/ZeroDot1">ZeroDot1</a></p></div></section>
+<section class="split grid grid-cols-1 lg:grid-cols-[2fr_3fr]" id="install"><h2>ZoomCraft installieren</h2><div>
+<p>ZoomCraft wird für F-Droid vorbereitet. Es gibt noch keine öffentliche Version. Du benötigst Android 17 oder neuer und für die Lupe eine Kamera.</p>
+<p>Mit Zugriff auf das Repository kannst du das Projekt in Android Studio öffnen, dein Smartphone verbinden und „Run“ wählen. Die Bauanleitung steht in der README.</p>
+<a href="https://github.com/ZeroDot1/ZoomCraft">Projektarchiv</a></div></section>
+<section class="split grid grid-cols-1 lg:grid-cols-[2fr_3fr]" id="guide"><h2>Mit der Lupe lesen</h2><div><ol>
+<li>Erlaube den Kamerazugriff. Halte das Telefon über den Text. Bei unscharfen Buchstaben vergrößere den Abstand etwas und wähle „Mitte fokussieren“.</li>
+<li>Stelle den Zoom mit dem Regler ein. Probiere unter „Filter“ Weiß auf Schwarz gegen Blendung aus. Mit „Standbild“ kannst du das Telefon zum Lesen bequemer halten.</li>
+<li>Öffne die Navigation, um die Bedienelemente zu vergrößern. Mit TalkBack wechselst du per Wischgeste zwischen Elementen und aktivierst sie per Doppeltipp. Erkunde das Standbild mit Regler und Richtungstasten.</li></ol>
+<details><summary>Über die Bedienungshilfen-Taste starten</summary>
+<p>Öffne über das App-Menü die Bedienungshilfen. Weise ZoomCraft der Bedienungshilfen-Taste zu. Die Position legt Android fest. Alternativ kannst du die Schnelleinstellungen bearbeiten und die ZoomCraft-Kachel hinzufügen.</p></details></div></section>
+<section class="split grid grid-cols-1 lg:grid-cols-[2fr_3fr]" id="lan"><h2>Am großen Bildschirm lesen</h2><div>
+<p class="warning">Nutze nur ein vertrauenswürdiges privates Netz. Es gibt kein Passwort und keine Verschlüsselung. Alle im LAN können das freigegebene Bild sehen und steuern sowie ein freigegebenes Mikrofon einschalten und mithören.</p>
+<ol><li>Stelle das Smartphone auf eine stabile Halterung über der Seite. Verbinde beide Geräte mit demselben Netzwerk.</li>
+<li>Wähle unter „Server“ die Kamera, das Mikrofon mit Eingang, beide oder keine Quelle. Stelle die Ausrichtung ein und starte den Server.</li>
+<li>Öffne die angezeigte Adresse samt Port im Browser. Der Mikrofon-Schalter gilt für alle. „Hier mithören“ betrifft nur deinen Browser.</li>
+<li>Stoppe anschließend den Server am Telefon oder über die Benachrichtigung. Beim Schließen des Browsers läuft er weiter.</li></ol>
+<details><summary>mpv &amp; VLC</summary><p>Kopiere die vollständige Stream-Adresse aus der Weboberfläche. Öffne in VLC einen Netzwerkstream. Für mpv nutze <code>mpv "URL"</code>.</p>
+<ul><li><code>/live.mkv</code> · Bild und Ton</li><li><code>/audio.wav</code> · Nur Ton</li><li><code>/stream</code> · Nur Bild</li></ul></details>
+<details><summary>Datenschutz</summary><p>Die Lupe arbeitet offline. Einstellungen bleiben auf dem Telefon. ZoomCraft speichert weder Bilder noch Ton. Empfangsgeräte können den Stream aufzeichnen. Externe Links öffnen sich nur auf Wunsch.</p></details></div></section>
+<section class="split grid grid-cols-1 lg:grid-cols-[2fr_3fr]" id="help"><h2>Die Lupe mitgestalten</h2>
+<div><p>ZoomCraft wird entwickelt von <a href="https://github.com/ZeroDot1">ZeroDot1</a>. Issues, Pull Requests und Spenden sind willkommen. Nenne uns Gerät, Screenreader und Einstellungen. Bitte lasse private Bilder und Adressen weg.</p>
+<div class="actions flex flex-wrap items-center"><a href="https://github.com/ZeroDot1/ZoomCraft/issues">Issues</a><a href="https://github.com/ZeroDot1/ZoomCraft/pulls">Pull Requests</a><a href="https://www.amazon.de/hz/wishlist/ls/WRMQJT0MKFEL/">Über die Amazon-Wunschliste spenden</a></div></div></section>
+</main><footer class="flex flex-wrap items-center"><span>© 2026 <a href="https://github.com/ZeroDot1">ZeroDot1</a></span><a href="LICENSE.txt">AGPL-3.0-or-later</a></footer>
+</body>
+</html>

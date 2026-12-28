@@ -1,0 +1,3 @@
+<accessibility-shortcut-target xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/shortcut_description"
+    android:summary="@string/shortcut_summary" />

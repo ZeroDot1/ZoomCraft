@@ -1,0 +1,503 @@
+/*
+ * Copyright (C) 2026 ZeroDot1. SPDX-License-Identifier: AGPL-3.0-or-later.
+ */
+package org.zerodot1.zoomcraft;
+
+import android.annotation.SuppressLint;
+import android.content.Context;
+import android.graphics.Rect;
+import android.graphics.SurfaceTexture;
+import android.hardware.camera2.CameraAccessException;
+import android.hardware.camera2.CameraCaptureSession;
+import android.hardware.camera2.CameraCharacteristics;
+import android.hardware.camera2.CameraDevice;
+import android.hardware.camera2.CameraManager;
+import android.hardware.camera2.CaptureRequest;
+import android.hardware.camera2.params.MeteringRectangle;
+import android.hardware.camera2.params.OutputConfiguration;
+import android.hardware.camera2.params.SessionConfiguration;
+import android.hardware.camera2.params.StreamConfigurationMap;
+import android.hardware.display.DisplayManager;
+import android.os.Handler;
+import android.os.HandlerThread;
+import android.util.Range;
+import android.util.Size;
+import android.view.Display;
+import android.view.Surface;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.function.Consumer;
+
+/** Camera2 magnifier backed by OpenGL ES 2.0 GPU rendering. */
+final class MagnifierEngine implements AutoCloseable {
+    enum Filter {
+        NONE, INVERT, YELLOW_ON_BLACK, BLACK_ON_YELLOW, BLUE_ON_YELLOW,
+        YELLOW_ON_BLUE, GREEN_ON_BLACK, RED_ON_BLACK, HIGH_CONTRAST_MONO,
+        WARM_AMBER, EDGE_ENHANCE, GREYSCALE, EDGE_COLOR, WHITE_ON_BLACK,
+        CYAN_INK, GOLD_ON_NAVY, SHARPEN, SOFT_NEGATIVE
+    }
+
+    interface Listener {
+        void onJpeg(byte[] jpeg);
+        void onStatus(String text);
+        void onCameraIds(String[] ids);
+    }
+
+    private static final int TARGET_W = 1920;
+    private static final int TARGET_H = 1080;
+
+    private final CameraManager cameras;
+    private final Context appContext;
+    private final Listener listener;
+    private final MicrophoneCapture microphone;
+    private final GpuRenderer gpu;
+    private final HandlerThread cameraThread = new HandlerThread("ZoomCraft-Camera");
+    private final Handler cameraHandler;
+
+    private CameraDevice device;
+    private CameraCaptureSession session;
+    private CaptureRequest.Builder request;
+    private String currentId;
+    private String currentPhysicalId;
+    private String pendingCameraId;
+    private int cameraGeneration;
+    private float zoom = 1f;
+    private boolean torch;
+    private final Runnable requestUpdate;
+    private volatile boolean closed;
+    private volatile Consumer<byte[]> audioSink;
+
+    MagnifierEngine(Context context, Listener listener) {
+        this.appContext = context.getApplicationContext();
+        this.cameras = (CameraManager) appContext.getSystemService(Context.CAMERA_SERVICE);
+        this.listener = listener;
+        this.requestUpdate = () -> {
+            try {
+                updateRequest();
+            } catch (Exception e) {
+                this.listener.onStatus("Camera control update failed");
+            }
+        };
+        cameraThread.start();
+        cameraHandler = new Handler(cameraThread.getLooper());
+        this.gpu = new GpuRenderer(listener::onJpeg, listener::onStatus, this::onGpuReady);
+        this.microphone = new MicrophoneCapture(appContext, new MicrophoneCapture.Listener() {
+            @Override
+            public void pcm(byte[] data) {
+                Consumer<byte[]> sink = audioSink;
+                if (sink != null) sink.accept(data);
+            }
+
+            @Override
+            public void status(String message) {
+                listener.onStatus(message);
+            }
+        });
+        cameraHandler.post(() -> {
+            try {
+                ArrayList<String> ids = new ArrayList<>();
+                for (String id : cameras.getCameraIdList()) {
+                    ids.add(id);
+                    try {
+                        for (String physical : cameras.getCameraCharacteristics(id).getPhysicalCameraIds()) {
+                            ids.add(id + "#" + physical);
+                        }
+                    } catch (CameraAccessException | RuntimeException ignored) {
+                    }
+                }
+                listener.onCameraIds(ids.toArray(new String[0]));
+            } catch (CameraAccessException | RuntimeException e) {
+                listener.onStatus("Kameras konnten nicht gelesen werden");
+            }
+        });
+        // The GL callback can finish before this constructor assigns gpu; queue a second check.
+        cameraHandler.post(this::onGpuReady);
+    }
+
+    private void onGpuReady() {
+        if (closed) return;
+        cameraHandler.post(() -> {
+            if (closed || gpu == null || !gpu.isReady()) return;
+            String pending = pendingCameraId;
+            if (pending != null) startOnCameraThread(pending);
+        });
+    }
+
+    void attachPreview(SurfaceTexture st, int width, int height) {
+        gpu.attachPreview(st, width, height);
+    }
+
+    void detachPreview() {
+        gpu.detachPreview();
+    }
+
+    void setAudioSink(Consumer<byte[]> sink) {
+        audioSink = sink;
+    }
+
+    void setMicrophoneDevice(int id) {
+        microphone.select(id);
+    }
+
+    void setMicrophoneEnabled(boolean enabled) {
+        if (enabled) microphone.start();
+        else microphone.stop();
+    }
+
+    void setJpegEnabled(boolean enabled) {
+        gpu.setJpegEnabled(enabled);
+    }
+
+    void setLayoutMode(int mode) { gpu.setLayoutMode(mode); }
+    void setDeviceAngle(int angle) { gpu.setDeviceAngle(angle); }
+
+    void setRotationOffset(int degrees) {
+        gpu.setRotationOffset(degrees);
+    }
+
+    void setMirrorX(boolean mirror) {
+        gpu.setMirrorX(mirror);
+    }
+
+    void refreshRotation() {
+        if (closed) return;
+        cameraHandler.post(() -> {
+            if (currentId == null) return;
+            try {
+                String orientationCameraId = currentPhysicalId != null ? currentPhysicalId : currentId;
+                gpu.setRotation(openGlRotation(cameras.getCameraCharacteristics(orientationCameraId)));
+            } catch (CameraAccessException | RuntimeException ignored) {
+            }
+        });
+    }
+
+    @SuppressLint("MissingPermission")
+    void start(String id) {
+        if (closed || id == null) return;
+        cameraHandler.post(() -> startOnCameraThread(id));
+    }
+
+    @SuppressLint("MissingPermission")
+    private void startOnCameraThread(String id) {
+        if (closed || id == null) return;
+        if (gpu == null || !gpu.isReady()) {
+            pendingCameraId = id;
+            String error = gpu == null ? null : gpu.getInitError();
+            if (error != null) listener.onStatus("GPU-Kameraausgabe nicht verfügbar: " + error);
+            return;
+        }
+        pendingCameraId = null;
+        if (device != null && id.equals(currentPhysicalId == null ? currentId : currentId + "#" + currentPhysicalId)) return;
+        int generation = ++cameraGeneration;
+        releaseCamera();
+        try {
+            int physicalSep = id.indexOf('#');
+            String requestedCameraId = physicalSep < 0 ? id : id.substring(0, physicalSep);
+            String requestedPhysicalId = physicalSep < 0 ? null : id.substring(physicalSep + 1);
+            currentId = requestedCameraId;
+            currentPhysicalId = requestedPhysicalId;
+
+            CameraCharacteristics characteristics = cameras.getCameraCharacteristics(requestedCameraId);
+            CameraCharacteristics streamCharacteristics = requestedPhysicalId == null
+                    ? characteristics : cameras.getCameraCharacteristics(requestedPhysicalId);
+            gpu.setRotation(openGlRotation(streamCharacteristics));
+            StreamConfigurationMap map = streamCharacteristics.get(
+                    CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP);
+            Size chosen = chooseSize(map == null ? null : map.getOutputSizes(SurfaceTexture.class));
+            if (chosen != null) gpu.setCameraSize(chosen.getWidth(), chosen.getHeight());
+
+            Surface targetSurface = gpu.getCameraSurface();
+            if (targetSurface == null) {
+                pendingCameraId = id;
+                listener.onStatus("GPU-Kameraausgabe wird vorbereitet");
+                return;
+            }
+            cameras.openCamera(requestedCameraId, new CameraDevice.StateCallback() {
+                @Override
+                public void onOpened(CameraDevice camera) {
+                    if (closed || generation != cameraGeneration) {
+                        camera.close();
+                        return;
+                    }
+                    device = camera;
+                    try {
+                        request = camera.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW);
+                        request.addTarget(targetSurface);
+                        request.set(CaptureRequest.CONTROL_AF_MODE, preferredFocus(characteristics, false));
+                        int[] oisModes = characteristics.get(CameraCharacteristics.LENS_INFO_AVAILABLE_OPTICAL_STABILIZATION);
+                        if (oisModes != null) {
+                            for (int m : oisModes) {
+                                if (m == CameraCharacteristics.LENS_OPTICAL_STABILIZATION_MODE_ON) {
+                                    request.set(CaptureRequest.LENS_OPTICAL_STABILIZATION_MODE,
+                                            CameraCharacteristics.LENS_OPTICAL_STABILIZATION_MODE_ON);
+                                    break;
+                                }
+                            }
+                        }
+                        Range<Integer> bestFps = chooseFpsRange(characteristics);
+                        if (bestFps != null) request.set(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, bestFps);
+
+                        OutputConfiguration output = new OutputConfiguration(targetSurface);
+                        output.setMirrorMode(OutputConfiguration.MIRROR_MODE_NONE);
+                        if (requestedPhysicalId != null) output.setPhysicalCameraId(requestedPhysicalId);
+                        SessionConfiguration config = new SessionConfiguration(
+                                SessionConfiguration.SESSION_REGULAR,
+                                Collections.singletonList(output),
+                                cameraHandler::post,
+                                new CameraCaptureSession.StateCallback() {
+                                    @Override
+                                    public void onConfigured(CameraCaptureSession configured) {
+                                        if (closed || generation != cameraGeneration) {
+                                            configured.close();
+                                            return;
+                                        }
+                                        session = configured;
+                                        try {
+                                            updateRequest();
+                                            listener.onStatus("Kamera " + id + " aktiv (GPU)");
+                                        } catch (CameraAccessException | RuntimeException e) {
+                                            listener.onStatus("Kamerastart fehlgeschlagen");
+                                        }
+                                    }
+
+                                    @Override
+                                    public void onConfigureFailed(CameraCaptureSession failedSession) {
+                                        failedSession.close();
+                                        if (generation == cameraGeneration) {
+                                            listener.onStatus("Kamerakonfiguration fehlgeschlagen");
+                                        }
+                                    }
+                                });
+                        camera.createCaptureSession(config);
+                    } catch (CameraAccessException | RuntimeException e) {
+                        listener.onStatus("Kamerastart fehlgeschlagen: " + e.getMessage());
+                    }
+                }
+
+                @Override
+                public void onDisconnected(CameraDevice camera) {
+                    camera.close();
+                    if (device == camera) device = null;
+                    if (generation == cameraGeneration) listener.onStatus("Kamera getrennt");
+                }
+
+                @Override
+                public void onError(CameraDevice camera, int error) {
+                    camera.close();
+                    if (device == camera) device = null;
+                    if (generation == cameraGeneration) listener.onStatus("Kamerafehler " + error);
+                }
+            }, cameraHandler);
+        } catch (CameraAccessException | RuntimeException e) {
+            listener.onStatus("Kamera nicht verfügbar: " + e.getMessage());
+        }
+    }
+
+    void stop() {
+        if (closed) return;
+        cameraHandler.post(() -> {
+            cameraGeneration++;
+            pendingCameraId = null;
+            releaseCamera();
+        });
+    }
+
+    private static Range<Integer> chooseFpsRange(CameraCharacteristics c) {
+        Range<Integer>[] ranges = c.get(CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES);
+        if (ranges == null || ranges.length == 0) return null;
+        Range<Integer> best = null;
+        for (Range<Integer> r : ranges) {
+            if (r.getUpper() == 30) {
+                if (best == null || r.getLower() > best.getLower()
+                        || (r.getLower().equals(best.getLower()) && r.getUpper() > best.getUpper())) {
+                    best = r;
+                }
+            }
+        }
+        return best;
+    }
+
+    private static Size chooseSize(Size[] sizes) {
+        if (sizes == null || sizes.length == 0) return null;
+        Size best = null;
+        long score = Long.MAX_VALUE;
+        long target = (long) TARGET_W * TARGET_H;
+        for (Size size : sizes) {
+            if (Math.max(size.getWidth(), size.getHeight()) > TARGET_W
+                    || (long) size.getWidth() * size.getHeight() > target) continue;
+            long area = (long) size.getWidth() * size.getHeight();
+            long candidate = Math.abs(area - target);
+            if (candidate < score) {
+                score = candidate;
+                best = size;
+            }
+        }
+        return best != null ? best : sizes[0];
+    }
+
+    private void updateRequest() throws CameraAccessException {
+        if (device == null || session == null || request == null) return;
+        CameraCharacteristics c = cameras.getCameraCharacteristics(currentId);
+        Range<Float> zoomRange = c.get(CameraCharacteristics.CONTROL_ZOOM_RATIO_RANGE);
+        if (zoomRange != null) {
+            float z = Math.max(zoomRange.getLower(), Math.min(zoom, zoomRange.getUpper()));
+            gpu.setExtraZoom(zoom / z);
+            request.set(CaptureRequest.CONTROL_ZOOM_RATIO, z);
+        } else {
+            Rect active = c.get(CameraCharacteristics.SENSOR_INFO_ACTIVE_ARRAY_SIZE);
+            Float max = c.get(CameraCharacteristics.SCALER_AVAILABLE_MAX_DIGITAL_ZOOM);
+            float limit = max == null ? 1f : Math.max(1f, max);
+            float z = Math.max(1f, Math.min(zoom, limit));
+            gpu.setExtraZoom(active == null ? zoom : zoom / z);
+            if (active != null) {
+                int width = Math.max(1, Math.round(active.width() / z));
+                int height = Math.max(1, Math.round(active.height() / z));
+                int left = active.left + (active.width() - width) / 2;
+                int top = active.top + (active.height() - height) / 2;
+                request.set(CaptureRequest.SCALER_CROP_REGION, new Rect(left, top, left + width, top + height));
+            }
+        }
+        Boolean flash = c.get(CameraCharacteristics.FLASH_INFO_AVAILABLE);
+        request.set(CaptureRequest.FLASH_MODE,
+                torch && Boolean.TRUE.equals(flash) ? CaptureRequest.FLASH_MODE_TORCH : CaptureRequest.FLASH_MODE_OFF);
+        session.setRepeatingRequest(request.build(), null, cameraHandler);
+    }
+
+    void setZoom(float z) {
+        zoom = Math.max(1f, Math.min(32f, z));
+        if (closed) return;
+        cameraHandler.removeCallbacks(requestUpdate);
+        cameraHandler.post(requestUpdate);
+    }
+
+    void setTorch(boolean enabled) {
+        torch = enabled;
+        if (closed) return;
+        cameraHandler.removeCallbacks(requestUpdate);
+        cameraHandler.post(requestUpdate);
+    }
+
+    private static int preferredFocus(CameraCharacteristics c, boolean single) {
+        int[] modes = c.get(CameraCharacteristics.CONTROL_AF_AVAILABLE_MODES);
+        int auto = CaptureRequest.CONTROL_AF_MODE_AUTO;
+        int picture = CaptureRequest.CONTROL_AF_MODE_CONTINUOUS_PICTURE;
+        int video = CaptureRequest.CONTROL_AF_MODE_CONTINUOUS_VIDEO;
+        if (modes != null) {
+            for (int candidate : single ? new int[]{auto, picture, video, CaptureRequest.CONTROL_AF_MODE_MACRO}
+                    : new int[]{picture, video, auto, CaptureRequest.CONTROL_AF_MODE_MACRO})
+                for (int supported : modes) if (supported == candidate) return candidate;
+        }
+        return CaptureRequest.CONTROL_AF_MODE_OFF;
+    }
+
+    private int focusSequence;
+
+    void triggerFocus(float normX, float normY) {
+        if (closed) return;
+        cameraHandler.post(() -> {
+            if (device == null || session == null || request == null || currentId == null) return;
+            try {
+                CameraCharacteristics c = cameras.getCameraCharacteristics(currentId);
+                Rect active = c.get(CameraCharacteristics.SENSOR_INFO_ACTIVE_ARRAY_SIZE);
+                Rect crop = request.get(CaptureRequest.SCALER_CROP_REGION);
+                if (crop != null && !crop.isEmpty()) active = crop;
+                float[] point = gpu.focusPoint(normX, normY);
+                Integer maxRegions = c.get(CameraCharacteristics.CONTROL_MAX_REGIONS_AF);
+                if (active != null && maxRegions != null && maxRegions > 0) {
+                    float nx = Math.max(0.05f, Math.min(0.95f, point[0]));
+                    float ny = Math.max(0.05f, Math.min(0.95f, point[1]));
+                    int boxW = Math.max(32, Math.round(active.width() * 0.15f));
+                    int boxH = Math.max(32, Math.round(active.height() * 0.15f));
+                    int cx = active.left + Math.round(nx * active.width());
+                    int cy = active.top + Math.round(ny * active.height());
+                    int left = Math.max(active.left, Math.min(active.right - boxW, cx - boxW / 2));
+                    int top = Math.max(active.top, Math.min(active.bottom - boxH, cy - boxH / 2));
+                    MeteringRectangle rect = new MeteringRectangle(left, top, boxW, boxH, MeteringRectangle.METERING_WEIGHT_MAX);
+                    request.set(CaptureRequest.CONTROL_AF_REGIONS, new MeteringRectangle[]{rect});
+                }
+                int mode = preferredFocus(c, true);
+                if (mode == CaptureRequest.CONTROL_AF_MODE_OFF) {
+                    listener.onStatus(appContext.getString(R.string.fixed_focus));
+                    return;
+                }
+                request.set(CaptureRequest.CONTROL_AF_MODE, mode);
+                request.set(CaptureRequest.CONTROL_AF_TRIGGER, CaptureRequest.CONTROL_AF_TRIGGER_CANCEL);
+                session.capture(request.build(), null, cameraHandler);
+                request.set(CaptureRequest.CONTROL_AF_TRIGGER, CaptureRequest.CONTROL_AF_TRIGGER_START);
+                session.capture(request.build(), null, cameraHandler);
+                request.set(CaptureRequest.CONTROL_AF_TRIGGER, CaptureRequest.CONTROL_AF_TRIGGER_IDLE);
+                session.setRepeatingRequest(request.build(), null, cameraHandler);
+                int sequence = ++focusSequence;
+                CameraCaptureSession focused = session;
+                cameraHandler.postDelayed(() -> {
+                    if (focused != session || sequence != focusSequence || closed) return;
+                    try {
+                        int continuous = preferredFocus(c, false);
+                        if (continuous == CaptureRequest.CONTROL_AF_MODE_CONTINUOUS_PICTURE
+                                || continuous == CaptureRequest.CONTROL_AF_MODE_CONTINUOUS_VIDEO) {
+                            request.set(CaptureRequest.CONTROL_AF_TRIGGER, CaptureRequest.CONTROL_AF_TRIGGER_CANCEL);
+                            session.capture(request.build(), null, cameraHandler);
+                            request.set(CaptureRequest.CONTROL_AF_TRIGGER, CaptureRequest.CONTROL_AF_TRIGGER_IDLE);
+                            request.set(CaptureRequest.CONTROL_AF_MODE, continuous);
+                            updateRequest();
+                        }
+                    } catch (CameraAccessException | RuntimeException ignored) {
+                        listener.onStatus(appContext.getString(R.string.focus_failed));
+                    }
+                }, 3000);
+            } catch (Exception ignored) {
+                listener.onStatus(appContext.getString(R.string.focus_failed));
+            }
+        });
+    }
+
+    void setFilter(Filter value) {
+        gpu.setFilter(value.ordinal());
+    }
+
+    void freeze(boolean value) {
+        gpu.setFrozen(value);
+    }
+
+    void setFrozenTransform(float zoom, float panX, float panY) {
+        gpu.setFrozenTransform(zoom, panX, panY);
+    }
+
+    /** Return only the display rotation (0 in portrait) so SurfaceTexture.getTransformMatrix is not double-rotated. */
+    private int openGlRotation(CameraCharacteristics characteristics) {
+        try {
+            DisplayManager dm = (DisplayManager) appContext.getSystemService(Context.DISPLAY_SERVICE);
+            Display display = dm == null ? null : dm.getDisplay(Display.DEFAULT_DISPLAY);
+            int deviceRot = display == null ? Surface.ROTATION_0 : display.getRotation();
+            return deviceRot == Surface.ROTATION_90 ? 90
+                    : deviceRot == Surface.ROTATION_180 ? 180
+                    : deviceRot == Surface.ROTATION_270 ? 270 : 0;
+        } catch (RuntimeException e) {
+            return 0;
+        }
+    }
+
+    private void releaseCamera() {
+        try {
+            if (session != null) {
+                session.stopRepeating();
+                session.close();
+            }
+        } catch (Exception ignored) {
+        }
+        session = null;
+        if (device != null) device.close();
+        device = null;
+    }
+
+    @Override
+    public void close() {
+        closed = true;
+        microphone.close();
+        cameraHandler.post(() -> {
+            releaseCamera();
+            gpu.close();
+            cameraThread.quitSafely();
+        });
+    }
+}

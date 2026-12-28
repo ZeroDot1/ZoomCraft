@@ -1,0 +1,89 @@
+# ZoomCraft – Technik und Betrieb
+
+[Anleitung](README.de.md) · [English](HANDBOOK.md) · [Quellcode](app/src/main/java/org/zerodot1/zoomcraft)
+
+## Aufbau
+
+| Komponente | Aufgabe |
+|---|---|
+| MainActivity | Vorschau, Alternativen zu Gesten, beschriftete Tasten, Berechtigungen, Filter, Einstellungen, Zwischenablage und Lizenz |
+| MagnifierTile | Start über die Schnelleinstellungen. Der Bedienungshilfen-Kurzbefehl öffnet direkt die MainActivity |
+| ZoomCraftService | Verbindung zwischen Oberfläche und Kamera, Einstellungen, Vordergrunddienst und LAN-Sitzung |
+| MagnifierEngine | Camera2-IDs, logische und freigegebene physische Kameras, Auflösung, Licht und Fokus |
+| GpuRenderer | Vorschau mit OpenGL ES 2.0, Filter, Standbild im Arbeitsspeicher, eigene Netzwerkausrichtung und JPEG-Kodierung |
+| MicrophoneCapture | Auswahl des Eingangs, Prüfung der tatsächlichen Audioquelle und Mono-PCM |
+| LocalControlServer | Begrenzter HTTP-Server, Browsersteuerung, WebSocket-Ton und Streams für Player |
+| LiveMatroska | Verpackt JPEG und PCM ohne Zwischendatei und ohne erneute Kodierung in einen Matroska-Stream |
+
+Die App nutzt Android und Java. Die Projektseite hat einen separaten Build. Die Reihenfolge der Filter im Java-Enum bestimmt die Indizes im Shader. Enum, Shader, Farbproben, Übersetzungen und Browserauswahl müssen zusammenpassen. Die bisherigen Filter behalten ihre Indizes. Schmale Übergänge an den Schwellenwerten glätten die Kanten. Neu sind Cyan auf Schwarz, Gold auf Dunkelblau, scharfe Schrift und weiches Negativ.
+
+Die Kamera nutzt möglichst viele Pixel innerhalb von 1.920 Pixeln an der langen Seite und insgesamt 1.920 × 1.080 Pixeln. Passt kein angebotenes Format, versucht die App das erste gemeldete Format. Für das Netzwerk nutzt sie JPEG-Qualität 95 mit ungefähr 30 Bildern pro Sekunde als Obergrenze. Bei ausgelastetem Encoder überspringt sie Bilder. Zuerst wird der Kamerazoom genutzt, danach digitale Vergrößerung. Diese kann keine fehlenden Details herstellen. Der Fokus kehrt nach Möglichkeit zur kontinuierlichen Scharfstellung zurück. Fixfokus-Objektive lassen sich nicht nachfokussieren. Ausrichtung, Mindestabstand, verfügbare Kameras, Licht, Geschwindigkeit und Wärmeentwicklung hängen vom Gerät ab.
+
+## Datenschutz
+
+Der Server ist beim ersten Start aus. Die Lupe funktioniert ohne Netz. ZoomCraft speichert keine Mediendateien oder Medienprotokolle. Werbung, Analysewerkzeuge, externe Schriftarten und Downloads zur Laufzeit entfallen. Standbild, letztes kodiertes Bild und Audiopuffer liegen im Arbeitsspeicher. Kamera-ID, Zoom, Filter, Drehung, Spiegelung, Eingangs-ID, Netzwerkausrichtung, Bediengröße und der Status der Benachrichtigungsabfrage bleiben in lokalen Einstellungen. Der Browser speichert seine Bediengröße lokal. Nach erfolgreichem Serverstart kopiert die App die vollständige LAN-Adresse samt Port in die Android-Zwischenablage. Externe Projekt- und Spendenlinks öffnen sich nur durch Auswahl.
+
+| Android-Berechtigung | Zweck |
+|---|---|
+| CAMERA | Lokale Vorschau und optional freigegebenes Bild |
+| RECORD_AUDIO | Aufnahme des gewählten Eingangs bei Mikrofonfreigabe |
+| INTERNET, ACCESS_LOCAL_NETWORK | Browser und Player über private IPv4-Adressen verbinden |
+| FOREGROUND_SERVICE, FOREGROUND_SERVICE_CONNECTED_DEVICE, CHANGE_NETWORK_STATE | LAN-Sitzung auch ohne Medien im Vordergrunddienst betreiben. ZoomCraft ändert keine Netzwerkeinstellungen |
+| FOREGROUND_SERVICE_CAMERA, FOREGROUND_SERVICE_MICROPHONE | Freigegebene Quellen im Hintergrund weiterbetreiben |
+| POST_NOTIFICATIONS | Serverstatus und Stopp-Taste anzeigen. Bei Ablehnung in der App stoppen |
+
+ZoomCraft liest keine anderen Apps per Bedienungshilfendienst aus und benötigt keinen Speicherzugriff. Android kann den Dienst etwa beim erzwungenen Beenden unterbrechen. Er startet dann nicht automatisch neu. Nach einer Änderung der Netzwerkadresse den Server stoppen und neu starten.
+
+## LAN-Protokoll
+
+**Ohne Anmeldung und Verschlüsselung.** Nutze nur ein vertrauenswürdiges Netz. Auch VPN-Schnittstellen mit privater IPv4-Adresse können einbezogen sein. Port 8765 nicht weiterleiten. Andere Teilnehmer können Befehle senden, Medien mitschneiden, mithören oder Verbindungen belegen. Die Prüfung von Host und Herkunft identifiziert keine Personen. Ausschalten im Browser lässt die Mikrofonfreigabe bestehen. Zum Widerrufen den Server am Telefon stoppen.
+
+| Methode und Pfad | Funktion |
+|---|---|
+| GET / | Eingebettete Oberfläche auf Englisch oder Deutsch gemäß Browsersprache |
+| GET /icon.svg, /license | Lokales Symbol und Lizenz |
+| GET /state, /cameras | Freigaben sowie bei Videofreigabe Einstellungen und Kamera-IDs |
+| GET /stream | Fortlaufende JPEG-Bilder, jeweils das neueste Bild |
+| GET /audio | Binäre PCM-Daten per WebSocket für den Browser |
+| GET /audio.wav | WAV ohne feste Länge, 16.000 Hz, mono, vorzeichenbehaftete 16 Bit, Little Endian |
+| GET /live.mkv | JPEG und PCM mit Zeitstempeln in Millisekunden. Beide Quellen erforderlich |
+| POST /control | Ein URL-kodiertes Schlüssel-Wert-Paar vom selben lokalen HTTP-Ursprung |
+
+Befehle sind `zoom` (1–16), `cameraId` (angebotene ID), `filter` (Enum-Name), `freeze`, `torch`, `mic` (true oder false), `rotate=90`, `mirror=toggle`, `focus=center` oder normierte Koordinaten und `layout` (0 automatisch, 1 hoch, 2 quer). Bildbefehle setzen eine Kamerafreigabe voraus. Nur das Telefon erteilt die Mikrofonfreigabe. Bei unerwartetem Wechsel der Audioquelle stoppt die Aufnahme. Nach dem Trennen eines Geräts den Eingang neu auswählen.
+
+Grenzen sind zwölf gleichzeitige Verbindungen, 8 KiB pro Anfragekopf, 512 Byte pro Steuerbefehl und 40 akzeptierte Steuerbefehle je Einsekundenfenster. Jeder Hörer hat einen Puffer für sechs Audioblöcke. Bei langsamen Empfängern können Bild und Ton aussetzen. Player können vor der unbekannten WAV-Länge warnen. VLC kann den Matroska-Stream zuerst ablehnen und anschließend mit avformat abspielen. Nach Wechsel des Seitenverhältnisses oder erneutem Aktivieren des Mikrofons den Stream neu öffnen. Bei Kompatibilitätsproblemen getrennte Streams nutzen.
+
+## Prüfungen
+
+Im Projektverzeichnis ausführen. Die lokalen Streamtests nutzen synthetische Daten über Loopback. FFmpeg-Werkzeuge werden nur zum Testen gebraucht.
+
+```sh
+./gradlew clean assembleDebug assembleRelease lintDebug
+./gradlew :app:dependencies --configuration releaseRuntimeClasspath
+python3 tests/check_assets.py
+tests/streams.sh
+PLAYERS=yes tests/streams.sh
+```
+
+| Prüfung | Beobachtung während der Entwicklung |
+|---|---|
+| Gradle | Debug und unsigniertes Release gebaut. Keine Laufzeitabhängigkeiten im Release. Alle vier Freigabemodi im Emulator erprobt. Zwei Lint-Hinweise zur Schreibweise von ZeroDot1 und einer zur Touch-Bedienung der Vorschau. Die Vorschau überschreibt performClick und hat eigene Tasten für Fokus und Verschieben. Lint-Bericht unter app/build/reports |
+| Android-17-Emulator x86_64 | Start, Initialisierung der Kamera, Registrierung der Bedienungshilfe, Sprachwechsel, Einstellungen und Serverbetrieb |
+| Medienprüfung im Emulator | Hochformat 1080 × 1920 und Querformat 1920 × 1080, PCM mit 16 kHz, Mikrofon aus und ein, gemeinsamer Stream im Hintergrund |
+| Synthetische Streams | ffprobe erkannte getrennte und gemeinsame Spuren. mpv und VLC mit virtueller Ausgabe getestet. VLC nutzte bei Matroska avformat als Rückfall |
+| Browser | Chrome mit 320, 375, 430, 768 und 1280 CSS-Pixeln. Beide Sprachen der Projektseite, Browsersteuerung, Mikrofon und lokale Wiedergabe. Keine Drittanbieteranfragen beobachtet |
+
+Vor der Veröffentlichung echte Geräte mit Front-, Rück- und Fixfokuskameras prüfen. Mikrofon abziehen, Drehung sperren, Berechtigungen entziehen und alle vier Freigabemodi testen. TalkBack, reine Tastaturbedienung, große Systemschrift, Screenreader in verschiedenen Browsern, Bedienungshilfen-Taste am Gerät und Dauerbetrieb prüfen. Ton, Verzögerung und Lesbarkeit mit sehbehinderten Menschen beurteilen. Emulator und automatisierte Tests belegen keine vollständige Barrierefreiheit oder Funktion auf jedem Gerät.
+
+## Freigabe
+
+1. Java 17, Android-SDK-Plattform 37.2, Build Tools 37.0.0, AGP 9.4.1 und den mitgelieferten Gradle-Wrapper verwenden. Für die Einrichtung der Bauwerkzeuge kann Internet nötig sein. Bei gefülltem Cache ist Gradle mit `--offline` nutzbar.
+2. Nur [VERSION](VERSION) ändern. Vier Zahlen zwischen 0 und 99 werden zur Basis 100 in den Versionscode umgerechnet. Prüfen, dass der Code steigt. Bauen und testen. Die Debug-Version auf einem Testgerät mit `adb install -r app/build/outputs/apk/debug/app-debug.apk` installieren.
+3. `app/build/outputs/apk/release/app-release-unsigned.apk` prüfen. Das unsignierte Paket lässt sich nicht direkt installieren. Keine Signaturschlüssel einchecken. Der Workflow baut bei Änderungen an main und bei Pull Requests. Ein passendes Versions-Tag mit vorangestelltem v erzeugt ein GitHub-Release mit unsigniertem APK und Prüfsumme.
+4. Zum vorgesehenen Zeitpunkt den Quellcode öffentlich machen. Im sauberen Release-Commit `python3 tools/fdroid.py > /tmp/org.zerodot1.zoomcraft.yml` ausführen. Entwurf, Commit-Hash, Lizenz, Kategorie und manuelle Aktualisierung prüfen. Beschreibungen und Screenshots liegen in fastlane/metadata/android. Vor einem Merge Request die SDK-Verfügbarkeit und das Baurezept in fdroiddata prüfen. Aufnahme und reproduzierbare Builds sind noch nicht bestätigt. [Offizielle Anleitung](https://f-droid.org/en/docs/Submitting_to_F-Droid_Quick_Start_Guide/)
+
+## Projektseite
+
+[de.html](docs/de.html) öffnen oder lokal mit `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs` bereitstellen. Beide Sprachen gemeinsam pflegen. Bei CSS-Änderungen `npm --prefix tools/site ci --ignore-scripts` und dann `npm --prefix tools/site run build` ausführen. Die erzeugte docs/site.css einchecken. Tailwind ist ein Entwicklungswerkzeug mit [MIT-Lizenzhinweis](docs/Tailwind-LICENSE.txt). Die statische Seite lädt nur eigene Dateien und Systemschriften. Die gekennzeichneten externen Links sind beabsichtigt. Die LAN-Oberfläche liegt separat in app/src/main/assets.
+
+Solange das Repository privat ist, überspringt der Workflow die Veröffentlichung. Nach der Freigabe unter **Settings → Pages → GitHub Actions** wählen und **Publish ZoomCraft website** auf main starten. Spätere Änderungen in docs auf main lösen die Veröffentlichung aus. Hochgeladen wird nur docs. Vorgesehene Adresse nach der Veröffentlichung ist [zerodot1.github.io/ZoomCraft](https://zerodot1.github.io/ZoomCraft/). Vorher Angaben zum Hosting und Kontakt prüfen. [GitHub-Pages-Dokumentation](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)

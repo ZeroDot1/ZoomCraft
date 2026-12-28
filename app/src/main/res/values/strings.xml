@@ -1,0 +1,72 @@
+<resources>
+    <string name="app_name">ZoomCraft</string>
+    <string name="status_loading">Loading camera…</string>
+    <string name="camera_label">Camera (all Camera2 IDs)</string>
+    <string name="camera_id">Camera2 · %1$s</string><string name="multi_camera_id">Multi-camera · %1$s</string>
+    <string name="camera_missing">No Camera2 cameras found</string>
+    <string name="zoom_value">Zoom: %1$.1f×</string>
+    <string name="rotate_clockwise">Rotate image clockwise</string>
+    <string name="filter_label">Filter</string>
+    <string name="filter_0">Original</string><string name="filter_1">Invert</string>
+    <string name="filter_2">Yellow on black</string><string name="filter_3">Black on yellow</string>
+    <string name="filter_4">Blue on yellow</string><string name="filter_5">Yellow on blue</string>
+    <string name="filter_6">Green on black</string><string name="filter_7">Red on black</string>
+    <string name="filter_8">High contrast</string><string name="filter_9">Warm amber</string>
+    <string name="filter_10">Edge enhancement</string><string name="filter_11">Grayscale</string>
+    <string name="filter_12">Colored edges</string>
+    <string name="filter_13">White on black</string>
+    <string name="freeze">Freeze frame</string><string name="live">Live view</string>
+    <string name="torch_off">Torch off</string><string name="torch_on">Torch on</string>
+    <string name="mic_select">Microphone input for browser transmission</string>
+    <string name="browser_off">Browser access is off.</string>
+    <string name="browser_start">Start browser server</string><string name="browser_stop">Stop browser server</string>
+    <string name="browser_open">Open on the same Wi-Fi network:\n%1$s</string>
+    <string name="clipboard_copied">Browser address copied to clipboard</string>
+    <string name="license_button">AGPL-3.0 · License and warranty</string>
+    <string name="license_title">AGPL-3.0 · License and warranty</string>
+    <string name="license_close">Close</string>
+    <string name="legal_intro">ZoomCraft · © 2026 ZeroDot1\n\nThis program is licensed under the GNU Affero General Public License, version 3 or (at your option) any later version.\n\nTHIS PROGRAM COMES WITH NO WARRANTY.\n\n</string>
+    <string name="license_load_error">GNU Affero General Public License, version 3.\n\nCould not load license text.</string>
+    <string name="notif_channel_name">ZoomCraft LAN Server</string>
+    <string name="notif_title">ZoomCraft LAN Server active</string>
+    <string name="notif_text">Streaming on local network. Tap to open.</string>
+    <string name="notif_stop">Stop server</string>
+    <string name="tab_magnifier">Magnifier</string>
+    <string name="tab_filters">Filters</string>
+    <string name="tab_server">Server</string>
+    <string name="tab_info">Info</string>
+    <string name="network_notice">Unencrypted, no password. Anyone on this LAN can control shared sources, watch video and switch on or listen to the permitted microphone. Stop the server to revoke access.</string>
+    <string name="mic_default">Choose an input</string>
+    <string name="video_share">Share camera</string>
+    <string name="audio_share">Share microphone and allow remote switching</string>
+    <string name="layout">Video orientation on the network</string>
+    <string name="auto_mode">Follow phone</string>
+    <string name="portrait">Portrait</string>
+    <string name="landscape">Landscape</string>
+    <string name="menu">Open navigation</string>
+    <string name="close_menu">Close navigation</string>
+    <string name="mirror">Mirror image</string>
+    <string name="focus">Focus centre</string>
+    <string name="fixed_focus">Fixed-focus camera</string>
+    <string name="focus_failed">Focus failed</string>
+    <string name="zoom">Magnification</string>
+    <string name="start_failed">Could not start server. Check permissions and private IPv4 connection.</string>
+    <string name="filter_14">Cyan on black</string>
+    <string name="filter_15">Gold on navy</string>
+    <string name="filter_16">Sharp text</string>
+    <string name="filter_17">Soft negative</string>
+    <string name="about">ZoomCraft by ZeroDot1. Free offline magnification. Issues, pull requests and donations are welcome.</string>
+    <string name="support">Donate via Amazon wishlist</string>
+    <string name="project">Project, issues and pull requests</string>
+    <string name="mic_on">Microphone active</string>
+    <string name="mic_off">Microphone off</string>
+    <string name="pan_left">Move left</string>
+    <string name="pan_right">Move right</string>
+    <string name="pan_up">Move up</string>
+    <string name="pan_down">Move down</string>
+    <string name="shortcut_summary">ZoomCraft magnifier</string>
+    <string name="shortcut_description">Open the camera magnifier directly. Choose ZoomCraft for the accessibility button in Android settings. You can also add the magnifier tile to Quick Settings.</string>
+    <string name="shortcut_button">Open accessibility settings</string>
+    <string name="control_size">Control size</string>
+    <string name="sample_letters">Aa</string>
+</resources>

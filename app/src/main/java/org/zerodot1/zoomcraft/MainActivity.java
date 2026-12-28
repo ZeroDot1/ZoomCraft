@@ -1,0 +1,1280 @@
+/* Copyright (C) 2026 ZeroDot1. SPDX-License-Identifier: AGPL-3.0-or-later. */
+package org.zerodot1.zoomcraft;
+
+import android.Manifest;
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.ComponentName;
+import android.content.Intent;
+import android.content.ServiceConnection;
+import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
+import android.content.res.Configuration;
+import android.hardware.display.DisplayManager;
+import android.graphics.Color;
+import android.graphics.Insets;
+import android.graphics.SurfaceTexture;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.media.AudioDeviceInfo;
+import android.media.AudioManager;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.IBinder;
+import android.os.Looper;
+import android.view.Gravity;
+import android.view.ScaleGestureDetector;
+import android.view.Gravity;
+import android.view.MotionEvent;
+import android.view.ScaleGestureDetector;
+import android.view.TextureView;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.view.WindowManager;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.SeekBar;
+import android.widget.Spinner;
+import android.widget.TextView;
+import android.widget.Toast;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+/** Professional 4-tab AMOLED native UI bound to ZoomCraftService. */
+public final class MainActivity extends Activity implements ZoomCraftService.UiCallback {
+    private static final int CAMERA_PERMISSION = 41;
+    private static final int MIC_PERMISSION = 42;
+    private static final int NETWORK_PERMISSION = 43;
+    private static final String LOCAL_NETWORK_PERMISSION = "android.permission.ACCESS_LOCAL_NETWORK";
+
+    private static final int[][] FILTER_SWATCHES = {
+        {0xff18181b, 0xffffffff}, // 0: Original
+        {0xffffffff, 0xff000000}, // 1: Invert
+        {0xff000000, 0xffffff00}, // 2: Yellow on black
+        {0xffffff00, 0xff000000}, // 3: Black on yellow
+        {0xffffff00, 0xff0000ff}, // 4: Blue on yellow
+        {0xff0000ff, 0xffffff00}, // 5: Yellow on blue
+        {0xff000000, 0xff00ff00}, // 6: Green on black
+        {0xff000000, 0xffff2020}, // 7: Red on black
+        {0xffffffff, 0xff000000}, // 8: High contrast
+        {0xff2a1400, 0xffffb040}, // 9: Warm amber
+        {0xff000000, 0xffd4d4d8}, // 10: Edge enhance
+        {0xff27272a, 0xffe4e4e7}, // 11: Grayscale
+        {0xff001a10, 0xff34d399}, // 12: Colored edges
+        {0xff000000, 0xffffffff},
+        {0xff000000, 0xff00ffff},
+        {0xff030826, 0xffffc73d},
+        {0xff18181b, 0xffffffff},
+        {0xff000000, 0xffdedede}
+    };
+
+    private final Handler ui = new Handler(Looper.getMainLooper());
+    private DisplayManager displayManager;
+    private final DisplayManager.DisplayListener displayListener = new DisplayManager.DisplayListener() {
+        @Override public void onDisplayAdded(int displayId) { }
+        @Override public void onDisplayRemoved(int displayId) { }
+        @Override public void onDisplayChanged(int displayId) {
+            if (displayId == android.view.Display.DEFAULT_DISPLAY && service != null) {
+                service.refreshRotation();
+            }
+        }
+    };
+    private final List<AudioDeviceInfo> micDevices = new ArrayList<>();
+    private final List<LinearLayout> filterCards = new ArrayList<>();
+    private final View[] tabPages = new View[4];
+    private final Button[] tabButtons = new Button[4];
+
+    private ZoomCraftService service;
+    private boolean bound;
+
+    private TextureView preview;
+    private TextView status;
+    private TextView address;
+    private TextView zoomLabel;
+    private SeekBar zoomBar;
+    private Button serverButton;
+    private Button freezeButton;
+    private android.widget.CheckBox videoShare, audioShare;
+    private Spinner orientationChoice;
+    private TextView micState;
+    private LinearLayout panControls;
+    private Button torchButton, mirrorBtn;
+    private Spinner cameraSpinner;
+    private Spinner micSpinner;
+    private ArrayAdapter<String> cameraAdapter;
+
+
+    private boolean waitingForServerPermission;
+    private boolean waitingForCamera;
+    private String copiedServerUrls = "";
+    private int activeTab = 0;
+    private boolean hudVisible = true;
+    private float frozenZoom = 1f;
+    private float frozenPanX;
+    private float frozenPanY;
+    private float lastTouchX;
+    private float lastTouchY;
+    private boolean isDragging;
+    private LinearLayout topHud;
+    private LinearLayout bottomHud;
+    private FrameLayout drawerBackdrop;
+    private LinearLayout drawerPanel;
+    private float controlScale;
+    private final java.util.Map<View, Float> baseSizes = new java.util.WeakHashMap<>();
+
+    private void scaleControls(View view) {
+        if (view instanceof TextView text) {
+            float base = baseSizes.computeIfAbsent(text, key -> text.getTextSize());
+            text.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, base * controlScale);
+            if (text instanceof Button) {
+                text.setMinimumHeight(dp(Math.max(48, Math.round(44 * controlScale))));
+                text.setPadding(dp(Math.round(9 * controlScale)), dp(5), dp(Math.round(9 * controlScale)), dp(5));
+            }
+        }
+        if (view instanceof Spinner spinner) {
+            spinner.setMinimumHeight(dp(Math.max(48, Math.round(44 * controlScale))));
+        }
+        if (view instanceof ViewGroup group)
+            for (int i = 0; i < group.getChildCount(); i++) scaleControls(group.getChildAt(i));
+    }
+
+    private final ServiceConnection connection = new ServiceConnection() {
+        @Override
+        public void onServiceConnected(ComponentName name, IBinder binder) {
+            service = ((ZoomCraftService.LocalBinder) binder).getService();
+            bound = true;
+            service.setUiCallback(MainActivity.this);
+            syncUiFromService();
+            orientationChoice.setSelection(service.layoutMode());
+            restoreInput();
+            if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                service.startCameraIfPermitted();
+            }
+            if (preview != null && preview.isAvailable()) {
+                service.attachPreview(preview.getSurfaceTexture(), preview.getWidth(), preview.getHeight());
+            }
+        }
+
+        @Override
+        public void onServiceDisconnected(ComponentName name) {
+            bound = false;
+            service = null;
+        }
+    };
+
+    @Override
+    public void onCreate(Bundle state) {
+        super.onCreate(state);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+
+        controlScale = getPreferences(MODE_PRIVATE).getFloat("controls", 0.8f);
+        FrameLayout root = createUi();
+        scaleControls(root);
+        root.setOnApplyWindowInsetsListener((view, insets) -> {
+            Insets bars = insets.getInsets(WindowInsets.Type.systemBars());
+            if (topHud != null) topHud.setPadding(dp(12), dp(6) + bars.top, dp(12), dp(6));
+            if (bottomHud != null) bottomHud.setPadding(dp(10), dp(6), dp(10), dp(8) + bars.bottom);
+            if (drawerPanel != null) drawerPanel.setPadding(dp(16), dp(16) + bars.top, dp(16), dp(16) + bars.bottom);
+            for (int i = 1; i < 4; i++) {
+                if (tabPages[i] != null) tabPages[i].setPadding(0, bars.top, 0, bars.bottom);
+            }
+            return insets;
+        });
+        setContentView(root);
+
+        WindowInsetsController insetsController = getWindow().getInsetsController();
+        if (insetsController != null) {
+            insetsController.setSystemBarsAppearance(
+                    0,
+                    WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                            | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+        }
+
+        setMicrophones();
+        if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.CAMERA}, CAMERA_PERMISSION);
+        }
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (intent.hasCategory(Intent.CATEGORY_ACCESSIBILITY_SHORTCUT_TARGET)) {
+            closeDrawer();
+            selectTab(0);
+            hudVisible = true;
+            topHud.setVisibility(View.VISIBLE);
+            bottomHud.setVisibility(View.VISIBLE);
+        }
+    }
+
+    private FrameLayout createUi() {
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(Color.BLACK);
+
+        tabPages[0] = buildMagnifierTab();
+        tabPages[1] = buildFiltersTab();
+        tabPages[2] = buildServerTab();
+        tabPages[3] = buildInfoTab();
+        for (View page : tabPages) {
+            root.addView(page, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        }
+
+        // Hamburger Slide-Over Drawer
+        drawerBackdrop = new FrameLayout(this);
+        drawerBackdrop.setBackgroundColor(0xAA000000);
+        drawerBackdrop.setVisibility(View.GONE);
+        drawerBackdrop.setOnClickListener(v -> closeDrawer());
+
+        drawerPanel = new LinearLayout(this);
+        drawerPanel.setOrientation(LinearLayout.VERTICAL);
+        drawerPanel.setBackgroundColor(Color.BLACK);
+        drawerPanel.setPadding(dp(16), dp(20), dp(16), dp(20));
+        drawerBackdrop.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        drawerPanel.setAccessibilityPaneTitle("ZoomCraft");
+
+        TextView drawerTitle = text("ZoomCraft", 20);
+        drawerTitle.setTextColor(0xffbaff00);
+        drawerTitle.setTypeface(null, Typeface.BOLD);
+        drawerTitle.setPadding(dp(4), 0, 0, dp(16));
+        drawerPanel.addView(drawerTitle);
+
+        int[] tabStrings = {R.string.tab_magnifier, R.string.tab_filters, R.string.tab_server, R.string.tab_info};
+        for (int i = 0; i < 4; i++) {
+            final int idx = i;
+            Button b = new Button(this);
+            b.setText(getString(tabStrings[i]));
+            b.setAllCaps(false);
+            b.setTextSize(15);
+            b.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+            b.setPadding(dp(14), dp(12), dp(14), dp(12));
+            b.setOnClickListener(v -> {
+                selectTab(idx);
+                closeDrawer();
+            });
+            tabButtons[i] = b;
+            LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            blp.bottomMargin = dp(8);
+            drawerPanel.addView(b, blp);
+        }
+
+        TextView sizeLabel = text(getString(R.string.control_size), 17);
+        drawerPanel.addView(sizeLabel);
+        SeekBar scale = new SeekBar(this);
+        scale.setContentDescription(sizeLabel.getText());
+        scale.setMax(1200);
+        scale.setMinimumHeight(dp(48));
+        scale.setProgress(Math.round((controlScale - 0.8f) * 1000));
+        scale.setStateDescription(Math.round(controlScale * 125) + "%");
+        scale.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onStartTrackingTouch(SeekBar bar) {}
+            @Override public void onStopTrackingTouch(SeekBar bar) {}
+            @Override public void onProgressChanged(SeekBar bar, int progress, boolean user) {
+                if (!user) return;
+                controlScale = 0.8f + progress / 1000f;
+                bar.setStateDescription(Math.round(controlScale * 125) + "%");
+                scaleControls(root);
+                getPreferences(MODE_PRIVATE).edit().putFloat("controls", controlScale).apply();
+            }
+        });
+        scale.setProgressTintList(ColorStateList.valueOf(0xffbaff00));
+        scale.setThumbTintList(ColorStateList.valueOf(0xffbaff00));
+        drawerPanel.addView(scale, new LinearLayout.LayoutParams(-1, dp(48)));
+        Button close = pillButton(getString(R.string.close_menu), Color.BLACK, Color.WHITE);
+        close.setOnClickListener(v -> closeDrawer());
+        Button settings = pillButton(getString(R.string.shortcut_button), Color.BLACK, 0xffbaff00);
+        settings.setOnClickListener(v -> {
+            try { startActivity(new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)); }
+            catch (android.content.ActivityNotFoundException e) {
+                Toast.makeText(this, R.string.shortcut_description, Toast.LENGTH_LONG).show();
+            }
+        });
+        drawerPanel.addView(settings);
+        drawerPanel.addView(close);
+        ScrollView drawerScroll = new ScrollView(this);
+        drawerScroll.setFillViewport(true);
+        drawerScroll.addView(drawerPanel);
+        drawerBackdrop.addView(drawerScroll, new FrameLayout.LayoutParams(
+                dp(260), ViewGroup.LayoutParams.MATCH_PARENT, Gravity.START));
+        root.addView(drawerBackdrop, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        selectTab(0);
+        getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, () -> {
+                    if (drawerBackdrop.getVisibility() == View.VISIBLE) closeDrawer();
+                    else if (activeTab != 0) selectTab(0);
+                    else if (!hudVisible) toggleHud();
+                    else finish();
+                });
+        return root;
+    }
+
+    private void openDrawer() {
+        for (View page : tabPages) {
+            page.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+            if (page instanceof ViewGroup group) group.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+        }
+        drawerBackdrop.setVisibility(View.VISIBLE);
+        tabButtons[0].requestFocus();
+    }
+
+    private void closeDrawer() {
+        drawerBackdrop.setVisibility(View.GONE);
+        for (View page : tabPages) {
+            page.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+            if (page instanceof ViewGroup group) group.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
+        }
+    }
+
+    private Button hamburgerButton() {
+        Button b = pillButton("☰", 0xff18181b, Color.WHITE);
+        b.setContentDescription(getString(R.string.menu));
+        b.setTextSize(20);
+        b.setMinWidth(0);
+        b.setMinimumWidth(dp(48));
+        b.setMinHeight(0);
+        b.setMinimumHeight(dp(48));
+        b.setPadding(dp(10), dp(4), dp(10), dp(4));
+        b.setOnClickListener(v -> openDrawer());
+        return b;
+    }
+
+    private View buildMagnifierTab() {
+        FrameLayout tab = new FrameLayout(this);
+        tab.setBackgroundColor(Color.BLACK);
+
+        preview = new TextureView(this) {
+            @Override public boolean performClick() {
+                super.performClick();
+                if (service != null && service.isFrozen()) toggleHud();
+                return true;
+            }
+        };
+        preview.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        preview.setSurfaceTextureListener(new TextureView.SurfaceTextureListener() {
+            @Override
+            public void onSurfaceTextureAvailable(SurfaceTexture surface, int width, int height) {
+                if (service != null) service.attachPreview(surface, width, height);
+            }
+
+            @Override
+            public void onSurfaceTextureSizeChanged(SurfaceTexture surface, int width, int height) {
+                if (service != null) service.attachPreview(surface, width, height);
+            }
+
+            @Override
+            public boolean onSurfaceTextureDestroyed(SurfaceTexture surface) {
+                if (service != null) service.detachPreview();
+                return true;
+            }
+
+            @Override
+            public void onSurfaceTextureUpdated(SurfaceTexture surface) {
+            }
+        });
+        ScaleGestureDetector scaleDetector = new ScaleGestureDetector(this, new ScaleGestureDetector.SimpleOnScaleGestureListener() {
+            @Override
+            public boolean onScale(ScaleGestureDetector detector) {
+                if (service == null) return false;
+                if (service.isFrozen()) {
+                    frozenZoom = Math.max(1f, Math.min(10f, frozenZoom * detector.getScaleFactor()));
+                    float limit = frozenZoom - 1f;
+                    frozenPanX = Math.max(-limit, Math.min(limit, frozenPanX));
+                    frozenPanY = Math.max(-limit, Math.min(limit, frozenPanY));
+                    zoomBar.setProgress(Math.round((frozenZoom - 1f) * 10));
+                    service.setFrozenTransform(frozenZoom, frozenPanX, frozenPanY);
+                } else {
+                    float nextZoom = Math.max(1f, Math.min(16f, service.getZoom() * detector.getScaleFactor()));
+                    service.setZoom(nextZoom);
+                    zoomBar.setProgress(Math.round((nextZoom - 1f) * 10f));
+                    zoomLabel.setText(getString(R.string.zoom_value, nextZoom));
+                }
+                return true;
+            }
+        });
+
+        preview.setOnTouchListener((v, event) -> {
+            scaleDetector.onTouchEvent(event);
+            switch (event.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    lastTouchX = event.getX();
+                    lastTouchY = event.getY();
+                    isDragging = false;
+                    break;
+                case MotionEvent.ACTION_POINTER_DOWN:
+                    isDragging = true;
+                    break;
+                case MotionEvent.ACTION_MOVE:
+                    if (event.getPointerCount() == 1 && !scaleDetector.isInProgress()) {
+                        float dx = event.getX() - lastTouchX;
+                        float dy = event.getY() - lastTouchY;
+                        if (Math.hypot(dx, dy) > dp(6)) isDragging = true;
+                        if (isDragging && service != null && service.isFrozen() && frozenZoom > 1f) {
+                            float limit = frozenZoom - 1f;
+                            frozenPanX = Math.max(-limit, Math.min(limit, frozenPanX + (dx / Math.max(1, v.getWidth())) * 2f));
+                            frozenPanY = Math.max(-limit, Math.min(limit, frozenPanY - (dy / Math.max(1, v.getHeight())) * 2f));
+                            service.setFrozenTransform(frozenZoom, frozenPanX, frozenPanY);
+                        }
+                        lastTouchX = event.getX();
+                        lastTouchY = event.getY();
+                    }
+                    break;
+                case MotionEvent.ACTION_UP:
+                    if (!isDragging && !scaleDetector.isInProgress()) {
+                        if (service != null && !service.isFrozen()) {
+                            service.triggerFocus(
+                                    event.getX() / Math.max(1, v.getWidth()),
+                                    event.getY() / Math.max(1, v.getHeight()));
+                        } else {
+                            v.performClick();
+                        }
+                    }
+                    break;
+            }
+            return true;
+        });
+        tab.addView(preview, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        // Camera controls.
+        topHud = new LinearLayout(this);
+        topHud.setOrientation(LinearLayout.HORIZONTAL);
+        topHud.setGravity(Gravity.CENTER_VERTICAL);
+        topHud.setBackgroundColor(Color.BLACK);
+        topHud.setPadding(dp(12), dp(6), dp(12), dp(6));
+
+        LinearLayout.LayoutParams hLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        hLp.rightMargin = dp(10);
+        topHud.addView(hamburgerButton(), hLp);
+
+        status = text(getString(R.string.status_loading), 11);
+        status.setTextColor(0xffd4d4d8);
+        status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        status.setMaxLines(2);
+
+        Button rotateBtn = pillButton("↻", 0xff18181b, Color.WHITE);
+        rotateBtn.setContentDescription(getString(R.string.rotate_clockwise));
+        rotateBtn.setTextSize(15);
+        rotateBtn.setMinWidth(0);
+        rotateBtn.setMinimumWidth(dp(48));
+        rotateBtn.setMinHeight(0);
+        rotateBtn.setMinimumHeight(dp(48));
+        rotateBtn.setPadding(dp(8), dp(2), dp(8), dp(2));
+        rotateBtn.setOnClickListener(v -> {
+            if (service != null) service.cycleRotationOffset();
+        });
+        LinearLayout.LayoutParams rLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        rLp.rightMargin = dp(6);
+        topHud.addView(rotateBtn, rLp);
+
+        mirrorBtn = pillButton("⇄", 0xff18181b, Color.WHITE);
+        mirrorBtn.setContentDescription(getString(R.string.mirror));
+        mirrorBtn.setTextSize(20);
+        mirrorBtn.setMinWidth(0);
+        mirrorBtn.setMinimumWidth(dp(48));
+        mirrorBtn.setMinHeight(0);
+        mirrorBtn.setMinimumHeight(dp(48));
+        mirrorBtn.setPadding(dp(8), dp(2), dp(8), dp(2));
+        mirrorBtn.setOnClickListener(v -> {
+            if (service != null) {
+                service.toggleMirrorX();
+                mirrorBtn.setSelected(service.isMirrored());
+            }
+        });
+        LinearLayout.LayoutParams mLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        mLp.rightMargin = dp(8);
+        topHud.addView(mirrorBtn, mLp);
+
+        cameraSpinner = new Spinner(this);
+        cameraSpinner.setBackground(pillDrawable(0xff18181b, 0xff3f3f46, 10));
+        cameraAdapter = adapter(new ArrayList<>());
+        cameraSpinner.setAdapter(cameraAdapter);
+        cameraSpinner.setContentDescription(getString(R.string.camera_label));
+        cameraSpinner.setMinimumHeight(dp(48));
+        topHud.addView(cameraSpinner, weight());
+        cameraSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override public void onNothingSelected(AdapterView<?> p) {}
+            @Override public void onItemSelected(AdapterView<?> p, View v, int pos, long id) {
+                if (service != null) {
+                    String[] ids = service.getCameraIds();
+                    if (pos >= 0 && pos < ids.length) service.selectCamera(ids[pos]);
+                }
+            }
+        });
+        tab.addView(topHud, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP));
+
+        // Keep the zoom range accessible even when actions need horizontal scrolling.
+        bottomHud = row();
+        bottomHud.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout zoomRow = row();
+        zoomRow.setGravity(Gravity.CENTER_VERTICAL);
+        bottomHud.addView(zoomRow);
+        LinearLayout actions = row();
+        android.widget.HorizontalScrollView actionScroll = new android.widget.HorizontalScrollView(this);
+        actionScroll.addView(actions);
+        bottomHud.addView(actionScroll);
+        bottomHud.setGravity(Gravity.CENTER_VERTICAL);
+        bottomHud.setBackgroundColor(Color.BLACK);
+        bottomHud.setPadding(dp(10), dp(6), dp(10), dp(6));
+
+        zoomLabel = text(getString(R.string.zoom_value, 1f), 11);
+        zoomRow.addView(zoomLabel);
+        zoomBar = new SeekBar(this);
+        zoomBar.setMinimumHeight(dp(48));
+        zoomBar.setContentDescription(getString(R.string.zoom));
+        zoomBar.setMax(150);
+        zoomBar.setProgress(0);
+        zoomBar.setThumbTintList(ColorStateList.valueOf(Color.WHITE));
+        zoomBar.setProgressTintList(ColorStateList.valueOf(0xffbaff00));
+        zoomRow.addView(zoomBar, new LinearLayout.LayoutParams(0, dp(48), 1));
+        zoomBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onStartTrackingTouch(SeekBar s) {}
+            @Override public void onStopTrackingTouch(SeekBar s) {}
+            @Override public void onProgressChanged(SeekBar s, int p, boolean user) {
+                float z = 1f + p / 10f;
+                zoomLabel.setText(getString(R.string.zoom_value, z));
+                s.setStateDescription(zoomLabel.getText());
+                if (user && service != null) {
+                    if (service.isFrozen()) {
+                        frozenZoom = Math.min(10, z);
+                        service.setFrozenTransform(frozenZoom, frozenPanX, frozenPanY);
+                    } else service.setZoom(z);
+                }
+            }
+        });
+
+        freezeButton = pillButton(getString(R.string.freeze), 0xff18181b, Color.WHITE);
+        freezeButton.setTextSize(16);
+        freezeButton.setPadding(dp(10), dp(4), dp(10), dp(4));
+        freezeButton.setMinHeight(0);
+        freezeButton.setMinimumHeight(dp(48));
+        freezeButton.setOnClickListener(v -> {
+            if (service != null) {
+                boolean next = !service.isFrozen();
+                if (!next) {
+                    frozenZoom = 1f;
+                    frozenPanX = 0f;
+                    frozenPanY = 0f;
+                }
+                service.setFrozen(next);
+                freezeButton.setText(next ? getString(R.string.live) : getString(R.string.freeze));
+                syncFreeze();
+            }
+        });
+        LinearLayout.LayoutParams fzLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        fzLp.rightMargin = dp(6);
+        actions.addView(freezeButton, fzLp);
+
+        Button focus = pillButton(getString(R.string.focus), 0xffbaff00, Color.BLACK);
+        focus.setOnClickListener(v -> {
+            if (service != null) service.triggerFocus(0.5f, 0.5f);
+        });
+        actions.addView(focus, fzLp);
+        panControls = row();
+        int[] directions = {R.string.pan_left, R.string.pan_right, R.string.pan_up, R.string.pan_down};
+        for (int direction : directions) {
+            Button pan = pillButton(getString(direction), Color.BLACK, Color.WHITE);
+            pan.setOnClickListener(v -> {
+                if (service == null) return;
+                float limit = frozenZoom - 1;
+                float dx = direction == R.string.pan_left ? 0.3f : direction == R.string.pan_right ? -0.3f : 0;
+                float dy = direction == R.string.pan_up ? -0.3f : direction == R.string.pan_down ? 0.3f : 0;
+                frozenPanX = Math.max(-limit, Math.min(limit, frozenPanX + dx));
+                frozenPanY = Math.max(-limit, Math.min(limit, frozenPanY + dy));
+                service.setFrozenTransform(frozenZoom, frozenPanX, frozenPanY);
+            });
+            panControls.addView(pan);
+        }
+        panControls.setVisibility(View.GONE);
+        actions.addView(panControls);
+
+        torchButton = pillButton(getString(R.string.torch_off), 0xff18181b, Color.WHITE);
+        torchButton.setTextSize(16);
+        torchButton.setPadding(dp(10), dp(4), dp(10), dp(4));
+        torchButton.setMinHeight(0);
+        torchButton.setMinimumHeight(dp(48));
+        torchButton.setOnClickListener(v -> {
+            if (service != null) {
+                boolean next = !service.isTorch();
+                service.setTorch(next);
+                torchButton.setText(next ? getString(R.string.torch_on) : getString(R.string.torch_off));
+            }
+        });
+        actions.addView(torchButton, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        FrameLayout.LayoutParams bhLp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM);
+        bottomHud.addView(status);
+        tab.addView(bottomHud, bhLp);
+
+        return tab;
+    }
+
+    private void toggleHud() {
+        hudVisible = !hudVisible;
+        int vis = hudVisible ? View.VISIBLE : View.GONE;
+        if (topHud != null) topHud.setVisibility(vis);
+        if (bottomHud != null) bottomHud.setVisibility(vis);
+    }
+
+    private View buildFiltersTab() {
+        ScrollView scroll = new ScrollView(this);
+        scroll.setBackgroundColor(Color.BLACK);
+        LinearLayout container = new LinearLayout(this);
+        container.setOrientation(LinearLayout.VERTICAL);
+        container.setPadding(dp(16), dp(16), dp(16), dp(16));
+
+        LinearLayout headRow = row();
+        headRow.setGravity(Gravity.CENTER_VERTICAL);
+        headRow.setPadding(0, 0, 0, dp(12));
+        LinearLayout.LayoutParams hLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        hLp.rightMargin = dp(10);
+        headRow.addView(hamburgerButton(), hLp);
+        TextView heading = text(getString(R.string.filter_label), 22);
+        heading.setTextColor(0xffbaff00);
+        heading.setAccessibilityHeading(true);
+        heading.setTypeface(null, Typeface.BOLD);
+        headRow.addView(heading, weight());
+        container.addView(headRow);
+
+        MagnifierEngine.Filter[] values = MagnifierEngine.Filter.values();
+        for (int i = 0; i < values.length; i++) {
+            LinearLayout gridRow = row();
+            LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            rowLp.bottomMargin = dp(10);
+
+            gridRow.addView(createFilterCard(values[i], i), weight());
+            container.addView(gridRow, rowLp);
+        }
+
+        scroll.addView(container);
+        return scroll;
+    }
+
+    private LinearLayout createFilterCard(MagnifierEngine.Filter filter, int index) {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.HORIZONTAL);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setPadding(dp(12), dp(12), dp(12), dp(12));
+        card.setBackground(pillDrawable(Color.BLACK, 0xff27272a, 14));
+
+        int[] swatchColors = index < FILTER_SWATCHES.length ? FILTER_SWATCHES[index] : new int[]{0xff18181b, 0xffffffff};
+        TextView swatch = new TextView(this);
+        swatch.setText(R.string.sample_letters);
+        swatch.setTextSize(14);
+        swatch.setTypeface(null, Typeface.BOLD);
+        swatch.setGravity(Gravity.CENTER);
+        swatch.setTextColor(swatchColors[1]);
+        swatch.setBackground(pillDrawable(swatchColors[0], 0xff52525b, 8));
+        LinearLayout.LayoutParams swLp = new LinearLayout.LayoutParams(dp(38), dp(38));
+        swLp.rightMargin = dp(10);
+        swatch.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        card.addView(swatch, swLp);
+
+        int[] labels = {R.string.filter_0, R.string.filter_1, R.string.filter_2, R.string.filter_3, R.string.filter_4, R.string.filter_5, R.string.filter_6, R.string.filter_7, R.string.filter_8, R.string.filter_9, R.string.filter_10, R.string.filter_11, R.string.filter_12, R.string.filter_13, R.string.filter_14, R.string.filter_15, R.string.filter_16, R.string.filter_17};
+        TextView label = text(getString(labels[index]), 14);
+        card.setFocusable(true);
+        card.setContentDescription(label.getText());
+        label.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        card.addView(label, weight());
+
+        card.setOnClickListener(v -> {
+            if (service != null) service.setFilter(filter);
+            updateFilterCards(filter);
+            selectTab(0);
+        });
+        filterCards.add(card);
+        return card;
+    }
+
+    private View buildServerTab() {
+        ScrollView scroll = new ScrollView(this);
+        scroll.setBackgroundColor(Color.BLACK);
+        LinearLayout container = new LinearLayout(this);
+        container.setOrientation(LinearLayout.VERTICAL);
+        container.setPadding(dp(16), dp(16), dp(16), dp(16));
+
+        LinearLayout headRow = row();
+        headRow.setGravity(Gravity.CENTER_VERTICAL);
+        headRow.setPadding(0, 0, 0, dp(12));
+        LinearLayout.LayoutParams hLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        hLp.rightMargin = dp(10);
+        headRow.addView(hamburgerButton(), hLp);
+        TextView heading = text(getString(R.string.tab_server), 22);
+        heading.setTextColor(0xffbaff00);
+        heading.setAccessibilityHeading(true);
+        heading.setTypeface(null, Typeface.BOLD);
+        headRow.addView(heading, weight());
+        container.addView(headRow);
+
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(pillDrawable(Color.BLACK, 0xff27272a, 16));
+        card.setPadding(dp(16), dp(16), dp(16), dp(16));
+
+        address = text(getString(R.string.browser_off), 14);
+        address.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        address.setTextIsSelectable(true);
+        address.setPadding(0, 0, 0, dp(12));
+        card.addView(address);
+
+        serverButton = pillButton(getString(R.string.browser_start), 0xff18181b, Color.WHITE);
+        serverButton.setOnClickListener(v -> toggleServer());
+        videoShare = new android.widget.CheckBox(this);
+        audioShare = new android.widget.CheckBox(this);
+        videoShare.setText(R.string.video_share);
+        audioShare.setText(R.string.audio_share);
+        for (var option : new android.widget.CheckBox[]{videoShare, audioShare}) {
+            option.setTextSize(18);
+            option.setMinHeight(dp(54));
+            option.setTextColor(Color.WHITE);
+            card.addView(option);
+        }
+        micState = text(getString(R.string.mic_off), 16);
+        micState.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        card.addView(micState);
+        card.addView(text(getString(R.string.layout), 16));
+        orientationChoice = new Spinner(this);
+        orientationChoice.setContentDescription(getString(R.string.layout));
+        orientationChoice.setAdapter(adapter(Arrays.asList(getString(R.string.auto_mode),
+                getString(R.string.portrait), getString(R.string.landscape))));
+        orientationChoice.setMinimumHeight(dp(52));
+        orientationChoice.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override public void onNothingSelected(AdapterView<?> p) {}
+            @Override public void onItemSelected(AdapterView<?> p, View v, int pos, long id) {
+                if (service != null && service.layoutMode() != pos) service.setLayoutMode(pos);
+            }
+        });
+        card.addView(orientationChoice);
+
+        TextView micTitle = text(getString(R.string.mic_select), 13);
+        micTitle.setTextColor(0xffa1a1aa);
+        micTitle.setPadding(0, dp(16), 0, dp(6));
+        card.addView(micTitle);
+
+        micSpinner = new Spinner(this);
+        micSpinner.setBackground(pillDrawable(0xff18181b, 0xff3f3f46, 10));
+        micSpinner.setAdapter(adapter(new ArrayList<>()));
+        micSpinner.setMinimumHeight(dp(52));
+        micSpinner.setContentDescription(getString(R.string.mic_select));
+        card.addView(micSpinner);
+        micSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override public void onNothingSelected(AdapterView<?> p) {}
+            @Override public void onItemSelected(AdapterView<?> p, View v, int pos, long id) {
+                if (service != null && !service.isServerRunning() && pos > 0 && pos <= micDevices.size()) {
+                    service.setMicrophoneDevice(micDevices.get(pos - 1).getId());
+                }
+            }
+        });
+
+        TextView note = text(getString(R.string.network_notice), 12);
+        note.setTextColor(0xffffdf80);
+        note.setPadding(0, dp(16), 0, dp(18));
+        card.addView(note);
+        card.addView(serverButton);
+
+        container.addView(card);
+        scroll.addView(container);
+        return scroll;
+    }
+
+    private View buildInfoTab() {
+        ScrollView scroll = new ScrollView(this);
+        scroll.setBackgroundColor(Color.BLACK);
+        LinearLayout container = new LinearLayout(this);
+        container.setOrientation(LinearLayout.VERTICAL);
+        container.setPadding(dp(16), dp(16), dp(16), dp(16));
+
+        LinearLayout headRow = row();
+        headRow.setGravity(Gravity.CENTER_VERTICAL);
+        headRow.setPadding(0, 0, 0, dp(8));
+        LinearLayout.LayoutParams hLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        hLp.rightMargin = dp(10);
+        headRow.addView(hamburgerButton(), hLp);
+        TextView heading = text("ZoomCraft", 22);
+        heading.setTextColor(0xffbaff00);
+        heading.setAccessibilityHeading(true);
+        heading.setTypeface(null, Typeface.BOLD);
+        headRow.addView(heading, weight());
+        container.addView(headRow);
+
+        TextView sub = text(getString(R.string.about), 13);
+        sub.setTextColor(0xffa1a1aa);
+        sub.setPadding(0, 0, 0, dp(16));
+        container.addView(sub);
+        container.addView(text(getString(R.string.shortcut_description), 17));
+        String[] links = {"https://github.com/ZeroDot1", "https://github.com/ZeroDot1/ZoomCraft",
+                "https://www.amazon.de/hz/wishlist/ls/WRMQJT0MKFEL/"};
+        String[] names = {links[0], getString(R.string.project), getString(R.string.support)};
+        for (int i = 0; i < links.length; i++) {
+            String url = links[i];
+            Button link = pillButton(names[i], Color.BLACK, 0xffbaff00);
+            link.setOnClickListener(v -> {
+                try { startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))); }
+                catch (android.content.ActivityNotFoundException e) {
+                    Toast.makeText(this, url, Toast.LENGTH_LONG).show();
+                }
+            });
+            container.addView(link);
+        }
+
+        Button license = pillButton(getString(R.string.license_button), 0xff18181b, Color.WHITE);
+        license.setOnClickListener(v -> showLicense());
+        container.addView(license);
+
+        scroll.addView(container);
+        return scroll;
+    }
+
+    private void selectTab(int index) {
+        activeTab = index;
+        if (index == 2 && service != null && !service.isServerRunning()) setMicrophones();
+        for (int i = 0; i < 4; i++) {
+            tabPages[i].setVisibility(i == index ? View.VISIBLE : View.GONE);
+            boolean selected = i == index;
+            tabButtons[i].setSelected(selected);
+            tabButtons[i].setBackground(pillDrawable(selected ? 0xffbaff00 : 0xff18181b, 0xff27272a, 12));
+            tabButtons[i].setTextColor(selected ? Color.BLACK : 0xffd4d4d8);
+        }
+    }
+
+    private void syncFreeze() {
+        boolean frozen = service.isFrozen();
+        if (!frozen) {
+            frozenZoom = 1;
+            frozenPanX = frozenPanY = 0;
+            if (!hudVisible) toggleHud();
+        }
+        panControls.setVisibility(frozen ? View.VISIBLE : View.GONE);
+        zoomBar.setMax(frozen ? 90 : 150);
+        zoomBar.setProgress(Math.round(((frozen ? frozenZoom : service.getZoom()) - 1f) * 10f));
+    }
+
+    private void syncUiFromService() {
+        if (service == null) return;
+        float z = service.getZoom();
+        zoomBar.setProgress(Math.round((z - 1f) * 10f));
+        zoomLabel.setText(getString(R.string.zoom_value, z));
+        updateFilterCards(service.getFilter());
+        mirrorBtn.setSelected(service.isMirrored());
+        syncFreeze();
+        freezeButton.setText(service.isFrozen() ? getString(R.string.live) : getString(R.string.freeze));
+        torchButton.setText(service.isTorch() ? getString(R.string.torch_on) : getString(R.string.torch_off));
+        onServerStateChanged(service.isServerRunning(), service.getServerUrls());
+    }
+
+    private void updateFilterCards(MagnifierEngine.Filter active) {
+        MagnifierEngine.Filter[] values = MagnifierEngine.Filter.values();
+        for (int i = 0; i < filterCards.size() && i < values.length; i++) {
+            boolean selected = values[i] == active;
+            filterCards.get(i).setSelected(selected);
+            filterCards.get(i).setBackground(pillDrawable(
+                    selected ? 0xff18181b : Color.BLACK,
+                    selected ? 0xffbaff00 : 0xff27272a,
+                    14));
+        }
+    }
+
+    @Override
+    public void onStatus(String text) {
+        showStatus(text);
+    }
+
+    @Override
+    public void onCameraIds(String[] ids) {
+        if (ids.length == 0) {
+            showStatus(getString(R.string.camera_missing));
+            return;
+        }
+        List<String> labels = new ArrayList<>();
+        for (String id : ids) {
+            labels.add(getString(id.contains("#") ? R.string.multi_camera_id : R.string.camera_id, id));
+        }
+        cameraAdapter.clear();
+        cameraAdapter.addAll(labels);
+        cameraAdapter.notifyDataSetChanged();
+        if (service != null && service.getSelectedCamera() != null) {
+            int idx = Arrays.asList(ids).indexOf(service.getSelectedCamera());
+            if (idx >= 0) cameraSpinner.setSelection(idx);
+        }
+    }
+
+    @Override
+    public void onServerStateChanged(boolean running, String urls) {
+        serverButton.setEnabled(true);
+        videoShare.setEnabled(!running);
+        audioShare.setEnabled(!running);
+        micSpinner.setEnabled(!running);
+        if (running && service != null && !urls.isEmpty()) {
+            videoShare.setChecked(service.sharesVideo());
+            audioShare.setChecked(service.allowsMic());
+            micState.setText(service.micActive() ? R.string.mic_on : R.string.mic_off);
+        } else micState.setText(R.string.mic_off);
+        if (running) {
+            address.setText(getString(R.string.browser_open, urls));
+            if (!urls.isEmpty() && !urls.equals(copiedServerUrls)) {
+                ClipboardManager clipboard = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                if (clipboard != null) {
+                    clipboard.setPrimaryClip(ClipData.newPlainText("ZoomCraft browser address", urls));
+                    copiedServerUrls = urls;
+                    Toast.makeText(this, R.string.clipboard_copied, Toast.LENGTH_SHORT).show();
+                }
+            }
+            serverButton.setTextColor(Color.WHITE);
+            serverButton.setText(getString(R.string.browser_stop));
+            serverButton.setBackground(pillDrawable(0xff064e3b, 0xff10b981, 12));
+        } else {
+            copiedServerUrls = "";
+            address.setText(getString(R.string.browser_off));
+            serverButton.setText(getString(R.string.browser_start));
+            serverButton.setTextColor(Color.BLACK);
+            serverButton.setBackground(pillDrawable(0xffbaff00, 0xffbaff00, 12));
+        }
+    }
+
+    @Override
+    public void onRemoteControl(String command, String value) {
+        if (service == null) return;
+        switch (command) {
+            case "zoom":
+                float z = service.getZoom();
+                zoomBar.setProgress(Math.round((z - 1f) * 10f));
+                zoomLabel.setText(getString(R.string.zoom_value, z));
+                break;
+            case "filter":
+                updateFilterCards(service.getFilter());
+                break;
+            case "freeze":
+                freezeButton.setText(service.isFrozen() ? getString(R.string.live) : getString(R.string.freeze));
+                syncFreeze();
+                break;
+            case "torch":
+                torchButton.setText(service.isTorch() ? getString(R.string.torch_on) : getString(R.string.torch_off));
+                break;
+            case "cameraId":
+                String[] ids = service.getCameraIds();
+                int idx = Arrays.asList(ids).indexOf(value);
+                if (idx >= 0) cameraSpinner.setSelection(idx);
+                break;
+            case "layout":
+                orientationChoice.setSelection(service.layoutMode());
+                break;
+            case "mirror":
+                mirrorBtn.setSelected(service.isMirrored());
+                break;
+            case "mic":
+                micState.setText(service.micActive() ? R.string.mic_on : R.string.mic_off);
+                break;
+        }
+    }
+
+    private void restoreInput() {
+        if (service == null) return;
+        for (int i = 0; i < micDevices.size(); i++)
+            if (micDevices.get(i).getId() == service.getMicDeviceId()) micSpinner.setSelection(i + 1);
+    }
+
+    private void setMicrophones() {
+        new Thread(() -> {
+            AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+            List<AudioDeviceInfo> found = new ArrayList<>();
+            if (am != null) {
+                found.addAll(Arrays.asList(am.getDevices(AudioManager.GET_DEVICES_INPUTS)));
+            }
+            ui.post(() -> {
+                micDevices.clear();
+                micDevices.addAll(found);
+                List<String> labels = new ArrayList<>();
+                for (AudioDeviceInfo d : micDevices) {
+                    labels.add(d.getProductName() + " · " + d.getId());
+                }
+                labels.add(0, getString(R.string.mic_default));
+                @SuppressWarnings("unchecked")
+                ArrayAdapter<String> a = (ArrayAdapter<String>) micSpinner.getAdapter();
+                a.clear();
+                a.addAll(labels);
+                a.notifyDataSetChanged();
+                restoreInput();
+            });
+        }, "ZoomCraft-AudioDevices").start();
+    }
+
+    private void toggleServer() {
+        if (service == null) return;
+        if (service.isServerRunning()) {
+            service.stopServer();
+            return;
+        }
+        if (!getPreferences(MODE_PRIVATE).getBoolean("notification_requested", false)
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            getPreferences(MODE_PRIVATE).edit().putBoolean("notification_requested", true).apply();
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 710);
+            return;
+        }
+        if (videoShare.isChecked() && checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            waitingForCamera = true;
+            requestPermissions(new String[]{Manifest.permission.CAMERA}, CAMERA_PERMISSION);
+            return;
+        }
+        if (audioShare.isChecked()) {
+            int pos = micSpinner.getSelectedItemPosition() - 1;
+            if (pos < 0 || pos >= micDevices.size()) {
+                micSpinner.performClick();
+                return;
+            }
+            service.setMicrophoneDevice(micDevices.get(pos).getId());
+            if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, MIC_PERMISSION);
+                return;
+            }
+        }
+        if (checkSelfPermission(LOCAL_NETWORK_PERMISSION) != PackageManager.PERMISSION_GRANTED) {
+            waitingForServerPermission = true;
+            serverButton.setEnabled(false);
+            requestPermissions(new String[]{LOCAL_NETWORK_PERMISSION}, NETWORK_PERMISSION);
+            return;
+        }
+        serverButton.setEnabled(false);
+        boolean video = videoShare.isChecked();
+        boolean audio = audioShare.isChecked();
+        videoShare.setEnabled(false);
+        audioShare.setEnabled(false);
+        micSpinner.setEnabled(false);
+        loadLicense(license -> {
+            if (service != null && !isFinishing() && !isDestroyed()) {
+                service.startServer(license, video, audio);
+            }
+        });
+    }
+
+    private ArrayAdapter<String> adapter(List<String> values) {
+        ArrayAdapter<String> a = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, values) {
+            @Override
+            public View getView(int position, View convertView, ViewGroup parent) {
+                TextView v = (TextView) super.getView(position, convertView, parent);
+                v.setTextColor(Color.WHITE);
+                v.setTextSize(16);
+                baseSizes.remove(v);
+                scaleControls(v);
+                v.setPadding(dp(8), dp(6), dp(8), dp(6));
+                return v;
+            }
+
+            @Override
+            public View getDropDownView(int position, View convertView, ViewGroup parent) {
+                TextView v = (TextView) super.getDropDownView(position, convertView, parent);
+                v.setTextColor(Color.WHITE);
+                v.setTextSize(16 * controlScale);
+                v.setBackgroundColor(Color.BLACK);
+                return v;
+            }
+        };
+        a.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        return a;
+    }
+
+    private GradientDrawable pillDrawable(int fill, int stroke, int radiusDp) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(fill);
+        d.setStroke(dp(1), stroke);
+        d.setCornerRadius(dp(radiusDp));
+        return d;
+    }
+
+    private Button pillButton(String value, int fill, int textColor) {
+        Button b = new Button(this);
+        b.setMinHeight(dp(52));
+        b.setTextSize(17);
+        b.setText(value);
+        b.setTextColor(textColor);
+        b.setAllCaps(false);
+        b.setBackground(pillDrawable(fill, 0xff3f3f46, 12));
+        return b;
+    }
+
+    private TextView text(String value, int size) {
+        TextView t = new TextView(this);
+        t.setText(value);
+        t.setTextColor(Color.WHITE);
+        t.setTextSize(Math.max(16, size));
+        return t;
+    }
+
+    private LinearLayout row() {
+        LinearLayout r = new LinearLayout(this);
+        r.setOrientation(LinearLayout.HORIZONTAL);
+        return r;
+    }
+
+    private LinearLayout.LayoutParams weight() {
+        return new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
+    }
+
+
+    private int dp(int v) {
+        return Math.round(v * getResources().getDisplayMetrics().density);
+    }
+
+    private void showStatus(String value) {
+        String message = localizeStatus(value);
+        if (status != null) status.setText(message);
+        if (activeTab == 2 && (value.contains("nicht") || value.equals(getString(R.string.start_failed)))) {
+            Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+            if (service != null && !service.micActive()) micState.setText(R.string.mic_off);
+        }
+    }
+
+    private String localizeStatus(String value) {
+        boolean de = getResources().getConfiguration().getLocales().get(0).getLanguage().equals("de");
+        if (de) return value.replace("Camera control update failed", "Kamerasteuerung fehlgeschlagen");
+        String[][] pairs = {
+            {"Kameras konnten nicht gelesen werden", "Could not read cameras"},
+            {"GPU-Initialisierung fehlgeschlagen", "GPU initialization failed"},
+            {"GPU-Kameraausgabe nicht verfügbar", "GPU camera output unavailable"},
+            {"GPU-Kameraausgabe wird vorbereitet", "Preparing GPU camera output"},
+            {"Browserserver aktiv", "Browser server active"},
+            {"Adresse(n)", "address(es)"},
+            {" aktiv", " active"},
+            {"Kamera getrennt", "Camera disconnected"},
+            {"Kamerakonfiguration fehlgeschlagen", "Camera configuration failed"},
+            {"Kamerastart fehlgeschlagen", "Camera start failed"},
+            {"Kamera nicht verfügbar", "Camera unavailable"},
+            {"Kamerafehler ", "Camera error "},
+            {"Zoom nicht verfügbar", "Zoom unavailable"},
+            {"Licht nicht verfügbar", "Torch unavailable"},
+            {"Browserserver-Verbindung unterbrochen", "Browser server connection interrupted"},
+            {"Browserserver gestoppt", "Browser server stopped"},
+            {"Android konnte das gewählte Mikrofon nicht aktivieren", "Android could not activate the selected microphone"},
+            {"Mikrofon nicht verfügbar", "Microphone unavailable"},
+            {"Mikrofon-Lesefehler", "Microphone read error"},
+            {"Kameraberechtigung wurde nicht erteilt", "Camera permission was denied"},
+            {"Mikrofonberechtigung wurde nicht erteilt", "Microphone permission was denied"},
+            {"LAN-Berechtigung wurde nicht erteilt", "Local network permission was denied"},
+            {"Kamera ", "Camera "}
+        };
+        String out = value;
+        for (String[] p : pairs) out = out.replace(p[0], p[1]);
+        return out;
+    }
+
+    private interface LicenseCallback {
+        void loaded(String text);
+    }
+
+    private void loadLicense(LicenseCallback callback) {
+        new Thread(() -> {
+            String value;
+            try (InputStream in = getAssets().open("LICENSE")) {
+                value = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            } catch (Exception e) {
+                value = getString(R.string.license_load_error);
+            }
+            String finalValue = value;
+            ui.post(() -> callback.loaded(finalValue));
+        }, "ZoomCraft-License").start();
+    }
+
+    private void showLicense() {
+        loadLicense(value -> {
+            TextView body = text(getString(R.string.legal_intro) + value, 14);
+            body.setTextIsSelectable(true);
+            ScrollView scroll = new ScrollView(this);
+            scroll.setBackgroundColor(Color.BLACK);
+            scroll.addView(body);
+            AlertDialog dialog = new AlertDialog.Builder(this)
+                    .setTitle(R.string.license_title)
+                    .setView(scroll)
+                    .setPositiveButton(R.string.license_close, null)
+                    .show();
+            if (dialog.getWindow() != null) {
+                dialog.getWindow().setBackgroundDrawableResource(android.R.color.black);
+            }
+        });
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode == 710 && service != null && !service.isServerRunning()) toggleServer();
+        if (requestCode == CAMERA_PERMISSION) {
+            if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) {
+                if (service != null) service.startCameraIfPermitted();
+                if (waitingForCamera) toggleServer();
+            } else {
+                showStatus("Kameraberechtigung wurde nicht erteilt");
+            }
+            waitingForCamera = false;
+        }
+        if (requestCode == MIC_PERMISSION) {
+            boolean yes = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
+            if (yes && service != null && !service.isServerRunning()) toggleServer();
+            else showStatus("Mikrofonberechtigung wurde nicht erteilt");
+        }
+        if (requestCode == NETWORK_PERMISSION) {
+            boolean yes = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
+            serverButton.setEnabled(true);
+            if (yes && waitingForServerPermission) {
+                toggleServer();
+            } else if (!yes) {
+                showStatus("LAN-Berechtigung wurde nicht erteilt");
+            }
+            waitingForServerPermission = false;
+        }
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        if (service != null) service.refreshRotation();
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        displayManager = (DisplayManager) getSystemService(DISPLAY_SERVICE);
+        if (displayManager != null) displayManager.registerDisplayListener(displayListener, ui);
+        bound = bindService(new Intent(this, ZoomCraftService.class), connection, BIND_AUTO_CREATE);
+    }
+
+    @Override
+    protected void onStop() {
+        if (displayManager != null) {
+            displayManager.unregisterDisplayListener(displayListener);
+            displayManager = null;
+        }
+        if (service != null) {
+            service.setUiCallback(null);
+            service.detachPreview();
+            service.stopCameraIfServerOff();
+        }
+        if (bound) {
+            unbindService(connection);
+            bound = false;
+        }
+        service = null;
+        super.onStop();
+    }
+}

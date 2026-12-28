@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZoomCraft · LAN</title>
+<link rel="icon" href="/icon.svg">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--lime:#baff00;font:100%/1.45 system-ui,sans-serif;background:black;color:white}
+body{margin:0 auto;max-width:128rem;padding:1rem}
+header,footer,.row{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+header{margin-bottom:1rem}h1,h2,p{margin:0}h1{font-size:1.35rem;margin-right:auto}h2{font-size:1.1rem}
+main{display:grid;grid-template-columns:minmax(0,1fr) min(23rem,38%);gap:1.3rem}
+aside,section,details{display:grid;align-content:start;gap:.8rem;min-width:0}
+section,details,footer{border-top:1px solid #666;padding:1rem 0}
+#stage{display:grid;place-items:center;position:relative;background:black;border:1px solid #666;border-radius:1rem;height:calc(100dvh - 7rem);overflow:hidden;position:sticky;top:.5rem}
+#stage:fullscreen{height:100%;border:0}
+#view{width:100%;height:100%;object-fit:contain;position:absolute}
+#exit{position:absolute;bottom:.6rem;right:.6rem}
+#stage:not(:fullscreen) #exit,[hidden]{display:none!important}
+button,input,select,summary{font:inherit;min-height:max(44px,2.7rem);max-width:100%;accent-color:var(--lime);cursor:pointer}
+button,select{background:black;color:white;border:1px solid #999;border-radius:.65rem;padding:.45rem .8rem}
+.row>*{flex:1 1 auto}button:hover,select:hover{border-color:var(--lime)}
+button:disabled,fieldset:disabled button{color:#aaa;border-color:#555;cursor:default}
+button[aria-pressed=true],#focus:enabled{color:black;background:var(--lime);border-color:var(--lime)}
+a,output,summary,#status{color:var(--lime)}a{overflow-wrap:anywhere;text-underline-offset:.2em}
+:focus-visible{outline:4px solid #ffbd52;outline-offset:3px}
+input,select{width:100%}input{margin:0}output{float:right}
+#warning{padding:1rem 0;color:#ffdf80}details p{margin-block:.6rem}
+footer{gap:1rem}#idle{padding:2rem;text-align:center}
+@media(max-width:54rem){main{grid-template-columns:100%}#stage{height:48dvh;position:relative;top:auto}}
+</style>
+<header><img src="/icon.svg" width="44" height="44" alt=""><h1>ZoomCraft</h1>
+<span role="status" id="status">…</span><button id="lang" lang="de">Deutsch</button></header>
+<main>
+<div id="stage"><img hidden id="view" alt="Camera"><p id="idle" data-de="Kamera am Smartphone freigeben.">Share the camera on your phone.</p>
+<button id="exit" data-de="Vollbild beenden">Exit full screen</button></div>
+<aside>
+<section id="picture" hidden>
+<h2 data-de="Lupe">Magnifier</h2>
+<label for="zoom">Zoom <output id="factor" for="zoom"></output></label>
+<input id="zoom" type="range" min="1" max="16" step=".1" value="1">
+<div class="row"><button id="focus" data-de="Mitte fokussieren">Focus centre</button><button id="freeze" data-de="Standbild">Freeze</button>
+<button id="torch" data-de="Licht">Torch</button></div>
+<label for="filter">Filter</label><select id="filter"></select>
+<div class="row"><button id="rotate" data-de="90° drehen">Rotate 90°</button><button id="mirror" data-de="Spiegeln">Mirror</button>
+<button id="full" data-de="Vollbild">Full screen</button></div>
+<label for="layout" data-de="Bildausrichtung im Netzwerk">Network video orientation</label>
+<select id="layout"><option value="0" data-de="Dem Smartphone folgen">Follow phone</option><option value="1" data-de="Hochformat">Portrait</option><option value="2" data-de="Querformat">Landscape</option></select>
+<label for="cameraId" data-de="Kamera">Camera</label><select id="cameraId"></select>
+</section>
+<section>
+<h2 data-de="Ton">Audio</h2>
+<p id="permission" data-de="Mikrofon am Smartphone freigeben.">Allow microphone access on your phone.</p>
+<div class="row"><button disabled id="mic" aria-pressed="false" data-de="Mikrofon">Microphone</button>
+<button disabled id="listen" aria-pressed="false" data-de="Hier mithören">Listen here</button></div>
+<p role="status" id="feedback"></p>
+</section>
+<details open><summary data-de="Streams für mpv und VLC">Streams for mpv and VLC</summary>
+<p data-de="Adresse kopieren und im Player als Netzwerkstream öffnen. Für Bild mit Ton beide Quellen einschalten.">Copy an address and open it as a network stream in your player. Enable both sources for video with sound.</p>
+<p id="none" data-de="Keine Quelle aktiv.">No source active.</p>
+<p id="mixed"><strong data-de="Bild und Ton">Video and audio</strong><br><a href="/live.mkv"></a></p>
+<p id="sound"><strong data-de="Nur Ton">Audio only</strong><br><a href="/audio.wav"></a></p>
+<p id="video"><strong data-de="Nur Bild">Video only</strong><br><a href="/stream"></a></p>
+</details>
+<section><label for="size"><span data-de="Größe der Bedienelemente">Control size</span> <output id="percent" for="size"></output></label>
+<input id="size" type="range" min="100" max="250" step="any" value="100"></section>
+</aside>
+</main>
+<p id="warning" data-de="Unverschlüsselt, ohne Passwort. Alle im LAN können freigegebene Quellen ansehen, hören und steuern, auch das freigegebene Mikrofon einschalten. Zum Widerrufen den Server am Smartphone stoppen.">Unencrypted, no password. Anyone on this LAN can view, hear and control shared sources, including turning on the permitted microphone. Stop the server on your phone to revoke access.</p>
+<footer><a href="https://github.com/ZeroDot1">ZeroDot1</a><a href="https://github.com/ZeroDot1/ZoomCraft" data-de="Quellcode · Issues · Pull Requests">Source · Issues · Pull requests</a>
+<a href="https://www.amazon.de/hz/wishlist/ls/WRMQJT0MKFEL/" data-de="Spenden über die Amazon-Wunschliste">Donate via Amazon wishlist</a><a href="/license">AGPL-3.0+</a></footer>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+let de=navigator.language.startsWith('de'), state={}, socket, context, timer, online=false;
+const tr=(en,german)=>de?german:en;
+const filters=[
+ [
+  "NONE",
+  "Original",
+  "Original"
+ ],
+ [
+  "INVERT",
+  "Invert",
+  "Invertiert"
+ ],
+ [
+  "YELLOW_ON_BLACK",
+  "Yellow on black",
+  "Gelb auf Schwarz"
+ ],
+ [
+  "BLACK_ON_YELLOW",
+  "Black on yellow",
+  "Schwarz auf Gelb"
+ ],
+ [
+  "BLUE_ON_YELLOW",
+  "Blue on yellow",
+  "Blau auf Gelb"
+ ],
+ [
+  "YELLOW_ON_BLUE",
+  "Yellow on blue",
+  "Gelb auf Blau"
+ ],
+ [
+  "GREEN_ON_BLACK",
+  "Green on black",
+  "Grün auf Schwarz"
+ ],
+ [
+  "RED_ON_BLACK",
+  "Red on black",
+  "Rot auf Schwarz"
+ ],
+ [
+  "HIGH_CONTRAST_MONO",
+  "High contrast",
+  "Hoher Kontrast"
+ ],
+ [
+  "WARM_AMBER",
+  "Warm amber",
+  "Warmton"
+ ],
+ [
+  "EDGE_ENHANCE",
+  "Edge enhancement",
+  "Kantenverstärkung"
+ ],
+ [
+  "GREYSCALE",
+  "Grayscale",
+  "Graustufen"
+ ],
+ [
+  "EDGE_COLOR",
+  "Colored edges",
+  "Farbkanten"
+ ],
+ [
+  "WHITE_ON_BLACK",
+  "White on black",
+  "Weiß auf Schwarz"
+ ],
+ [
+  "CYAN_INK",
+  "Cyan on black",
+  "Cyan auf Schwarz"
+ ],
+ [
+  "GOLD_ON_NAVY",
+  "Gold on navy",
+  "Gold auf Dunkelblau"
+ ],
+ [
+  "SHARPEN",
+  "Sharp text",
+  "Scharfe Schrift"
+ ],
+ [
+  "SOFT_NEGATIVE",
+  "Soft negative",
+  "Weiches Negativ"
+ ]
+];
+for(const a of document.querySelectorAll('details a')) a.textContent=a.href;
+function language(){
+ document.documentElement.lang=de?'de':'en';
+ el('lang').textContent=tr('Deutsch','English');
+ el('lang').lang=tr('de','en');
+ for(const item of document.querySelectorAll('[data-de]')){
+  item.dataset.en??=item.textContent;
+  item.textContent=de?item.dataset.de:item.dataset.en;
+ }
+ el('feedback').textContent='';
+ el('view').alt=tr('Magnified camera image','Vergrößertes Kamerabild');
+ el('filter').replaceChildren(...filters.map(([id,en,german])=>new Option(tr(en,german),id)));
+ if(state.filter) el('filter').value=state.filter;
+ connection(online);
+}
+function connection(ok){
+ online=ok;
+ const message=ok?tr('Connected','Verbunden'):tr('Waiting for phone','Warte auf Smartphone');
+ if(el('status').textContent!==message) el('status').textContent=message;
+}
+el('lang').onclick=()=>{de=!de;language()};
+function resize(){
+ const value=el('size').value;
+ document.documentElement.style.fontSize=value+'%';
+ el('percent').value=Math.round(value)+'%';
+ try{localStorage.setItem('size',value)}catch{}
+}
+try{el('size').value=localStorage.getItem('size')||100}catch{}
+el('size').oninput=resize;
+resize();language();
+const pressed=(id,on)=>el(id).setAttribute('aria-pressed',String(on));
+function stopListening(){
+ if(socket){socket.onclose=null;socket.close();socket=null}
+ if(context){context.close();context=null}
+ pressed('listen',false);
+}
+function error(){el('feedback').textContent=tr('Action failed. Check phone and network.','Aktion fehlgeschlagen. Smartphone und Netzwerk prüfen.')}
+el('listen').onclick=async()=>{
+ if(socket){stopListening();return}
+ try{
+  context=new AudioContext();
+  await context.resume();
+  socket=new WebSocket('ws://'+location.host+'/audio');
+  socket.binaryType='arraybuffer';
+  socket.onopen=()=>pressed('listen',true);
+  socket.onclose=()=>{stopListening();if(state.mic) error()};
+  let next=0;
+  socket.onmessage=event=>{
+   const pcm=new Int16Array(event.data), buf=context.createBuffer(1,pcm.length,16000);
+   const channel=buf.getChannelData(0);
+   for(let i=0;i<pcm.length;i++) channel[i]=pcm[i]/32768;
+   const source=context.createBufferSource();
+   source.buffer=buf;source.connect(context.destination);
+   if(next>context.currentTime+.25)return;
+   if(next<context.currentTime)next=context.currentTime+.06;
+   source.start(next);next+=buf.duration;
+  };
+ }catch{stopListening();error()}
+};
+function show(s){
+ state=s;
+ for(const id of ['picture','view','video'])el(id).hidden=!s.video;
+ el('idle').hidden=s.video;
+ if(s.video&&!el('view').hasAttribute('src'))el('view').src='/stream';
+ if(!s.video)el('view').removeAttribute('src');
+ el('permission').hidden=s.allowed;
+ el('mic').disabled=!s.allowed;
+ el('listen').disabled=!s.mic;
+ el('sound').hidden=!s.mic;
+ el('mixed').hidden=!(s.mic&&s.video);
+ el('none').hidden=s.video||s.mic;
+ if(!s.mic&&socket)stopListening();
+ for(const id of ['mic','torch','freeze','mirror'])pressed(id,id==='freeze'?s.frozen:s[id]);
+ for(const id of ['zoom','filter','cameraId','layout'])if(document.activeElement!==el(id))el(id).value=s[id];
+ el('factor').value=el('zoom').value+'×';
+ el('zoom').disabled=el('focus').disabled=!!s.frozen;
+}
+async function poll(){
+ try{
+  const result=await fetch('/state',{signal:AbortSignal.timeout(4000)});
+  if(!result.ok)throw Error();
+  const s=await result.json();
+  if(s.video&&(!online||!el('cameraId').options.length)){
+   const ids=await (await fetch('/cameras')).json();
+   el('cameraId').replaceChildren(...ids.map(id=>new Option(id,id)));
+  }
+  connection(true);show(s);
+ }catch{connection(false);show({video:false,mic:false,allowed:false})}
+ setTimeout(poll,1200);
+}
+async function send(id,value){
+ try{
+  const res=await fetch('/control',{method:'POST',body:new URLSearchParams({[id]:value})});
+  if(!res.ok)throw Error();
+  el('feedback').textContent='';
+  if(['torch','mic','freeze'].includes(id)){
+   state[id==='freeze'?'frozen':id]=value;
+   show(state);
+  }
+ }catch{error()}
+}
+el('zoom').oninput=e=>{
+ const value=e.target.value;
+ el('factor').value=value+'×';
+ clearTimeout(timer);timer=setTimeout(()=>send('zoom',value),65);
+};
+for(const id of ['filter','cameraId','layout'])el(id).onchange=e=>send(id,e.target.value);
+for(const id of ['torch','mic','freeze'])el(id).onclick=()=>send(id,!state[id==='freeze'?'frozen':id]);
+el('focus').onclick=()=>send('focus','center');
+el('rotate').onclick=()=>send('rotate',90);
+el('mirror').onclick=()=>send('mirror','toggle');
+el('view').onerror=()=>setTimeout(()=>el('view').removeAttribute('src'),1500);
+el('full').onclick=()=>el('stage').requestFullscreen().catch(error);
+el('exit').onclick=()=>document.exitFullscreen();
+window.addEventListener('pagehide',stopListening);
+poll();
+</script>
+</html>

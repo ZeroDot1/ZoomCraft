@@ -1,0 +1,49 @@
+# ZoomCraft
+
+[English](README.md) · [Anleitung](docs/de.html) · [Technik und Prüfungen](HANDBUCH.md) · [Lizenz](LICENSE)
+
+**Kostenlose Android-Lupe für Menschen mit Sehbehinderung, entwickelt von [ZeroDot1](https://github.com/ZeroDot1).** Lies unterwegs ein Etikett, halte einen Brief als Standbild fest oder nutze dein Smartphone mit Halterung und großem Monitor als Bildschirmlesegerät.
+
+Ab Android 17 · Deutsch und Englisch · AGPL-3.0-or-later · In Vorbereitung für F-Droid
+
+<p>
+<img src="docs/screens/de-filters.png" width="230" alt="Kontrastfilter mit Farbproben">
+<img src="docs/screens/de-menu.png" width="230" alt="Navigation, Größenregler und Bedienungshilfen">
+<img src="docs/screens/de-server.png" width="230" alt="Ausgeschalteter Server mit getrennter Kamera- und Mikrofonfreigabe">
+</p>
+
+## Erste Schritte
+
+1. Erlaube den Kamerazugriff. Halte das Telefon über den Text und wähle **Mitte fokussieren** oder tippe auf ein Wort. Vergrößere den Abstand etwas, wenn die Schrift unscharf bleibt.
+2. Vergrößere mit dem **Zoomregler** oder mit zwei Fingern. Unter **Filter** findest du 18 Ansichten, darunter Original, Negativ, Farbkontraste und Kantendarstellungen.
+3. Wähle **Standbild**. Vergrößere den Ausschnitt und verschiebe ihn mit den Richtungstasten oder durch Ziehen. **Livebild** setzt die Vorschau fort. Es wird kein Bild gespeichert.
+4. Im Menü kannst du die **Größe der Bedienelemente** von kompakt bis 250 % einstellen. Auch die Android-Schriftgröße wirkt sich aus. Mit TalkBack wechselst du per Wischgeste zwischen beschrifteten Elementen und aktivierst sie per Doppeltipp. Manche Aktionen erreichst du durch horizontales Scrollen.
+
+Öffne im Menü **Bedienungshilfen** und weise ZoomCraft der Android-Bedienungshilfen-Taste zu. Die Position hängt von Navigationsart und Gerät ab. Alternativ kannst du die ZoomCraft-Kachel zu den Schnelleinstellungen hinzufügen. ZoomCraft benötigt keinen Zugriff auf Inhalte anderer Apps.
+
+## Am großen Bildschirm lesen
+
+**Nur in einem vertrauenswürdigen LAN verwenden.** Der Server arbeitet ohne Passwort und Verschlüsselung. Alle im LAN können das freigegebene Bild sehen und steuern sowie ein freigegebenes Mikrofon einschalten und mithören. Empfänger können die Übertragung aufzeichnen. Das Schließen des Browsers oder Verlassen der App beendet die Freigabe nicht.
+
+Öffne **Server**, wähle Kamera, Mikrofon, beides oder keine Quelle und bei Ton einen konkreten Eingang. Wähle automatische Ausrichtung, Hoch- oder Querformat. Starte den Server und öffne die kopierte Adresse auf dem anderen Gerät. Dazu brauchst du kein Internet. **Mikrofon** gilt für alle. **Hier mithören** betrifft nur die Wiedergabe in diesem Browser-Tab. Zum Widerrufen stoppe den Server am Telefon oder über die Benachrichtigung.
+
+| Adressende | Inhalt | Voraussetzung |
+|---|---|---|
+| `/stream` | Motion JPEG | Kamera |
+| `/audio.wav` | Mono-PCM, 16 kHz, 16 Bit | Aktives Mikrofon |
+| `/live.mkv` | Motion JPEG und PCM | Beide aktiv |
+
+Kopiere die vollständige Adresse aus der Weboberfläche in VLC unter **Netzwerkstream öffnen** oder nutze `mpv "URL"`. Öffne den gemeinsamen Stream nach dem Wiedereinschalten des Mikrofons erneut. Das [Handbuch](HANDBUCH.md) beschreibt bekannte Einschränkungen.
+
+## Bauen und mitmachen
+
+Es gibt noch keine öffentliche F-Droid-Version. Öffne das Verzeichnis in Android Studio oder verwende Java 17 mit SDK-Plattform 37.2 und Build Tools 37.0.0.
+
+```sh
+./gradlew assembleDebug assembleRelease lintDebug
+python3 tests/check_assets.py
+```
+
+[Veröffentlichung](HANDBUCH.md#freigabe) · [Datenschutz](HANDBUCH.md#datenschutz) · [Prüfprotokoll](HANDBUCH.md#prüfungen)
+
+[Issues](https://github.com/ZeroDot1/ZoomCraft/issues), [Pull Requests](https://github.com/ZeroDot1/ZoomCraft/pulls) und Rückmeldungen zur Bedienbarkeit sind willkommen. Bitte nenne Gerät, Android-Version, Screenreader und Schritte zum Nachstellen. Lass private Bilder, Aufnahmen und Adressen weg. Spenden sind ausschließlich über die [Amazon-Wunschliste von ZeroDot1](https://www.amazon.de/hz/wishlist/ls/WRMQJT0MKFEL/) möglich.

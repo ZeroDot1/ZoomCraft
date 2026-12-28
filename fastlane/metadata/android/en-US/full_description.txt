@@ -1,0 +1,9 @@
+Use your phone as a magnifier. Enlarge print, freeze the image, move across a page or choose from 18 views including high contrast, sharpened text and soft negative. Adjust the controls to suit your vision. Add ZoomCraft to Android accessibility shortcuts or Quick Settings.
+
+The camera magnifier works offline without an account, ads or tracking. A camera is needed for magnification. ZoomCraft does not store images or sound.
+
+Optional local sharing lets you use a larger screen. Choose camera, microphone, both or neither on the phone. Select a microphone input before sharing sound. Use a browser, mpv or VLC on the same network.
+
+Use only on a trusted LAN. Traffic is unencrypted and there is no password. Anyone on the LAN can control shared video and activate or hear the permitted microphone. Stop the server on the phone to end access.
+
+Developed by ZeroDot1. Contributions and feedback are welcome.
