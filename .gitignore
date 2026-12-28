@@ -24,3 +24,7 @@ signing.properties
 .vscode/
 gradle/gradle-daemon-jvm.properties
 node_modules/
+*.pfx
+*.key
+*.der
+**/signing/

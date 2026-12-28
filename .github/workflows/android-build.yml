@@ -3,8 +3,6 @@ name: Android Build & Release
 on:
   push:
     branches: [main]
-    tags:
-      - 'v*'
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -15,18 +13,35 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      publish: ${{ steps.version.outputs.publish }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Detect a new Android version on main
+        id: version
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          echo "version=$(cat VERSION)" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            tools/release-version.sh "$BEFORE" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Set up Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
       - name: Install Android SDK 37
         run: |
@@ -38,10 +53,6 @@ jobs:
           python3 tests/check_assets.py
           node --check docs/demo.js
           sed -n '/^<script>/,/^<\/script>/p' app/src/main/assets/web.html | sed '1d;$d' | node --check
-          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
-            test "$GITHUB_REF_NAME" = "v$(cat VERSION)"
-          fi
-
       - name: Build Debug and unsigned Release APKs
         run: ./gradlew assembleDebug assembleRelease lintDebug --no-daemon
 
@@ -51,13 +62,13 @@ jobs:
           sha256sum *.apk > SHA256SUMS.txt
 
       - name: Upload Debug APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: zoomcraft-debug-apk
           path: app/build/outputs/apk/debug/*.apk
 
       - name: Upload unsigned Release APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: zoomcraft-release-unsigned-apk
           path: |
@@ -66,21 +77,81 @@ jobs:
 
   release:
     needs: build
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.ref == 'refs/heads/main' && (needs.build.outputs.publish == 'true' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    concurrency:
+      group: release-${{ needs.build.outputs.version }}
+      cancel-in-progress: false
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+      GH_REPO: ${{ github.repository }}
     steps:
-      - name: Download unsigned Release APK
-        uses: actions/download-artifact@v4
+      - name: Download the tested unsigned release
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: zoomcraft-release-unsigned-apk
-          path: release-assets
+          path: unsigned
 
-      - name: Create GitHub Release
+      - name: Check release inputs
+        run: |
+          cd unsigned
+          sha256sum --check SHA256SUMS.txt
+          mkdir ../publish
+          cp app-release-unsigned.apk "../publish/ZoomCraft-$VERSION-unsigned.apk"
+
+      - name: Set up Java 17
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android signing tools
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;37.0.0"'
+
+      - name: Sign and verify a separate GitHub APK
+        env:
+          KEYSTORE: ${{ secrets.ZOOMCRAFT_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ZOOMCRAFT_STORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE" && test -n "$STORE_PASSWORD" || exit 1
+          umask 077
+          key="$RUNNER_TEMP/zoomcraft.p12"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$KEYSTORE" | base64 --decode > "$key"
+          signer="$ANDROID_HOME/build-tools/37.0.0/apksigner"
+          apk="publish/ZoomCraft-$VERSION.apk"
+          "$signer" sign --ks "$key" --ks-key-alias zoomcraft --ks-pass env:STORE_PASSWORD \
+            --key-pass env:STORE_PASSWORD --v4-signing-enabled false --out "$apk" unsigned/app-release-unsigned.apk
+          "$signer" verify --verbose --print-certs "$apk" > publish/signature.txt
+
+          grep -Fx "Number of signers: 1" publish/signature.txt
+          grep -F "certificate SHA-256 digest: 3ef2515babadc6c650e303e415d1760f906c67b0a4041b811b6153349fb3d4c1" publish/signature.txt
+          (cd publish && sha256sum *.apk > SHA256SUMS.txt)
+
+      - name: Upload signed test artifact on a manual run
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: zoomcraft-signature-check
+          path: publish/
+          retention-days: 3
+
+      - name: Publish a versioned release against the exact build commit
+        if: needs.build.outputs.publish == 'true' && github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" release-assets/* \
-            --generate-notes \
-            --notes "Unsigned release APK (suitable for F-Droid source builds or local signing)."
+          set -euo pipefail
+          cd publish
+          if [[ -f "ZoomCraft-$VERSION.apk" ]]; then
+            echo "Android 17+ · Install ZoomCraft-$VERSION.apk. Use the same signing source for updates." > ../notes.md
+            echo "Android 17+ · Installiere ZoomCraft-$VERSION.apk. Bleibe für Updates bei derselben Signaturquelle." >> ../notes.md
+          fi
+          echo >> ../notes.md
+          echo "The unsigned APK cannot be installed directly. Verify SHA256SUMS.txt." >> ../notes.md
+          echo "Die unsignierte APK lässt sich nicht direkt installieren. Prüfe SHA256SUMS.txt." >> ../notes.md
+          gh release create "v$VERSION" ./* --target "$GITHUB_SHA" --title "ZoomCraft $VERSION" \
+            --generate-notes --notes-file ../notes.md

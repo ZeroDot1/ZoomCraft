@@ -42,9 +42,15 @@
 <p>I want people with low vision to have a free alternative. Use your phone as a magnifier on the go. At home, move the page to a larger screen and choose the colours and magnification that work for you.</p>
 <p>— <a href="https://github.com/ZeroDot1">ZeroDot1</a></p></div></section>
 <section class="split grid grid-cols-1 lg:grid-cols-[2fr_3fr]" id="install"><h2>Get ZoomCraft</h2><div>
-<p>ZoomCraft is being prepared for F-Droid. There is no public release yet. The app needs Android 17 or newer and a camera for magnification.</p>
-<p>With repository access, open the project in Android Studio, connect your phone and select Run. Build instructions are in the README.</p>
-<a href="https://github.com/ZeroDot1/ZoomCraft">Project repository</a></div></section>
+<p>You need Android 17 or newer and a camera for magnification. ZoomCraft is being prepared for F-Droid. When the version number in <code>VERSION</code> increases on the main branch, GitHub Actions creates a release after checks pass.</p>
+<p><a class="cta" href="https://github.com/ZeroDot1/ZoomCraft/releases">Browse GitHub releases</a></p>
+<ol><li>Look under Assets in the newest release for <code>ZoomCraft-&lt;version&gt;.apk</code>. If there is no release or only a file ending in <code>-unsigned.apk</code>, a directly installable package is not yet available. Source archives are not apps.</li>
+<li>Download the signed APK and <code>SHA256SUMS.txt</code> from the same release. Compare the matching line with the output of <code>sha256sum ZoomCraft-*.apk</code> on your computer. Discard the file if the values differ.</li>
+<li>Open the verified APK on the phone. If prompted, allow installation only for the trusted app you are using. Revoke that permission afterwards. Do not bypass security warnings.</li></ol>
+<details><summary>Installation failed</summary>
+<p>Check your Android version, available storage and download integrity. An older version code or different signing certificate can block updates. GitHub, F-Droid, local and debug builds can use different keys.</p>
+<p>Stay with the same source whenever possible. If you have to switch, note your settings first. Uninstalling clears local preferences. Managed devices may restrict installations.</p>
+</details><p><a href="#build">Build and install from source</a></p></div></section>
 <section class="split grid grid-cols-1 lg:grid-cols-[2fr_3fr]" id="guide"><h2>Start reading</h2><div><ol>
 <li>Allow camera access. Hold the phone above the text. If the letters blur, move back a little and choose Focus centre.</li>
 <li>Adjust zoom with the slider. Under Filters, try White on black to reduce glare. Freeze the image to read it at a more comfortable angle.</li>
@@ -63,6 +69,29 @@
 <section class="split grid grid-cols-1 lg:grid-cols-[2fr_3fr]" id="help"><h2>Help improve the magnifier</h2>
 <div><p>ZoomCraft is developed by <a href="https://github.com/ZeroDot1">ZeroDot1</a>. Issues, pull requests and donations are welcome. Tell us which device, screen reader and settings you used. Please omit private images and addresses.</p>
 <div class="actions flex flex-wrap items-center"><a href="https://github.com/ZeroDot1/ZoomCraft/issues">Issues</a><a href="https://github.com/ZeroDot1/ZoomCraft/pulls">Pull Requests</a><a href="https://www.amazon.de/hz/wishlist/ls/WRMQJT0MKFEL/">Donate via Amazon wishlist</a></div></div></section>
+<section class="split grid grid-cols-1 lg:grid-cols-[2fr_3fr]" id="build">
+<h2>Build from source</h2><div>
+<p>These commands use a Linux or macOS shell. The first build needs internet access to obtain tools. The installed magnifier works offline.</p>
+<h3>1. Prepare Android Studio</h3>
+<p>Install Git, JDK 17 and Android Studio. In SDK Manager install Android SDK Platform 37.2, Build Tools 37.0.0, Platform Tools and Command-line Tools. Set JAVA_HOME to your JDK and ANDROID_HOME to the SDK location shown in SDK Manager. Add the platform-tools folder to PATH.</p>
+<h3>2. Get the project</h3>
+<pre tabindex="0"><code>git clone https://github.com/ZeroDot1/ZoomCraft.git
+cd ZoomCraft
+cat VERSION
+java -version</code></pre>
+<p>For a specific release, check out its exact Git tag first. Open the root directory in Android Studio, select JDK 17 for Gradle and wait for sync. Use the included Gradle wrapper.</p>
+<h3>3. Build and check</h3>
+<pre tabindex="0"><code>./gradlew assembleDebug
+./gradlew lintDebug
+./gradlew assembleRelease</code></pre>
+<p>The installable test build is <code>app/build/outputs/apk/debug/app-debug.apk</code>. The unsigned release for independent signing is <code>app/build/outputs/apk/release/app-release-unsigned.apk</code>.</p>
+<h3>4. Run on a test device</h3>
+<p>Choose an Android 17 emulator in Device Manager or connect your own test phone via USB. For a phone enable USB debugging temporarily and authorize only your computer. Select Run in Android Studio or use the following commands.</p>
+<pre tabindex="0"><code>adb devices
+adb install -r app/build/outputs/apk/debug/app-debug.apk</code></pre>
+<p>Open ZoomCraft and grant camera access. Turn off USB debugging afterwards. Do not distribute debug builds as production updates.</p>
+<p><a href="https://github.com/ZeroDot1/ZoomCraft">Project source</a> · <a href="https://github.com/ZeroDot1/ZoomCraft/blob/main/HANDBOOK.md">Technical handbook</a></p>
+</div></section>
 </main><footer class="flex flex-wrap items-center"><span>© 2026 <a href="https://github.com/ZeroDot1">ZeroDot1</a></span><a href="LICENSE.txt">AGPL-3.0-or-later</a></footer>
 </body>
 </html>
