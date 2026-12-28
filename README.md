@@ -37,6 +37,8 @@ Copy the complete address from the web controls into VLC’s **Open Network Stre
 
 ## Build and participate
 
+When `VERSION` increases on main, GitHub Actions publishes a [signed APK](https://github.com/ZeroDot1/ZoomCraft/releases) and checksums after a successful build. Install the file without `-unsigned`. Updates require a matching signing certificate.
+
 There is no public F-Droid release yet. Open this directory in Android Studio or use Java 17 with SDK platform 37.2 and Build Tools 37.0.0.
 
 ```sh

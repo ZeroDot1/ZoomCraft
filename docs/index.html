@@ -47,6 +47,10 @@
 <ol><li>Look under Assets in the newest release for <code>ZoomCraft-&lt;version&gt;.apk</code>. If there is no release or only a file ending in <code>-unsigned.apk</code>, a directly installable package is not yet available. Source archives are not apps.</li>
 <li>Download the signed APK and <code>SHA256SUMS.txt</code> from the same release. Compare the matching line with the output of <code>sha256sum ZoomCraft-*.apk</code> on your computer. Discard the file if the values differ.</li>
 <li>Open the verified APK on the phone. If prompted, allow installation only for the trusted app you are using. Revoke that permission afterwards. Do not bypass security warnings.</li></ol>
+<details><summary>Verify the signature</summary>
+<p>Check the signed APK with Android Build Tools. Compare the certificate SHA-256 fingerprint with this value.</p>
+<pre tabindex="0"><code>apksigner verify --print-certs ZoomCraft-&lt;Version&gt;.apk</code></pre>
+<p><code>3ef2515babadc6c650e303e415d1760f906c67b0a4041b811b6153349fb3d4c1</code></p></details>
 <details><summary>Installation failed</summary>
 <p>Check your Android version, available storage and download integrity. An older version code or different signing certificate can block updates. GitHub, F-Droid, local and debug builds can use different keys.</p>
 <p>Stay with the same source whenever possible. If you have to switch, note your settings first. Uninstalling clears local preferences. Managed devices may restrict installations.</p>

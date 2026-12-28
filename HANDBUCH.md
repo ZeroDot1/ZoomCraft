@@ -79,8 +79,25 @@ Vor der Veröffentlichung echte Geräte mit Front-, Rück- und Fixfokuskameras p
 
 1. Java 17, Android-SDK-Plattform 37.2, Build Tools 37.0.0, AGP 9.4.1 und den mitgelieferten Gradle-Wrapper verwenden. Für die Einrichtung der Bauwerkzeuge kann Internet nötig sein. Bei gefülltem Cache ist Gradle mit `--offline` nutzbar.
 2. Nur [VERSION](VERSION) ändern. Vier Zahlen zwischen 0 und 99 werden zur Basis 100 in den Versionscode umgerechnet. Prüfen, dass der Code steigt. Bauen und testen. Die Debug-Version auf einem Testgerät mit `adb install -r app/build/outputs/apk/debug/app-debug.apk` installieren.
-3. `app/build/outputs/apk/release/app-release-unsigned.apk` prüfen. Das unsignierte Paket lässt sich nicht direkt installieren. Keine Signaturschlüssel einchecken. Der Workflow baut bei Änderungen an main und bei Pull Requests. Ein passendes Versions-Tag mit vorangestelltem v erzeugt ein GitHub-Release mit unsigniertem APK und Prüfsumme.
+3. `app/build/outputs/apk/release/app-release-unsigned.apk` prüfen. Das unsignierte Paket lässt sich nicht direkt installieren. Keine Signaturschlüssel einchecken. Der Workflow baut bei Änderungen an main und bei Pull Requests. Die Signatur für GitHub entsteht separat im Release-Job.
 4. Zum vorgesehenen Zeitpunkt den Quellcode öffentlich machen. Im sauberen Release-Commit `python3 tools/fdroid.py > /tmp/org.zerodot1.zoomcraft.yml` ausführen. Entwurf, Commit-Hash, Lizenz, Kategorie und manuelle Aktualisierung prüfen. Beschreibungen und Screenshots liegen in fastlane/metadata/android. Vor einem Merge Request die SDK-Verfügbarkeit und das Baurezept in fdroiddata prüfen. Aufnahme und reproduzierbare Builds sind noch nicht bestätigt. [Offizielle Anleitung](https://f-droid.org/en/docs/Submitting_to_F-Droid_Quick_Start_Guide/)
+
+## Automatische GitHub-Releases
+
+Ein Push auf main mit einer höheren Nummer in VERSION erzeugt nach erfolgreichen Prüfungen das Tag `v<VERSION>` am gebauten Commit und ein GitHub-Release. Vorher kein Tag von Hand anlegen. Ein Push mit unveränderter Version baut nur Testartefakte. Ein niedrigerer Wert bricht den Build ab. Mehrere Commits in einem Push ergeben höchstens ein Release für den letzten Stand. Mit `tests/release.sh` lässt sich die Erkennung lokal prüfen.
+
+| Datei | Verwendung |
+|---|---|
+| `ZoomCraft-<Version>.apk` | Signierte GitHub-Ausgabe für Android 17 oder neuer |
+| `ZoomCraft-<Version>-unsigned.apk` | Unsignierte Kopie zur Prüfung oder eigenen Signatur |
+| `SHA256SUMS.txt` | SHA-256-Prüfsummen beider APKs |
+| `signature.txt` | Prüfprotokoll des Android-Werkzeugs apksigner |
+
+Lade beide Pakete und die Prüfsummen in dasselbe leere Verzeichnis. Prüfe mit `sha256sum -c SHA256SUMS.txt` und für die signierte Datei zusätzlich mit `apksigner verify --print-certs DATEI.apk`. Der SHA-256-Fingerabdruck des GitHub-Zertifikats ist `3ef2515babadc6c650e303e415d1760f906c67b0a4041b811b6153349fb3d4c1`. Die Prüfsumme einer APK ändert sich bei Updates, der Zertifikatsfingerabdruck bleibt gleich. F-Droid, Debug- und Eigenbauten können andere Signaturen haben. Eine Deinstallation löscht die Einstellungen.
+
+Der manuelle Start von **Android Build & Release** auf main prüft die Signatur ohne Tag oder Veröffentlichung. Das Testartefakt bleibt drei Tage verfügbar. Bei Fehlern den Lauf untersuchen und nach Behebung vorübergehender Probleme denselben Lauf wiederholen. Bereits vergebene Tags nicht überschreiben.
+
+Der PKCS12-Schlüssel mit Alias `zoomcraft` und das Passwort werden über die Actions-Secrets `ZOOMCRAFT_KEYSTORE_BASE64` und `ZOOMCRAFT_STORE_PASSWORD` bereitgestellt. Nur der Signaturschritt erhält die Werte. Der Runner entfernt die temporäre Schlüsseldatei. Änderungen an Workflows und Schreibrechten sorgfältig prüfen, da berechtigte Workflows Secrets verwenden können. Sichere Schlüssel und Passwort außerhalb des Repositorys verschlüsselt und getrennt. Bei Schlüsselverlust sind reguläre Updates mit derselben Signatur gefährdet.
 
 ## Projektseite
 
