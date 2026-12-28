@@ -24,7 +24,7 @@ class Links(HTMLParser):
         for key in ['src', 'href']:
             link = values.get(key, '').split('#')[0]
             if link.startswith('https://'):
-                assert tag == 'a', link
+                assert tag == 'a' or (tag == 'link' and values.get('rel') in ('canonical', 'alternate')), link
             elif link:
                 assert (site/link).is_file(), link
 
