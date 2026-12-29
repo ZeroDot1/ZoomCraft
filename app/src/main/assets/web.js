@@ -319,6 +319,8 @@ function show(s){
  el('factor').value=el('zoom').value+'×';
  el('cameraId').disabled=el('focus').disabled=!!s.frozen;
  el('loadProfile').disabled=!!s.frozen;
+ if(s.autoContrast!=null)el('contrast').checked=s.autoContrast;
+ if(s.sharpness!=null&&document.activeElement!==el('sharpness'))el('sharpness').value=s.sharpness;
  el('zoomName').textContent=s.frozen?tr('Still image zoom','Standbild vergrößern'):'Zoom';
  el('pan').hidden=!s.frozen;
  transform();
@@ -359,6 +361,12 @@ for(const id of ['filter','cameraId','layout'])el(id).onchange=e=>send(id,e.targ
 for(const id of ['torch','mic','freeze'])el(id).onclick=()=>send(id,!state[id==='freeze'?'frozen':id==='mic'?'micRequested':id]);
 el('focus').onclick=()=>send('focus','center');
 el('loadProfile').onclick=()=>send('profile',el('profile').value);
+el('contrast').onchange=async()=>await send('contrast',el('contrast').checked);
+let sharpnessTimer;
+el('sharpness').oninput=()=>{
+ clearTimeout(sharpnessTimer);
+ sharpnessTimer=setTimeout(async()=>await send('sharpness',el('sharpness').value),100);
+};
 el('view').addEventListener('click',event=>{
  if(state.frozen||!state.cameraReady)return;
  const image=el('view'), box=image.getBoundingClientRect();

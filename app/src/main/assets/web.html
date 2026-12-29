@@ -116,6 +116,9 @@ html.large aside{overflow:visible}
 <section id="settings" tabindex="-1"><label for="size"><span data-de="Größe der Bedienelemente">Control size</span> <output id="percent" for="size"></output></label>
 <input id="size" type="range" min="100" max="250" step="any" value="100"></section>
 <details id="readingTools" tabindex="-1"><summary data-de="Lesewerkzeuge">Reading tools</summary>
+<label><input id="contrast" type="checkbox" style="width:auto"> <span data-de="Automatischer Kontrast">Automatic contrast</span></label>
+<label for="sharpness" data-de="Stärke des Schärfefilters">Sharp text filter strength</label>
+<input id="sharpness" type="range" min="0" max="3" step=".1" value="1.5">
 <label><input id="guideEnabled" type="checkbox" style="width:auto"> <span data-de="Lesefenster">Reading window</span></label>
 <label for="guidePosition" data-de="Position des Lesefensters">Reading window position</label>
 <input id="guidePosition" type="range" min="0" max="100" value="50">

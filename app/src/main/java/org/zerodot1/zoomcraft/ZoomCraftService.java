@@ -497,19 +497,25 @@ public final class ZoomCraftService extends Service {
                     microphoneReady, current != null && current.hasAudio(), current == null ? 16000 : current.getAudioRate(), current != null && current.allowsMic());
         }
         return String.format(Locale.ROOT,
-                "{\"cameraId\":%s,\"zoom\":%.1f,\"filter\":%s,\"frozen\":%b,\"torch\":%b,\"video\":%b,\"cameraReady\":%b,\"mic\":%b,\"micRequested\":%b,\"audioRate\":%d,\"allowed\":%b,\"layout\":%d,\"mirror\":%b}",
+                "{\"cameraId\":%s,\"zoom\":%.1f,\"filter\":%s,\"frozen\":%b,\"torch\":%b,\"video\":%b,\"cameraReady\":%b,\"mic\":%b,\"micRequested\":%b,\"audioRate\":%d,\"allowed\":%b,\"layout\":%d,\"mirror\":%b,\"autoContrast\":%b,\"sharpness\":%.1f}",
                 LocalControlServer.jsonString(selectedCamera == null ? "" : selectedCamera),
                 zoom,
                 LocalControlServer.jsonString(filter.name()),
                 frozen,
                 torch, current != null && current.isVideoEnabled(), cameraReady,
-                microphoneReady, current != null && current.hasAudio(), current == null ? 16000 : current.getAudioRate(), current != null && current.allowsMic(), layoutMode, mirrorX);
+                microphoneReady, current != null && current.hasAudio(), current == null ? 16000 : current.getAudioRate(), current != null && current.allowsMic(), layoutMode, mirrorX, autoContrast, sharpness);
     }
 
     private void handleRemoteCommand(String command, String value) {
         switch (command) {
             case "profile":
                 if (!frozen) loadProfile(value);
+                break;
+            case "contrast":
+                setAutoContrast(Boolean.parseBoolean(value));
+                break;
+            case "sharpness":
+                setSharpness(Float.parseFloat(value));
                 break;
             case "zoom":
                 if (frozen) return;
