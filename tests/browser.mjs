@@ -1,0 +1,84 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Optional Chrome DevTools Protocol smoke test. Uses only Node's built-in APIs.
+import {spawn} from 'node:child_process';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import assert from 'node:assert/strict';
+
+const url=process.argv[2];
+if(!url)throw Error('Pass the loopback fixture URL');
+const profile=await mkdtemp(join(tmpdir(),'zoomcraft-chrome-'));
+const browser=spawn(process.env.CHROME||'/opt/google/chrome/chrome',[
+ '--headless=new','--disable-background-networking','--disable-component-update',
+ '--disable-sync','--no-first-run','--no-default-browser-check',
+ '--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'
+],{stdio:['ignore','ignore','pipe']});
+const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+let socket;
+try{
+ let stderr='';
+ browser.stderr.on('data',chunk=>stderr+=chunk);
+ let endpoint;
+ for(let i=0;i<100&&!endpoint;i++){
+  endpoint=stderr.match(/DevTools listening on ws:\/\/([^/]+)/)?.[1];
+  if(!endpoint)await delay(100);
+ }
+ if(!endpoint)throw Error('Chrome did not start: '+stderr.slice(-1000));
+ const pages=await (await fetch('http://'+endpoint+'/json/list')).json();
+ socket=new WebSocket(pages.find(p=>p.type==='page').webSocketDebuggerUrl);
+ await new Promise((resolve,reject)=>{socket.onopen=resolve;socket.onerror=reject});
+ let id=0;
+ const pending=new Map(), errors=[];
+ socket.onmessage=event=>{
+  const message=JSON.parse(event.data);
+  if(message.id){
+   const promise=pending.get(message.id);
+   if(promise){pending.delete(message.id);message.error?promise.reject(Error(message.error.message)):promise.resolve(message.result)}
+  }else if(message.method==='Runtime.exceptionThrown')errors.push(message.params.exceptionDetails.text);
+ };
+ const command=async(method,params={})=>await new Promise((resolve,reject)=>{
+  const n=++id;pending.set(n,{resolve,reject});socket.send(JSON.stringify({id:n,method,params}));
+ });
+ const evaluate=async(expression)=>{
+  const result=await command('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});
+  if(result.exceptionDetails)throw Error(result.exceptionDetails.text+' '+result.exceptionDetails.exception?.description);
+  return result.result.value;
+ };
+ await command('Runtime.enable');
+ await command('Page.enable');
+ await command('Page.navigate',{url});
+ let ready=false;
+ for(let i=0;i<100&&!ready;i++){
+  await delay(100);
+  ready=await evaluate("!!document.querySelector('#filter option') && ['Connected','Verbunden'].includes(document.querySelector('#status')?.textContent)");
+ }
+ if(!ready)console.error('Viewer diagnostic',await evaluate(`({url:location.href,ready:document.readyState,status:document.querySelector('#status')?.textContent,options:document.querySelector('#filter')?.options.length,body:document.body?.innerText.slice(0,250)})`),errors);
+ assert.ok(ready,'viewer initialized and connected');
+ for(const width of [320,375,430,768,1280]){
+  await command('Emulation.setDeviceMetricsOverride',{width,height:800,deviceScaleFactor:1,mobile:false});
+  await delay(150);
+  const dimensions=await evaluate("({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})");
+  assert.ok(dimensions.scroll<=dimensions.width+1,JSON.stringify({width,...dimensions}));
+ }
+ assert.equal(await evaluate("document.querySelector('#filter').options.length"),22);
+ await evaluate("document.querySelector('#menu').open=true; document.querySelector('a[href=\"#readingTools\"]').click()");
+ assert.equal(await evaluate("document.querySelector('#readingTools').open"),true);
+ await evaluate("document.querySelector('#guideEnabled').checked=true; document.querySelector('#guideEnabled').dispatchEvent(new Event('input'))");
+ assert.equal(await evaluate("document.querySelector('#readingWindow').hidden"),false);
+ await evaluate("if(document.documentElement.lang==='de')document.querySelector('#lang').click(); document.querySelector('#lang').click()");
+ assert.equal(await evaluate("document.documentElement.lang"),'de');
+ await evaluate("document.querySelector('#mic').click()");
+ let muted=false;
+ for(let i=0;i<30&&!muted;i++){
+  await delay(100);
+  muted=await evaluate("document.querySelector('#mic').getAttribute('aria-pressed')==='false'");
+ }
+ assert.ok(muted,'microphone control responds');
+ assert.deepEqual(errors,[]);
+ console.log('Browser smoke checks passed at 320, 375, 430, 768 and 1280 px');
+}finally{
+ socket?.close();browser.kill();
+ await new Promise(resolve=>browser.once('close',resolve));
+ await rm(profile,{recursive:true,force:true});
+}

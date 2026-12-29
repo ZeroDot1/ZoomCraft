@@ -22,7 +22,8 @@ public class Loopback {
                 if (key.equals("freeze")) frozen.set(Boolean.parseBoolean(value));
                 if (key.equals("mic")) instance.switchMic(Boolean.parseBoolean(value));
             }
-        }, ignored -> {}, () -> "{\"video\":true,\"allowed\":true,\"mic\":" + instance.hasAudio()
+        }, ignored -> {}, () -> "{\"video\":true,\"cameraReady\":true,\"audioRate\":16000,\"allowed\":true,\"mic\":" + instance.hasAudio()
+                + ",\"micRequested\":" + instance.hasAudio()
                 + ",\"frozen\":" + frozen.get()
                 + ",\"filter\":\"NONE\",\"cameraId\":\"0\",\"zoom\":1}", "", new String[]{"0"});
         instance = server;
