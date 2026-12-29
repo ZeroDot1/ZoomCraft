@@ -309,6 +309,7 @@ final class GpuRenderer implements AutoCloseable {
 
     void setFrozen(boolean value) {
         frozen = value;
+        if (value && !closed) glHandler.post(this::renderFrame);
         if (!value) {
             frozenZoom = 1f;
             frozenPanX = 0f;
@@ -516,7 +517,7 @@ final class GpuRenderer implements AutoCloseable {
                 : (long) cameraW * cameraH > 2_100_000 ? 66 : 33;
         if (jpegEnabled && frozen && (now - lastJpegMs < interval || encodingJpeg.get())) {
             glHandler.removeCallbacks(redrawFrozen);
-            glHandler.postDelayed(redrawFrozen, 40);
+            glHandler.postDelayed(redrawFrozen, Math.max(40, interval));
         } else if (jpegEnabled && now - lastJpegMs >= interval && encodingJpeg.compareAndSet(false, true)) {
             lastJpegMs = now;
             int rot = StreamRotation.degrees(deviceAngle, rotationDegrees, rotationOffset);
