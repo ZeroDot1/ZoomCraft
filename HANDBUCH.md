@@ -19,7 +19,7 @@ Ich bin ZeroDot1 und dokumentiere hier den Aufbau, die Prüfungen und den Betrie
 
 Die App nutzt Android und Java. Die Projektseite hat einen separaten Build. Die Reihenfolge der Filter im Java-Enum bestimmt die Indizes im Shader. Enum, Shader, Farbproben, Übersetzungen und Browserauswahl müssen zusammenpassen. Die bisherigen Filter behalten ihre Indizes. Schmale Übergänge an den Schwellenwerten glätten die Kanten. Die Ansichten umfassen auch Limettengrün auf Schwarz sowie experimentelle Farbkontrast-Hilfen für Rot-Grün und Blau-Gelb. Siehe das [Filterhandbuch](https://zerodot1.github.io/ZoomCraft/filter.html).
 
-Die Kamera nutzt möglichst viele Pixel innerhalb von 1.920 Pixeln an der langen Seite und insgesamt 1.920 × 1.080 Pixeln. Passt kein angebotenes Format, versucht die App das erste gemeldete Format. Für das Netzwerk nutzt sie JPEG-Qualität 95 mit ungefähr 30 Bildern pro Sekunde als Obergrenze. Bei ausgelastetem Encoder überspringt sie Bilder. Zuerst wird der Kamerazoom genutzt, danach digitale Vergrößerung. Diese kann keine fehlenden Details herstellen. Der Fokus kehrt nach Möglichkeit zur kontinuierlichen Scharfstellung zurück. Fixfokus-Objektive lassen sich nicht nachfokussieren. Ausrichtung, Mindestabstand, verfügbare Kameras, Licht, Geschwindigkeit und Wärmeentwicklung hängen vom Gerät ab.
+Die Kamera wählt das größte gemeldete Format innerhalb des Speicherbudgets und der GPU-Grenzen. Das Budget beträgt je nach App-Speicherklasse 8,3, 3,7 oder 2,1 Megapixel. Wenn kein Format passt, wird das kleinste versucht. JPEG-Qualität 95 wird mit etwa 30, 15 oder 10 Bildern/s als Obergrenze angestrebt. Bei hoher Last entfallen Bilder. Digitaler Zoom erzeugt keine neuen Details. Fixfokus, Objektive, Temperatur und Bildrate hängen vom Gerät ab.
 
 ## Datenschutz
 
@@ -55,7 +55,7 @@ Im Browser führen die Sprunglinks direkt zu den Bediengruppen. In großen Fenst
 | GET /state, /cameras | Freigaben sowie bei Videofreigabe Einstellungen und Kamera-IDs |
 | GET /stream | Fortlaufende JPEG-Bilder, jeweils das neueste Bild |
 | GET /audio | Binäre PCM-Daten per WebSocket für den Browser |
-| GET /audio.wav | WAV ohne feste Länge, 16.000 Hz, mono, vorzeichenbehaftete 16 Bit, Little Endian |
+| GET /audio.wav | WAV ohne feste Länge, 16/44,1/48 kHz nach Aushandlung, mono, vorzeichenbehaftete 16 Bit, Little Endian |
 | GET /live.mkv | JPEG und PCM mit Zeitstempeln in Millisekunden. Beide Quellen erforderlich |
 | POST /control | Ein URL-kodiertes Schlüssel-Wert-Paar vom selben lokalen HTTP-Ursprung |
 
@@ -129,3 +129,5 @@ Die Pages-Prüfung führt `python3 tests/check_seo.py` aus. Die Sitemap liegt un
 ## Release
 
 Für jede neue VERSION einen passenden Abschnitt in [CHANGELOG.md](CHANGELOG.md) ergänzen. Der Workflow übernimmt ihn und ergänzt alle Commits seit dem vorherigen Release-Tag. Prüfung mit `python3 tools/release-notes.py --check`.
+
+Die Einstellungsseite und die Lesewerkzeuge sind über das Menü erreichbar. Zoom-Vibration ist separat konfigurierbar und gilt für Pinch und Regler. Das Webmodul liegt in assets/web.js. Browser-Einstellungen werden asynchron in IndexedDB gespeichert.

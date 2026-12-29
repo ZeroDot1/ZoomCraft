@@ -19,11 +19,11 @@ I am ZeroDot1. This handbook documents the architecture, checks and operation of
 
 The app uses platform APIs and Java. The website build is separate. Changing the order of the filter enum changes shader indices. Keep the enum, shader, swatches, localized labels and browser choices synchronized. The original modes retain their indices. Thresholds now have a narrow transition to reduce jagged edges. Additional modes are cyan on black, gold on navy, sharp text and soft negative.
 
-Camera selection targets the largest advertised preview within 1,920 pixels on the long side and a 1,920 × 1,080 pixel budget. If none fits, the engine tries the first advertised size. Network encoding uses JPEG quality 95 and targets at most about 30 frames per second. It drops work when the encoder is busy. Camera zoom is used first and the renderer scales beyond the camera limit. Digital enlargement cannot recover detail. Focus uses supported modes and returns to continuous focus where available. Fixed-focus lenses cannot refocus. Orientation, focus distance, available IDs, torch, throughput and thermal limits vary by device.
+The camera chooses the largest reported format within the memory budget and GPU limits. The budget is 8.3, 3.7 or 2.1 megapixels depending on app memory class. If none fits, the smallest format is tried. JPEG quality 95 targets at most about 30, 15 or 10 frames/s. Busy encoders skip frames. Digital zoom cannot recover detail. Focus, lenses, temperature and throughput vary by device.
 
 ## Privacy
 
-The server is off at launch. Local magnification needs no network. Only the Save PNG button on the phone saves a still image to the gallery. Audio and video are never saved. There are no media logs, ad services, analytics, remote fonts or runtime downloads. A frozen image, the latest encoded frame and audio buffers live in memory. Camera ID, zoom, filter, rotation, mirroring, network orientation, control size and notification prompt state are local preferences. The browser stores its own control size in local storage. A successful start copies the full LAN address including port to the Android clipboard. External project and donation links leave the app only when selected.
+The server is off at launch. Local magnification needs no network. Only the Save PNG button on the phone saves a still image to the gallery. Audio and video are never saved. There are no media logs, ad services, analytics, remote fonts or runtime downloads. A frozen image, the latest encoded frame and audio buffers live in memory. Camera ID, zoom, filter, rotation, mirroring, network orientation, control size and notification prompt state are local preferences. The browser stores its own control size in IndexedDB. A successful start copies the full LAN address including port to the Android clipboard. External project and donation links leave the app only when selected.
 
 | Android permission | Purpose |
 |---|---|
@@ -55,7 +55,7 @@ Browser navigation jumps to each group of controls. On large windows the side pa
 | GET /state, /cameras | Current sharing flags and, when video is shared, controls and camera IDs |
 | GET /stream | Multipart JPEG. Receivers see the latest frame |
 | GET /audio | WebSocket binary PCM for the browser |
-| GET /audio.wav | Non-seekable WAV with unknown length, 16,000 Hz mono signed little-endian 16 bit |
+| GET /audio.wav | Non-seekable WAV with unknown length, 16/44.1/48 kHz mono signed little-endian 16 bit, as negotiated |
 | GET /live.mkv | Live JPEG and PCM tracks, millisecond time base. Requires both sources |
 | POST /control | One URL-encoded key/value pair. Exact local HTTP origin required |
 
@@ -127,3 +127,5 @@ Update shared navigation with `python3 tools/site/navigation.py`. The Pages work
 ## Search and publication
 
 The Pages workflow runs `python3 tests/check_seo.py`. The sitemap is at https://zerodot1.github.io/ZoomCraft/sitemap.xml. After verifying ownership in Google Search Console and Bing Webmaster Tools, I can submit it there. The project-level robots.txt does not control domain-wide crawling. The optional llms.txt provides a summary for language models and does not guarantee inclusion or recommendations.
+
+Settings and reading tools are accessible from the menu. Zoom haptics are independently configurable for pinch and slider input. The browser module lives in assets/web.js and stores viewer preferences asynchronously in IndexedDB.

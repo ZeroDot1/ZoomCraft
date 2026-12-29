@@ -30,7 +30,7 @@ Place the phone on a stand for longer documents and open the web interface on yo
 | Path | Content | Requirement |
 |---|---|---|
 | `/stream` | Motion JPEG | Camera |
-| `/audio.wav` | Mono PCM, 16 kHz, 16 bit | Microphone active |
+| `/audio.wav` | Mono PCM, 16 bit, 16/44.1/48 kHz | Microphone active |
 | `/live.mkv` | JPEG and PCM | Both active |
 
 Copy the full address from the web interface into VLC or use `mpv "URL"`. See the [large-screen guide](https://zerodot1.github.io/ZoomCraft/lan.html).
@@ -60,3 +60,5 @@ The version lives in `VERSION`. Increasing it on main triggers a signed GitHub r
 ## Contact and support
 
 I welcome [issues](https://github.com/ZeroDot1/ZoomCraft/issues), [pull requests](https://github.com/ZeroDot1/ZoomCraft/pulls) and [donations](https://www.amazon.de/hz/wishlist/ls/WRMQJT0MKFEL/). For bug reports, include the device, Android version, screen reader and reproduction steps. Please keep private images and network addresses out of reports.
+
+The hamburger menu opens **Settings** for camera, zoom, filters, orientation, control size and optional zoom haptics. **Reading tools** are also directly accessible. Adjust the reading window and save profiles for books, invoices and price labels.

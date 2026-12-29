@@ -30,7 +30,7 @@ Für längere Dokumente kannst du das Smartphone auf einen Ständer setzen und d
 | Pfad | Inhalt | Voraussetzung |
 |---|---|---|
 | `/stream` | Motion JPEG | Kamera |
-| `/audio.wav` | Mono-PCM, 16 kHz, 16 Bit | Mikrofon aktiv |
+| `/audio.wav` | Mono-PCM, 16 Bit, 16/44,1/48 kHz | Mikrofon aktiv |
 | `/live.mkv` | JPEG und PCM | Beide aktiv |
 
 Kopiere die vollständige Adresse aus der Weboberfläche in VLC oder nutze `mpv "URL"`. Einzelheiten stehen in der [Großbild-Anleitung](https://zerodot1.github.io/ZoomCraft/grossbild.html).
@@ -60,3 +60,5 @@ Die Versionsnummer steht in `VERSION`. Ein höherer Wert auf main löst nach erf
 ## Kontakt und Unterstützung
 
 Ich freue mich über [Issues](https://github.com/ZeroDot1/ZoomCraft/issues), [Pull Requests](https://github.com/ZeroDot1/ZoomCraft/pulls) und [Spenden](https://www.amazon.de/hz/wishlist/ls/WRMQJT0MKFEL/). Bei Fehlerberichten helfen Gerät, Android-Version, Screenreader und Schritte zur Reproduktion. Bitte keine privaten Bilder oder Netzwerkadressen veröffentlichen.
+
+Die **Einstellungen** im Hamburgermenü bündeln Kamera, Zoom, Filter, Ausrichtung, Bediengröße und haptisches Zoomfeedback. Die **Lesewerkzeuge** sind auch direkt erreichbar. Über das Lesefenster und gespeicherte Profile lässt sich die Darstellung an Bücher, Rechnungen und Preisschilder anpassen.
