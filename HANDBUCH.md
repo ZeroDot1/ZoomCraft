@@ -125,3 +125,7 @@ Die gemeinsame Navigation wird über `python3 tools/site/navigation.py` aktualis
 ## Suchmaschinen und Veröffentlichung
 
 Die Pages-Prüfung führt `python3 tests/check_seo.py` aus. Die Sitemap liegt unter https://zerodot1.github.io/ZoomCraft/sitemap.xml. Ich kann sie nach Verifizierung der Website in Google Search Console und Bing Webmaster Tools einreichen. Die robots.txt im Projektordner steuert keine Domain-weiten Crawling-Regeln. Die Datei llms.txt bietet eine optionale Übersicht für Sprachmodelle und garantiert keine Aufnahme oder Empfehlung.
+
+## Release
+
+Für jede neue VERSION einen passenden Abschnitt in [CHANGELOG.md](CHANGELOG.md) ergänzen. Der Workflow übernimmt ihn und ergänzt alle Commits seit dem vorherigen Release-Tag. Prüfung mit `python3 tools/release-notes.py --check`.

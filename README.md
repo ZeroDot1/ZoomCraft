@@ -41,6 +41,8 @@ I believe electronic magnifiers paid for by German health insurers are far too e
 
 ## Technology and development
 
+- [Changelog](CHANGELOG.md)
+
 - [Technical details and security boundaries](https://zerodot1.github.io/ZoomCraft/technical.html)
 - [Development, verification and release handbook](HANDBOOK.md)
 - [AGPL-3.0-or-later license](LICENSE)

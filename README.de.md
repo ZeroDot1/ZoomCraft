@@ -41,6 +41,8 @@ Ich halte die Preise elektronischer Lupen, die deutsche Krankenkassen bezahlen, 
 
 ## Technik und Entwicklung
 
+- [Änderungsprotokoll](CHANGELOG.md)
+
 - [Technische Daten und Sicherheitsgrenzen](https://zerodot1.github.io/ZoomCraft/technik.html)
 - [Handbuch für Entwicklung, Prüfungen und Releases](HANDBUCH.md)
 - [Lizenz AGPL-3.0-or-later](LICENSE)

@@ -87,6 +87,8 @@ Before release, test real devices with front, back and fixed-focus lenses, a dis
 
 ## Release
 
+Add a matching section to [CHANGELOG.md](CHANGELOG.md) for every new VERSION. The workflow extracts that section and appends every commit since the previous release tag. Check it with `python3 tools/release-notes.py --check`.
+
 1. Use Java 17, Android SDK platform 37.2, Build Tools 37.0.0, AGP 9.4.1 and the included Gradle wrapper. SDK and build tool provisioning may need internet. With the build cache populated, use Gradle’s `--offline` option.
 2. Update only [VERSION](VERSION). Four numbers in the range 0–99 are folded in base 100 to produce the code. Verify it increases. Build and test. Install the debug build with `adb install -r app/build/outputs/apk/debug/app-debug.apk` on a test device.
 3. Inspect `app/build/outputs/apk/release/app-release-unsigned.apk`. This is an unsigned build and cannot be installed directly. Never commit signing material. The workflow builds on main and pull requests. Signing for GitHub happens separately in the release job.
