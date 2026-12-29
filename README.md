@@ -18,6 +18,12 @@ Android 17 or newer · English and German · AGPL-3.0-or-later · Preparing for 
 <img src="docs/screens/en-server.png" width="230" alt="Server off with separate camera and microphone choices">
 </p>
 
+## Security and the Android 17 minimum
+
+ZoomCraft deliberately requires Android 17 or newer. As a security researcher, project author ZeroDot1 chose a recent platform baseline to reduce exposure to older Android versions and their security limitations. This is especially relevant because the optional LAN server exposes camera and microphone controls to other devices.
+
+The minimum API does not guarantee a secure device. Install current security updates and use a trusted private network. The LAN service uses unencrypted HTTP and WebSocket without authentication. Anyone on the same network can access enabled sources and controls. Stop the server after use and never forward its port to the internet.
+
 ## Start reading
 
 1. Allow camera access. Hold the phone above the page and use **Focus centre** or tap a word. Move back slightly if the camera cannot focus.

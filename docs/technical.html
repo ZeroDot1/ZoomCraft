@@ -30,6 +30,7 @@
 <details class="mobile-nav"><summary>Menu</summary><nav aria-label="Menu"><a href="index.html">Home</a><a href="supermarket.html">Supermarket</a><a href="guide.html">Guide</a><a href="install.html">Installation</a><a href="lan.html">Large screen</a><a href="technical.html" aria-current="page">Technical details</a><a href="build.html">Build</a><a href="project.html">Project</a><a href="filters.html">Filters</a></nav></details>
 </div></header>
 <main id="main" class="page-content">
+<section class="reading-story"><h1>Security and the Android 17 minimum</h1><p>ZoomCraft deliberately requires Android 17 or newer. As a security researcher, project author ZeroDot1 chose a recent platform baseline to reduce exposure to older Android versions and their security limitations. This is especially relevant because the optional LAN server exposes camera and microphone controls to other devices.</p><p class="warning">The minimum API does not guarantee a secure device. Install current security updates and use a trusted private network. The LAN service uses unencrypted HTTP and WebSocket without authentication. Anyone on the same network can access enabled sources and controls. Stop the server after use and never forward its port to the internet.</p></section>
 <section id="specs" class="split grid grid-cols-1 lg:grid-cols-[2fr_3fr]">
 <div><h2>Technical specifications</h2>
 <p>Camera modes depend on the phone. Resolution and frame rate are targets, not guaranteed measurements.</p>

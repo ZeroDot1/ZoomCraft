@@ -18,6 +18,12 @@ Ab Android 17 · Deutsch und Englisch · AGPL-3.0-or-later · In Vorbereitung f�
 <img src="docs/screens/de-server.png" width="230" alt="Ausgeschalteter Server mit getrennter Kamera- und Mikrofonfreigabe">
 </p>
 
+## Sicherheit und Mindestversion Android 17
+
+ZoomCraft setzt bewusst Android 17 oder neuer voraus. Der Entwickler ZeroDot1 ist Sicherheitsforscher und hat eine aktuelle Plattform als Mindestvoraussetzung gewählt, um Risiken älterer Android-Versionen und ihrer Sicherheitsgrenzen zu reduzieren. Das ist besonders wichtig, weil der optionale LAN-Server Kamera- und Mikrofonsteuerung für andere Geräte bereitstellt.
+
+Die Mindestversion garantiert keine Sicherheit. Installiere aktuelle Sicherheitsupdates und nutze ein vertrauenswürdiges privates Netz. Der LAN-Dienst verwendet unverschlüsseltes HTTP und WebSocket ohne Anmeldung. Alle im selben Netz können auf freigegebene Quellen und Steuerungen zugreifen. Stoppe den Server nach der Nutzung und leite den Port niemals ins Internet weiter.
+
 ## Erste Schritte
 
 1. Erlaube den Kamerazugriff. Halte das Telefon über den Text und wähle **Mitte fokussieren** oder tippe auf ein Wort. Vergrößere den Abstand etwas, wenn die Schrift unscharf bleibt.
