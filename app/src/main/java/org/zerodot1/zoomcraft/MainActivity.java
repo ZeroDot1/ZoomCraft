@@ -390,6 +390,13 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
             if (service != null) service.setLightingWarnings(checked);
         });
         panel.addView(lighting);
+        android.widget.CheckBox haptics = new android.widget.CheckBox(this);
+        haptics.setText(R.string.focus_haptics);
+        haptics.setTextColor(Color.WHITE);
+        haptics.setChecked(getPreferences(MODE_PRIVATE).getBoolean("focus_haptics", true));
+        haptics.setOnCheckedChangeListener((button, checked) ->
+                getPreferences(MODE_PRIVATE).edit().putBoolean("focus_haptics", checked).apply());
+        panel.addView(haptics);
         TextView sharpnessTitle = text(getString(R.string.sharpness), 16);
         panel.addView(sharpnessTitle);
         SeekBar sharpnessSlider = new SeekBar(this);
@@ -726,6 +733,8 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
                     frozenPanY = 0f;
                 }
                 service.setFrozen(next);
+                if (getPreferences(MODE_PRIVATE).getBoolean("focus_haptics", true))
+                    v.performHapticFeedback(android.view.HapticFeedbackConstants.CONFIRM);
                 freezeButton.setText(next ? getString(R.string.live) : getString(R.string.freeze));
                 syncFreeze();
             }
@@ -1095,6 +1104,14 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
     @Override public void onLightingWarning(int condition) {
         Toast.makeText(this, condition == 1 ? R.string.too_dark : R.string.too_bright,
                 Toast.LENGTH_SHORT).show();
+    }
+
+    @Override public void onFocusResult(boolean focused) {
+        if (focused && getPreferences(MODE_PRIVATE).getBoolean("focus_haptics", true)) {
+            focusButton.performHapticFeedback(android.view.HapticFeedbackConstants.CONFIRM);
+        } else if (!focused) {
+            showStatus(getString(R.string.focus_failed));
+        }
     }
 
     @Override

@@ -42,6 +42,7 @@ public final class ZoomCraftService extends Service {
         void onServerStateChanged(boolean running, String urls);
         void onRemoteControl(String command, String value);
         void onLightingWarning(int condition);
+        void onFocusResult(boolean focused);
     }
 
     final class LocalBinder extends Binder {
@@ -137,6 +138,11 @@ public final class ZoomCraftService extends Service {
             public void onLighting(int condition) {
                 UiCallback cb = uiCallback;
                 if (cb != null && condition != 0) ui.post(() -> cb.onLightingWarning(condition));
+            }
+            @Override
+            public void onFocusResult(boolean focused) {
+                UiCallback cb = uiCallback;
+                if (cb != null) ui.post(() -> cb.onFocusResult(focused));
             }
             @Override
             public void onMicrophoneRate(int rate) {

@@ -46,6 +46,7 @@ final class MagnifierEngine implements AutoCloseable {
         void onMicrophoneReady(boolean ready);
         void onMicrophoneRate(int rate);
         void onLighting(int condition);
+        void onFocusResult(boolean focused);
     }
 
     private final int capturePixelBudget;
@@ -526,9 +527,21 @@ final class MagnifierEngine implements AutoCloseable {
                 request.set(CaptureRequest.CONTROL_AF_TRIGGER, CaptureRequest.CONTROL_AF_TRIGGER_START);
                 session.capture(request.build(), null, cameraHandler);
                 request.set(CaptureRequest.CONTROL_AF_TRIGGER, CaptureRequest.CONTROL_AF_TRIGGER_IDLE);
-                session.setRepeatingRequest(request.build(), null, cameraHandler);
                 int sequence = ++focusSequence;
                 CameraCaptureSession focused = session;
+                session.setRepeatingRequest(request.build(), new CameraCaptureSession.CaptureCallback() {
+                    private boolean reported;
+                    @Override public void onCaptureCompleted(CameraCaptureSession captureSession,
+                            CaptureRequest captureRequest, android.hardware.camera2.TotalCaptureResult result) {
+                        Integer state = result.get(android.hardware.camera2.CaptureResult.CONTROL_AF_STATE);
+                        if (reported || sequence != focusSequence || state == null) return;
+                        if (state == android.hardware.camera2.CaptureResult.CONTROL_AF_STATE_FOCUSED_LOCKED
+                                || state == android.hardware.camera2.CaptureResult.CONTROL_AF_STATE_NOT_FOCUSED_LOCKED) {
+                            reported = true;
+                            listener.onFocusResult(state == android.hardware.camera2.CaptureResult.CONTROL_AF_STATE_FOCUSED_LOCKED);
+                        }
+                    }
+                }, cameraHandler);
                 cameraHandler.postDelayed(() -> {
                     if (focused != session || sequence != focusSequence || closed) return;
                     try {
