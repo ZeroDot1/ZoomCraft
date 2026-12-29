@@ -32,6 +32,7 @@ import java.util.function.Consumer;
 final class GpuRenderer implements AutoCloseable {
     private static final int PBUFFER_W = 1920;
     private static final int PBUFFER_H = 1080;
+    private static final int MAX_CAPTURE_PIXELS = 3840 * 2160;
 
     private static final String VERTEX_SHADER = """
         attribute vec4 aPos;
@@ -195,6 +196,12 @@ final class GpuRenderer implements AutoCloseable {
 
     private ByteBuffer pixelBuf;
     private Bitmap readbackBitmap;
+    private int framebuffer, colorTexture, framebufferW, framebufferH;
+    private volatile int maxTextureSize = PBUFFER_W;
+    private volatile int maxViewportSize = PBUFFER_W;
+    private boolean reducedStreamSize;
+
+    int maxCaptureEdge() { return Math.min(3840, Math.min(maxTextureSize, maxViewportSize)); }
     private long lastJpegMs;
 
     private volatile int filterOrdinal;
@@ -287,6 +294,7 @@ final class GpuRenderer implements AutoCloseable {
         if (w > 0 && h > 0) {
             cameraW = w;
             cameraH = h;
+            reducedStreamSize = false;
             SurfaceTexture texture = cameraTexture;
             if (texture != null) texture.setDefaultBufferSize(w, h);
         }
@@ -413,10 +421,15 @@ final class GpuRenderer implements AutoCloseable {
         eglContext = EGL14.eglCreateContext(eglDisplay, eglConfig, EGL14.EGL_NO_CONTEXT, ctxAttribs, 0);
         if (eglContext == EGL14.EGL_NO_CONTEXT) throw new IllegalStateException("eglCreateContext failed");
 
-        int[] pbufAttribs = {EGL14.EGL_WIDTH, PBUFFER_W, EGL14.EGL_HEIGHT, PBUFFER_W, EGL14.EGL_NONE};
+        int[] pbufAttribs = {EGL14.EGL_WIDTH, 1, EGL14.EGL_HEIGHT, 1, EGL14.EGL_NONE};
         pbufferSurface = EGL14.eglCreatePbufferSurface(eglDisplay, eglConfig, pbufAttribs, 0);
         if (pbufferSurface == EGL14.EGL_NO_SURFACE) throw new IllegalStateException("eglCreatePbufferSurface failed");
         EGL14.eglMakeCurrent(eglDisplay, pbufferSurface, pbufferSurface, eglContext);
+        int[] limits = new int[2];
+        GLES20.glGetIntegerv(GLES20.GL_MAX_TEXTURE_SIZE, limits, 0);
+        maxTextureSize = limits[0];
+        GLES20.glGetIntegerv(GLES20.GL_MAX_VIEWPORT_DIMS, limits, 0);
+        maxViewportSize = Math.min(limits[0], limits[1]);
 
         program = buildProgram(VERTEX_SHADER, FRAGMENT_SHADER);
         if (program == 0) throw new IllegalStateException("Unable to link the magnifier shader program");
@@ -446,8 +459,42 @@ final class GpuRenderer implements AutoCloseable {
         }, glHandler);
         cameraSurface = new Surface(cameraTexture);
 
-        pixelBuf = ByteBuffer.allocateDirect(PBUFFER_W * PBUFFER_H * 4).order(ByteOrder.nativeOrder());
+    }
 
+    /** Allocate readback resources only for a stream or an explicit still export. */
+    private boolean bindOffscreen(int width, int height) {
+        if (width <= 0 || height <= 0 || Math.max(width, height) > maxCaptureEdge()
+                || (long) width * height > MAX_CAPTURE_PIXELS) return false;
+        if (!EGL14.eglMakeCurrent(eglDisplay, pbufferSurface, pbufferSurface, eglContext)) return false;
+        if (framebuffer == 0) {
+            int[] names = new int[1];
+            GLES20.glGenFramebuffers(1, names, 0);
+            framebuffer = names[0];
+            GLES20.glGenTextures(1, names, 0);
+            colorTexture = names[0];
+        }
+        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, framebuffer);
+        if (framebufferW != width || framebufferH != height) {
+            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, colorTexture);
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR);
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR);
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE);
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_CLAMP_TO_EDGE);
+            GLES20.glTexImage2D(GLES20.GL_TEXTURE_2D, 0, GLES20.GL_RGBA, width, height, 0,
+                    GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, null);
+            GLES20.glFramebufferTexture2D(GLES20.GL_FRAMEBUFFER, GLES20.GL_COLOR_ATTACHMENT0,
+                    GLES20.GL_TEXTURE_2D, colorTexture, 0);
+            if (GLES20.glCheckFramebufferStatus(GLES20.GL_FRAMEBUFFER) != GLES20.GL_FRAMEBUFFER_COMPLETE) {
+                framebufferW = framebufferH = 0;
+                return false;
+            }
+            framebufferW = width;
+            framebufferH = height;
+        }
+        int bytes = width * height * 4;
+        if (pixelBuf == null || pixelBuf.capacity() < bytes)
+            pixelBuf = ByteBuffer.allocateDirect(bytes).order(ByteOrder.nativeOrder());
+        return true;
     }
 
     private void renderFrame() {
@@ -459,17 +506,19 @@ final class GpuRenderer implements AutoCloseable {
 
         if (windowSurface != EGL14.EGL_NO_SURFACE) {
             EGL14.eglMakeCurrent(eglDisplay, windowSurface, windowSurface, eglContext);
+            GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0);
             drawQuad(previewW, previewH, false, (rotationDegrees + rotationOffset) % 360);
             EGL14.eglSwapBuffers(eglDisplay, windowSurface);
         }
 
         long now = android.os.SystemClock.elapsedRealtime();
-        if (jpegEnabled && frozen && (now - lastJpegMs < 33 || encodingJpeg.get())) {
+        long interval = (long) cameraW * cameraH > 4_000_000 ? 100
+                : (long) cameraW * cameraH > 2_100_000 ? 66 : 33;
+        if (jpegEnabled && frozen && (now - lastJpegMs < interval || encodingJpeg.get())) {
             glHandler.removeCallbacks(redrawFrozen);
             glHandler.postDelayed(redrawFrozen, 40);
-        } else if (jpegEnabled && now - lastJpegMs >= 33 && encodingJpeg.compareAndSet(false, true)) {
+        } else if (jpegEnabled && now - lastJpegMs >= interval && encodingJpeg.compareAndSet(false, true)) {
             lastJpegMs = now;
-            EGL14.eglMakeCurrent(eglDisplay, pbufferSurface, pbufferSurface, eglContext);
             int rot = StreamRotation.degrees(deviceAngle, rotationDegrees, rotationOffset);
             boolean swapped = (Math.abs(texMatrix[0]) < Math.abs(texMatrix[1])) ^ (rot % 180 != 0);
             boolean portrait = swapped ? cameraW > cameraH : cameraH > cameraW;
@@ -480,14 +529,24 @@ final class GpuRenderer implements AutoCloseable {
             }
             int width = portrait ? Math.min(cameraW, cameraH) : Math.max(cameraW, cameraH);
             int height = portrait ? Math.max(cameraW, cameraH) : Math.min(cameraW, cameraH);
-            if (width > PBUFFER_W || height > PBUFFER_W || (long) width * height > PBUFFER_W * PBUFFER_H) {
-                width = portrait ? PBUFFER_H : PBUFFER_W;
-                height = portrait ? PBUFFER_W : PBUFFER_H;
+            if (reducedStreamSize || !bindOffscreen(width, height)) {
+                if (!reducedStreamSize) {
+                    reducedStreamSize = true;
+                    statusSink.accept("GPU-Streamauflösung reduziert");
+                }
+                float scale = Math.min(1f, Math.min(1920f / Math.max(width, height),
+                        (float) Math.sqrt((1920.0 * 1080) / ((double) width * height))));
+                width = Math.max(1, Math.round(width * scale));
+                height = Math.max(1, Math.round(height * scale));
+                if (!bindOffscreen(width, height)) {
+                    encodingJpeg.set(false);
+                    return;
+                }
             }
-            if (readbackBitmap == null)
-                readbackBitmap = Bitmap.createBitmap(PBUFFER_W, PBUFFER_H, Bitmap.Config.ARGB_8888);
-            if (readbackBitmap.getWidth() != width || readbackBitmap.getHeight() != height)
-                readbackBitmap.reconfigure(width, height, Bitmap.Config.ARGB_8888);
+            if (readbackBitmap == null || readbackBitmap.getWidth() != width || readbackBitmap.getHeight() != height) {
+                if (readbackBitmap != null) readbackBitmap.recycle();
+                readbackBitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+            }
             drawQuad(width, height, true, rot);
             pixelBuf.position(0);
             GLES20.glReadPixels(0, 0, width, height, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, pixelBuf);
@@ -514,13 +573,12 @@ final class GpuRenderer implements AutoCloseable {
         if (closed || !glHandler.post(() -> {
             Bitmap image = null;
             try {
-                if (!closed && ready && frozen && cameraTexture.getTimestamp() != 0
-                        && EGL14.eglMakeCurrent(eglDisplay, pbufferSurface, pbufferSurface, eglContext)) {
+                if (!closed && ready && frozen && cameraTexture.getTimestamp() != 0) {
                     int rot = (rotationDegrees + rotationOffset) % 360;
                     boolean swapped = (Math.abs(texMatrix[0]) < Math.abs(texMatrix[1])) ^ (rot % 180 != 0);
                     int w = swapped ? cameraH : cameraW;
                     int h = swapped ? cameraW : cameraH;
-                    if (Math.max(w, h) <= PBUFFER_W && (long) w * h * 4 <= pixelBuf.capacity()) {
+                    if (bindOffscreen(w, h)) {
                         // Export the entire frozen texture, independent of screen size and viewing crop.
                         drawQuad(w, h, true, rot, false);
                         pixelBuf.rewind();
@@ -650,6 +708,8 @@ final class GpuRenderer implements AutoCloseable {
         closed = true;
         jpegExecutor.shutdownNow();
         glHandler.post(() -> {
+            if (framebuffer != 0) GLES20.glDeleteFramebuffers(1, new int[]{framebuffer}, 0);
+            if (colorTexture != 0) GLES20.glDeleteTextures(1, new int[]{colorTexture}, 0);
             if (cameraSurface != null) cameraSurface.release();
             if (cameraTexture != null) cameraTexture.release();
             if (windowSurface != EGL14.EGL_NO_SURFACE) EGL14.eglDestroySurface(eglDisplay, windowSurface);

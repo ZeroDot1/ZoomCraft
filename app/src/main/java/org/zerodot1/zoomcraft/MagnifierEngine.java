@@ -47,8 +47,7 @@ final class MagnifierEngine implements AutoCloseable {
         void onMicrophoneRate(int rate);
     }
 
-    private static final int TARGET_W = 1920;
-    private static final int TARGET_H = 1080;
+    private final int capturePixelBudget;
 
     private final CameraManager cameras;
     private final Context appContext;
@@ -82,6 +81,10 @@ final class MagnifierEngine implements AutoCloseable {
 
     MagnifierEngine(Context context, Listener listener) {
         this.appContext = context.getApplicationContext();
+        android.app.ActivityManager memory = appContext.getSystemService(android.app.ActivityManager.class);
+        int memoryClass = memory == null ? 128 : memory.getMemoryClass();
+        capturePixelBudget = memoryClass >= 256 ? 3840 * 2160
+                : memoryClass >= 128 ? 2560 * 1440 : 1920 * 1080;
         this.cameras = (CameraManager) appContext.getSystemService(Context.CAMERA_SERVICE);
         this.listener = listener;
         this.requestUpdate = () -> {
@@ -240,7 +243,8 @@ final class MagnifierEngine implements AutoCloseable {
             gpu.setRotation(openGlRotation(streamCharacteristics));
             StreamConfigurationMap map = streamCharacteristics.get(
                     CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP);
-            Size chosen = chooseSize(map == null ? null : map.getOutputSizes(SurfaceTexture.class));
+            Size chosen = chooseSize(map == null ? null : map.getOutputSizes(SurfaceTexture.class),
+                    capturePixelBudget, gpu.maxCaptureEdge());
             if (chosen != null) gpu.setCameraSize(chosen.getWidth(), chosen.getHeight());
 
             Surface targetSurface = gpu.getCameraSurface();
@@ -406,22 +410,21 @@ final class MagnifierEngine implements AutoCloseable {
         return best;
     }
 
-    private static Size chooseSize(Size[] sizes) {
+    static Size chooseSize(Size[] sizes, int pixelBudget, int maxEdge) {
         if (sizes == null || sizes.length == 0) return null;
         Size best = null;
-        long score = Long.MAX_VALUE;
-        long target = (long) TARGET_W * TARGET_H;
+        Size smallest = sizes[0];
+        long bestArea = 0;
         for (Size size : sizes) {
-            if (Math.max(size.getWidth(), size.getHeight()) > TARGET_W
-                    || (long) size.getWidth() * size.getHeight() > target) continue;
             long area = (long) size.getWidth() * size.getHeight();
-            long candidate = Math.abs(area - target);
-            if (candidate < score) {
-                score = candidate;
+            if (area < (long) smallest.getWidth() * smallest.getHeight()) smallest = size;
+            if (Math.max(size.getWidth(), size.getHeight()) > maxEdge || area > pixelBudget) continue;
+            if (area > bestArea) {
+                bestArea = area;
                 best = size;
             }
         }
-        return best != null ? best : sizes[0];
+        return best != null ? best : smallest;
     }
 
     private void updateRequest() throws CameraAccessException {
