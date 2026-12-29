@@ -484,6 +484,7 @@ final class LocalControlServer implements AutoCloseable {
         var queue = new java.util.concurrent.ArrayBlockingQueue<byte[]>(6);
         OutputStream out = new BufferedOutputStream(streams.output(socket));
         LiveMatroska mux = null;
+        int[] muxSize = null;
         if (mixed) {
             byte[] first = latest.get();
             if (first == null) {
@@ -492,8 +493,8 @@ final class LocalControlServer implements AutoCloseable {
             }
             out.write(("HTTP/1.1 200 OK\r\nContent-Type: video/x-matroska\r\nCache-Control: no-store\r\n"
                     + "Connection: close\r\n\r\n").getBytes(StandardCharsets.US_ASCII));
-            int[] size = jpegSize(first);
-            mux = new LiveMatroska(out, size[0], size[1]);
+            muxSize = jpegSize(first);
+            mux = new LiveMatroska(out, muxSize[0], muxSize[1]);
         } else if (!websocket) {
             out.write(("HTTP/1.1 200 OK\r\nContent-Type: audio/wav\r\nCache-Control: no-store\r\n"
                     + "Accept-Ranges: none\r\nConnection: close\r\n\r\n").getBytes(StandardCharsets.US_ASCII));
@@ -524,6 +525,10 @@ final class LocalControlServer implements AutoCloseable {
                 }
                 if (mux != null) {
                     byte[] current = latest.get();
+                    // Matroska track dimensions are fixed for the lifetime of
+                    // this response. End it if the camera changes format.
+                    if (current == null) break;
+                    if (current != prior && !Arrays.equals(muxSize, jpegSize(current))) break;
                     mux.write((System.nanoTime() - start) / 1000000L, current == prior ? null : current, block);
                     prior = current;
                 } else out.write(block);
