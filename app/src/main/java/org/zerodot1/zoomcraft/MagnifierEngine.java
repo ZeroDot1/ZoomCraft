@@ -43,6 +43,7 @@ final class MagnifierEngine implements AutoCloseable {
         void onStatus(String text);
         void onCameraIds(String[] ids);
         void onCameraReady(boolean ready);
+        void onMicrophoneReady(boolean ready);
     }
 
     private static final int TARGET_W = 1920;
@@ -98,6 +99,9 @@ final class MagnifierEngine implements AutoCloseable {
             public void status(String message) {
                 listener.onStatus(message);
             }
+
+            @Override
+            public void active(boolean active) { listener.onMicrophoneReady(active); }
         });
         cameraHandler.post(() -> {
             try {

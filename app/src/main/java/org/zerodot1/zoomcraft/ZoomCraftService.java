@@ -95,6 +95,7 @@ public final class ZoomCraftService extends Service {
     private volatile boolean frozen;
     private volatile boolean torch;
     private volatile boolean cameraReady;
+    private volatile boolean microphoneReady;
     private String serverUrls = "";
     private volatile String lastStatus = "";
 
@@ -127,6 +128,9 @@ public final class ZoomCraftService extends Service {
         }
 
         engine = new MagnifierEngine(getApplicationContext(), new MagnifierEngine.Listener() {
+            @Override
+            public void onMicrophoneReady(boolean ready) { microphoneReady = ready; }
+
             @Override
             public void onCameraReady(boolean ready) {
                 cameraReady = ready;
@@ -438,17 +442,17 @@ public final class ZoomCraftService extends Service {
     private String buildJsonState() {
         LocalControlServer current = server;
         if (current == null || !current.isVideoEnabled()) {
-            return String.format(Locale.ROOT, "{\"video\":false,\"mic\":%b,\"allowed\":%b}",
-                    current != null && current.hasAudio(), current != null && current.allowsMic());
+            return String.format(Locale.ROOT, "{\"video\":false,\"mic\":%b,\"micRequested\":%b,\"allowed\":%b}",
+                    microphoneReady, current != null && current.hasAudio(), current != null && current.allowsMic());
         }
         return String.format(Locale.ROOT,
-                "{\"cameraId\":%s,\"zoom\":%.1f,\"filter\":%s,\"frozen\":%b,\"torch\":%b,\"video\":%b,\"cameraReady\":%b,\"mic\":%b,\"allowed\":%b,\"layout\":%d,\"mirror\":%b}",
+                "{\"cameraId\":%s,\"zoom\":%.1f,\"filter\":%s,\"frozen\":%b,\"torch\":%b,\"video\":%b,\"cameraReady\":%b,\"mic\":%b,\"micRequested\":%b,\"allowed\":%b,\"layout\":%d,\"mirror\":%b}",
                 LocalControlServer.jsonString(selectedCamera == null ? "" : selectedCamera),
                 zoom,
                 LocalControlServer.jsonString(filter.name()),
                 frozen,
                 torch, current != null && current.isVideoEnabled(), cameraReady,
-                current != null && current.hasAudio(), current != null && current.allowsMic(), layoutMode, mirrorX);
+                microphoneReady, current != null && current.hasAudio(), current != null && current.allowsMic(), layoutMode, mirrorX);
     }
 
     private void handleRemoteCommand(String command, String value) {

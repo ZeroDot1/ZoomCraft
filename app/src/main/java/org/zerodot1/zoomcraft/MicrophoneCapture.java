@@ -16,6 +16,7 @@ final class MicrophoneCapture implements AutoCloseable {
     interface Listener {
         void pcm(byte[] data);
         void status(String message);
+        void active(boolean active);
     }
 
     private final Listener listener;
@@ -83,6 +84,7 @@ final class MicrophoneCapture implements AutoCloseable {
             recorder = local;
             local.startRecording();
             byte[] block = new byte[640];
+            boolean reportedActive = false;
             while (running.get() && desired) {
                 int n = local.read(block, 0, block.length, AudioRecord.READ_BLOCKING);
                 if (!desired || selected != deviceId) break;
@@ -91,6 +93,10 @@ final class MicrophoneCapture implements AutoCloseable {
                 if (activeInput == SYSTEM_DEFAULT) activeInput = route.getId();
                 if (route.getId() != activeInput) throw new IllegalStateException();
                 if (running.get()) {
+                    if (!reportedActive) {
+                        listener.active(true);
+                        reportedActive = true;
+                    }
                     listener.pcm(Arrays.copyOf(block, n));
                 }
             }
@@ -98,6 +104,7 @@ final class MicrophoneCapture implements AutoCloseable {
             desired = false;
             listener.status("Mikrofon nicht verfügbar");
         } finally {
+            listener.active(false);
             recorder = null;
             if (local != null) {
                 try {

@@ -364,7 +364,7 @@ function show(s){
  streamStatus();
  el('none').hidden=s.video||s.mic;
  if(!s.mic&&socket)stopListening();
- for(const id of ['mic','torch','freeze','mirror'])pressed(id,id==='freeze'?s.frozen:s[id]);
+ for(const id of ['mic','torch','freeze','mirror'])pressed(id,id==='freeze'?s.frozen:id==='mic'?s.micRequested:s[id]);
  for(const id of ['filter','cameraId','layout'])if(document.activeElement!==el(id)&&s[id]!=null)el(id).value=s[id];
  if(!s.frozen&&s.zoom!=null&&document.activeElement!==el('zoom'))el('zoom').value=s.zoom;
  el('factor').value=el('zoom').value+'×';
@@ -392,7 +392,7 @@ async function send(id,value){
   if(!res.ok)throw Error();
   el('feedback').textContent='';
   if(['torch','mic','freeze'].includes(id)){
-   show({...state,[id==='freeze'?'frozen':id]:value});
+   show({...state,[id==='freeze'?'frozen':id==='mic'?'micRequested':id]:value});
   }
  }catch{error()}
 }
@@ -403,7 +403,7 @@ el('zoom').oninput=e=>{
  clearTimeout(timer);timer=setTimeout(()=>send('zoom',value),65);
 };
 for(const id of ['filter','cameraId','layout'])el(id).onchange=e=>send(id,e.target.value);
-for(const id of ['torch','mic','freeze'])el(id).onclick=()=>send(id,!state[id==='freeze'?'frozen':id]);
+for(const id of ['torch','mic','freeze'])el(id).onclick=()=>send(id,!state[id==='freeze'?'frozen':id==='mic'?'micRequested':id]);
 el('focus').onclick=()=>send('focus','center');
 el('rotate').onclick=()=>send('rotate',90);
 el('mirror').onclick=()=>send('mirror','toggle');
