@@ -69,7 +69,7 @@
     <string name="shortcut_button">Open accessibility settings</string>
     <string name="control_size">Control size</string>
     <string name="sample_letters">Aa</string>
-    <string name="save_still">Save PNG</string>
+    <string name="save_still">Save image</string>
     <string name="saved_still">Saved to Pictures/ZoomCraft</string>
     <string name="failed_still">Could not save the frozen image</string>
     <string name="filter_18">Lime on black</string>

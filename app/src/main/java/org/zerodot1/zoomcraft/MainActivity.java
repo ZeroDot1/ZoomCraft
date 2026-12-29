@@ -177,11 +177,14 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
                         : new LinearLayout.LayoutParams(-2, -2));
             }
             if (actionControls != null) {
-                actionControls.setOrientation(stacked ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
-                for (int i = 0; i < actionControls.getChildCount(); i++)
-                    actionControls.getChildAt(i).setLayoutParams(stacked
-                            ? new LinearLayout.LayoutParams(-1, -2)
-                            : new LinearLayout.LayoutParams(0, -2, 1));
+                for (int i = 0; i < actionControls.getChildCount(); i++) {
+                    if (!(actionControls.getChildAt(i) instanceof LinearLayout row)) continue;
+                    row.setOrientation(stacked ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
+                    for (int j = 0; j < row.getChildCount(); j++)
+                        row.getChildAt(j).setLayoutParams(stacked
+                                ? new LinearLayout.LayoutParams(-1, -2)
+                                : new LinearLayout.LayoutParams(0, -2, 1));
+                }
             }
         });
     }
@@ -876,8 +879,12 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         zoomRow.setGravity(Gravity.CENTER_VERTICAL);
         bottomHud.addView(zoomRow);
         LinearLayout actions = row();
+        actions.setOrientation(LinearLayout.VERTICAL);
         actionControls = actions;
-        actions.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout primaryActions = row();
+        LinearLayout secondaryActions = row();
+        actions.addView(primaryActions);
+        actions.addView(secondaryActions);
         bottomHud.addView(actions);
         bottomHud.setGravity(Gravity.CENTER_VERTICAL);
         bottomHud.setBackgroundColor(Color.BLACK);
@@ -947,29 +954,28 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
                 syncFreeze();
             }
         });
-        actions.addView(freezeButton, weight());
+        primaryActions.addView(freezeButton, weight());
         focusButton = pillButton(getString(R.string.focus), 0xffbaff00, Color.BLACK);
         focusButton.setOnClickListener(v -> {
             if (service != null) service.triggerFocus(0.5f, 0.5f);
         });
-        LinearLayout.LayoutParams middle = weight();
-        middle.setMargins(dp(6), 0, dp(6), 0);
-        actions.addView(focusButton, middle);
+        primaryActions.addView(focusButton, weight());
 
         saveButton = pillButton(getString(R.string.save_still), 0xffbaff00, Color.BLACK);
-        saveButton.setVisibility(View.GONE);
         saveButton.setOnClickListener(v -> {
-            if (service == null || !service.isFrozen()) return;
+            if (service == null) return;
+            // Saving from live view first freezes the current frame.
+            if (!service.isFrozen()) freezeButton.performClick();
+            if (!service.isFrozen()) return;
             saveButton.setEnabled(false);
             service.saveStill(ok -> {
                 if (isDestroyed()) return;
                 saveButton.setEnabled(true);
                 int message = ok ? R.string.saved_still : R.string.failed_still;
-                showStatus(getString(message));
                 Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
             });
         });
-        actions.addView(saveButton, middle);
+        secondaryActions.addView(saveButton, weight());
         int[] directions = {R.string.pan_left, R.string.pan_right, R.string.pan_up, R.string.pan_down};
         zoomBar.setAccessibilityDelegate(new View.AccessibilityDelegate() {
             @Override public void onInitializeAccessibilityNodeInfo(View view,
@@ -1009,7 +1015,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
                 torchButton.setText(next ? getString(R.string.torch_on) : getString(R.string.torch_off));
             }
         });
-        actions.addView(torchButton, weight());
+        secondaryActions.addView(torchButton, 0, new LinearLayout.LayoutParams(0, -2, 1));
 
         FrameLayout.LayoutParams bhLp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM);
@@ -1303,9 +1309,9 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         }
         preview.setFocusable(frozen);
         cameraSpinner.setEnabled(!frozen);
-        focusButton.setVisibility(frozen ? View.GONE : View.VISIBLE);
-        torchButton.setVisibility(frozen ? View.GONE : View.VISIBLE);
-        saveButton.setVisibility(frozen ? View.VISIBLE : View.GONE);
+        focusButton.setEnabled(!frozen);
+        torchButton.setEnabled(true);
+        saveButton.setVisibility(View.VISIBLE);
         zoomBar.setMax(frozen ? 90 : 150);
         zoomBar.setProgress(Math.round(((frozen ? frozenZoom : service.getZoom()) - 1f) * 10f));
     }
