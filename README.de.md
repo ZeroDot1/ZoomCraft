@@ -21,7 +21,7 @@ Ab Android 17 · Deutsch und Englisch · AGPL-3.0-or-later · In Vorbereitung f�
 ## Erste Schritte
 
 1. Erlaube den Kamerazugriff. Halte das Telefon über den Text und wähle **Mitte fokussieren** oder tippe auf ein Wort. Vergrößere den Abstand etwas, wenn die Schrift unscharf bleibt.
-2. Vergrößere mit dem **Zoomregler** oder mit zwei Fingern. Unter **Filter** findest du 18 Ansichten, darunter Original, Negativ, Farbkontraste und Kantendarstellungen.
+2. Vergrößere mit dem **Zoomregler** oder mit zwei Fingern. Unter **Filter** findest du 22 Ansichten, darunter Original, Negativ, Farbkontraste und Kantendarstellungen.
 3. Wähle **Standbild** und vergrößere den Ausschnitt mit dem Regler. Verschiebe ihn durch Ziehen oder über die TalkBack-Aktionen des Zoomreglers. **PNG speichern** legt das vollständige Standbild mit aktivem Filter verlustfrei unter **Pictures/ZoomCraft** ab. **Livebild** setzt die Vorschau fort.
 4. Im Menü kannst du die **Größe der Bedienelemente** von kompakt bis 250 % einstellen. Auch die Android-Schriftgröße wirkt sich aus. Mit TalkBack wechselst du per Wischgeste zwischen beschrifteten Elementen und aktivierst sie per Doppeltipp.
 
@@ -55,3 +55,5 @@ python3 tests/check_assets.py
 [Veröffentlichung](HANDBUCH.md#freigabe) · [Datenschutz](HANDBUCH.md#datenschutz) · [Prüfprotokoll](HANDBUCH.md#prüfungen)
 
 [Issues](https://github.com/ZeroDot1/ZoomCraft/issues), [Pull Requests](https://github.com/ZeroDot1/ZoomCraft/pulls) und Rückmeldungen zur Bedienbarkeit sind willkommen. Bitte nenne Gerät, Android-Version, Screenreader und Schritte zum Nachstellen. Lass private Bilder, Aufnahmen und Adressen weg. [Spenden](https://www.amazon.de/hz/wishlist/ls/WRMQJT0MKFEL/)
+
+[Filterhandbuch](https://zerodot1.github.io/ZoomCraft/filter.html) erklärt alle 22 Ansichten einschließlich der experimentellen Farbkontrast-Hilfen.

@@ -70,7 +70,25 @@ final class GpuRenderer implements AutoCloseable {
             vec3 outC = c;
             float l = lum(c);
 
-            if (uFilter == 1) {
+            if (uFilter == 18) {
+                float v = 1.0 - smoothstep(0.35, 0.65, l);
+                outC = vec3(0.729, 1.0, 0.0) * v;
+            } else if (uFilter == 19 || uFilter == 20) {
+                // Encode red/green differences with distinct blue and yellow hues.
+                float chroma = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
+                float opponent = (c.r - c.g) - (uFilter == 20 ? 0.2 * chroma : 0.0);
+                float hue = smoothstep(-0.3, 0.3, opponent);
+                vec3 cool = vec3(0.0, 0.65, 1.0);
+                vec3 warm = vec3(1.0, 0.72, 0.0);
+                outC = mix(vec3(l), mix(cool, warm, hue) * (0.25 + 0.75 * l),
+                    smoothstep(0.02, 0.2, chroma));
+            } else if (uFilter == 21) {
+                float hue = smoothstep(-0.35, 0.35, c.b - 0.5 * (c.r + c.g));
+                float chroma = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
+                vec3 mapped = mix(vec3(1.0, 0.3, 0.25), vec3(0.15, 1.0, 0.55), hue)
+                    * (0.25 + 0.75 * l);
+                outC = mix(vec3(l), mapped, smoothstep(0.02, 0.2, chroma));
+            } else if (uFilter == 1) {
                 outC = 1.0 - c;
             } else if (uFilter == 2) {
                 float v = smoothstep(115.0 / 255.0 - 0.018, 115.0 / 255.0 + 0.018, l);

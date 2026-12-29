@@ -73,7 +73,11 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         {0xff000000, 0xff00ffff},
         {0xff030826, 0xffffc73d},
         {0xff18181b, 0xffffffff},
-        {0xff000000, 0xffdedede}
+        {0xff000000, 0xffdedede},
+        {0xff000000, 0xffbaff00},
+        {0xff003c70, 0xffffb800},
+        {0xff003c70, 0xffffb800},
+        {0xff67251c, 0xff26ff8c}
     };
 
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -702,7 +706,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         swatch.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         card.addView(swatch, swLp);
 
-        int[] labels = {R.string.filter_0, R.string.filter_1, R.string.filter_2, R.string.filter_3, R.string.filter_4, R.string.filter_5, R.string.filter_6, R.string.filter_7, R.string.filter_8, R.string.filter_9, R.string.filter_10, R.string.filter_11, R.string.filter_12, R.string.filter_13, R.string.filter_14, R.string.filter_15, R.string.filter_16, R.string.filter_17};
+        int[] labels = {R.string.filter_0, R.string.filter_1, R.string.filter_2, R.string.filter_3, R.string.filter_4, R.string.filter_5, R.string.filter_6, R.string.filter_7, R.string.filter_8, R.string.filter_9, R.string.filter_10, R.string.filter_11, R.string.filter_12, R.string.filter_13, R.string.filter_14, R.string.filter_15, R.string.filter_16, R.string.filter_17, R.string.filter_18, R.string.filter_19, R.string.filter_20, R.string.filter_21};
         TextView label = text(getString(labels[index]), 14);
         card.setFocusable(true);
         card.setContentDescription(label.getText());

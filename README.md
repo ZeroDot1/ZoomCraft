@@ -21,7 +21,7 @@ Android 17 or newer · English and German · AGPL-3.0-or-later · Preparing for 
 ## Start reading
 
 1. Allow camera access. Hold the phone above the page and use **Focus centre** or tap a word. Move back slightly if the camera cannot focus.
-2. Use **Zoom** or pinch. Choose **Filters** to try one of 18 views. The original, negative, contrast pairs, edges and new reading filters suit different documents.
+2. Use **Zoom** or pinch. Choose **Filters** to try one of 22 views. The original, negative, contrast pairs, edges and new reading filters suit different documents.
 3. Choose **Freeze frame** and use the slider to enlarge the image. Drag to pan or use the slider’s TalkBack actions. **Save PNG** writes the complete filtered frame to **Pictures/ZoomCraft** without lossy compression. Choose **Live view** to resume.
 4. In the navigation menu, adjust **Control size** from compact to 250%. The Android font scale also applies. With TalkBack, move between labelled controls and double-tap to activate.
 
@@ -55,3 +55,5 @@ python3 tests/check_assets.py
 [Build and release instructions](HANDBOOK.md#release) · [Data handling](HANDBOOK.md#privacy) · [Test record](HANDBOOK.md#verification)
 
 [Issues](https://github.com/ZeroDot1/ZoomCraft/issues), [pull requests](https://github.com/ZeroDot1/ZoomCraft/pulls) and accessible design feedback are welcome. Include the phone model, Android version, screen reader and reproduction steps. Omit private images, recordings and addresses. [Donate](https://www.amazon.de/hz/wishlist/ls/WRMQJT0MKFEL/).
+
+The [filter guide](https://zerodot1.github.io/ZoomCraft/filters.html) explains all 22 views, including the experimental colour assistance modes.

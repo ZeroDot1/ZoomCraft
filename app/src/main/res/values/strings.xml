@@ -72,4 +72,8 @@
     <string name="save_still">Save PNG</string>
     <string name="saved_still">Saved to Pictures/ZoomCraft</string>
     <string name="failed_still">Could not save the frozen image</string>
+    <string name="filter_18">Lime on black</string>
+    <string name="filter_19">Red–green · protan</string>
+    <string name="filter_20">Red–green · deutan</string>
+    <string name="filter_21">Blue–yellow · tritan</string>
 </resources>

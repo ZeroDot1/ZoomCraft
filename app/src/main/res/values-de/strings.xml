@@ -72,4 +72,8 @@
     <string name="save_still">PNG speichern</string>
     <string name="saved_still">Unter Pictures/ZoomCraft gespeichert</string>
     <string name="failed_still">Standbild konnte nicht gespeichert werden</string>
+    <string name="filter_18">Limettengrün auf Schwarz</string>
+    <string name="filter_19">Rot-Grün · Protan</string>
+    <string name="filter_20">Rot-Grün · Deutan</string>
+    <string name="filter_21">Blau-Gelb · Tritan</string>
 </resources>

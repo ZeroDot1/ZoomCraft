@@ -6,8 +6,8 @@ import sys
 
 root = Path(__file__).resolve().parents[2] / 'docs'
 pages = {
-    'en': [('index.html','Home'),('supermarket.html','Supermarket'),('guide.html','Guide'),('install.html','Installation'),('lan.html','Large screen'),('technical.html','Technical details'),('build.html','Build'),('project.html','Project')],
-    'de': [('de.html','Start'),('supermarkt.html','Supermarkt'),('anleitung.html','Anleitung'),('installation.html','Installation'),('grossbild.html','Großbild'),('technik.html','Technik'),('bauen.html','Bauen'),('projekt.html','Projekt')],
+    'en': [('index.html','Home'),('supermarket.html','Supermarket'),('guide.html','Guide'),('install.html','Installation'),('lan.html','Large screen'),('technical.html','Technical details'),('build.html','Build'),('project.html','Project'),('filters.html','Filters')],
+    'de': [('de.html','Start'),('supermarkt.html','Supermarkt'),('anleitung.html','Anleitung'),('installation.html','Installation'),('grossbild.html','Großbild'),('technik.html','Technik'),('bauen.html','Bauen'),('projekt.html','Projekt'),('filter.html','Filter')],
 }
 base = 'https://zerodot1.github.io/ZoomCraft/'
 check = '--check' in sys.argv
