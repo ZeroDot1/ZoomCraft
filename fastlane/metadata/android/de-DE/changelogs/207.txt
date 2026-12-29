@@ -1,0 +1,1 @@
+Einheitliche, skalierbare Navigationsbuttons und eine neu gegliederte Info-Seite mit Version, Bedienungshilfen, Gerätediagnose, Projektlinks und Datenschutz.

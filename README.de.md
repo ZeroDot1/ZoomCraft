@@ -25,6 +25,8 @@ Die **Einstellungen** im Hamburgermenü bündeln Kamera, Zoom, Filter, Ausrichtu
 
 Der Filterzugang an der Lupe öffnet die Filter direkt. Unter Info → Gerätediagnose stehen Kamera-Zielauflösung, gemessene Bildrate, letzte Netzwerkbildgröße und Android-Temperaturstatus. Die Werte bleiben lokal und lassen sich aktualisieren.
 
+Die Info-Seite gliedert Version, Bedienungshilfen, Gerätediagnose, Projektlinks und Datenschutz in eigene Bereiche. Die Navigation verwendet einheitliche, skalierbare Schaltflächen.
+
 ## Am großen Bildschirm lesen
 
 Für längere Dokumente kannst du das Smartphone auf einen Ständer setzen und die Weboberfläche im lokalen Netz öffnen. Wähle am Telefon Kamera, Mikrofon, beide oder keine Quelle. Das Standardmikrofon ist vorausgewählt und bleibt bis zur Freigabe ausgeschaltet.

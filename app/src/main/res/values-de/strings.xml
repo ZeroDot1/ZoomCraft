@@ -114,4 +114,18 @@
     <string name="thermal_critical">Kritisch</string>
     <string name="thermal_emergency">Notfall</string>
     <string name="thermal_shutdown">Abschaltung</string>
+    <string name="info_about">Über ZoomCraft</string>
+    <string name="info_intro">ZoomCraft ist eine kostenlose Kameralupe und Lesehilfe von ZeroDot1. Sie funktioniert offline und kann ausgewählte Quellen in einem vertrauenswürdigen lokalen Netz teilen.</string>
+    <string name="info_version">Version %1$s</string>
+    <string name="info_help">Bedienungshilfen</string>
+    <string name="info_diagnostics">Prüfe Kamera-Zielauflösung, Bildrate, Netzwerkbildgröße und Temperaturstatus. Die Werte bleiben auf diesem Gerät.</string>
+    <string name="info_project">Projekt und Unterstützung</string>
+    <string name="info_project_description">Entwickelt von ZeroDot1. Issues, Pull Requests und Spenden sind willkommen. Links öffnen sich erst nach Auswahl.</string>
+    <string name="info_author">ZeroDot1 auf GitHub</string>
+    <string name="info_source">Quellcode</string>
+    <string name="info_issues">Issue melden</string>
+    <string name="info_pulls">Pull Requests</string>
+    <string name="info_website">Projektwebsite</string>
+    <string name="info_legal">Datenschutz und Lizenz</string>
+    <string name="info_privacy">Kein Konto, keine Werbung und keine Analyse. Die optionale LAN-Freigabe ist unverschlüsselt und ohne Passwort. Alle im selben Netz können auf freigegebene Quellen zugreifen. Stoppe den Server nach der Nutzung.</string>
 </resources>

@@ -1238,36 +1238,79 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         headRow.addView(heading, weight());
         container.addView(headRow);
 
-        TextView sub = text(getString(R.string.about), 13);
-        sub.setTextColor(0xffa1a1aa);
-        sub.setPadding(0, 0, 0, dp(16));
-        container.addView(sub);
-        container.addView(text(getString(R.string.shortcut_description), 17));
-        String[] links = {"https://github.com/ZeroDot1", "https://github.com/ZeroDot1/ZoomCraft",
-                "https://www.amazon.de/hz/wishlist/ls/WRMQJT0MKFEL/"};
-        String[] names = {links[0], getString(R.string.project), getString(R.string.support)};
-        for (int i = 0; i < links.length; i++) {
-            String url = links[i];
-            Button link = pillButton(names[i], Color.BLACK, 0xffbaff00);
-            link.setOnClickListener(v -> {
-                try { startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))); }
-                catch (android.content.ActivityNotFoundException e) {
-                    Toast.makeText(this, url, Toast.LENGTH_LONG).show();
-                }
-            });
-            container.addView(link);
+        LinearLayout about = infoSection(container, R.string.info_about);
+        about.addView(text(getString(R.string.info_intro), 17));
+        String version;
+        try {
+            version = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (PackageManager.NameNotFoundException unavailable) {
+            version = getString(R.string.diagnostics_unavailable);
         }
+        TextView versionView = text(getString(R.string.info_version, version), 15);
+        versionView.setTextColor(0xffd4d4d8);
+        about.addView(versionView);
 
-        Button diagnostics = pillButton(getString(R.string.diagnostics), Color.BLACK, Color.WHITE);
+        LinearLayout help = infoSection(container, R.string.info_help);
+        help.addView(text(getString(R.string.shortcut_description), 16));
+        Button accessibility = outlinedButton(getString(R.string.shortcut_button));
+        accessibility.setOnClickListener(v -> {
+            try { startActivity(new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)); }
+            catch (android.content.ActivityNotFoundException e) {
+                Toast.makeText(this, R.string.shortcut_description, Toast.LENGTH_LONG).show();
+            }
+        });
+        help.addView(accessibility);
+
+        LinearLayout diagnosticsSection = infoSection(container, R.string.diagnostics);
+        diagnosticsSection.addView(text(getString(R.string.info_diagnostics), 16));
+        Button diagnostics = outlinedButton(getString(R.string.diagnostics));
         diagnostics.setOnClickListener(v -> showDiagnostics());
-        container.addView(diagnostics);
+        diagnosticsSection.addView(diagnostics);
 
-        Button license = pillButton(getString(R.string.license_button), 0xff18181b, Color.WHITE);
+        LinearLayout project = infoSection(container, R.string.info_project);
+        project.addView(text(getString(R.string.info_project_description), 16));
+        addInfoLink(project, R.string.info_author, "https://github.com/ZeroDot1");
+        addInfoLink(project, R.string.info_source, "https://github.com/ZeroDot1/ZoomCraft");
+        addInfoLink(project, R.string.info_issues, "https://github.com/ZeroDot1/ZoomCraft/issues");
+        addInfoLink(project, R.string.info_pulls, "https://github.com/ZeroDot1/ZoomCraft/pulls");
+        addInfoLink(project, R.string.support, "https://www.amazon.de/hz/wishlist/ls/WRMQJT0MKFEL/");
+        addInfoLink(project, R.string.info_website, "https://zerodot1.github.io/ZoomCraft/");
+
+        LinearLayout legal = infoSection(container, R.string.info_legal);
+        legal.addView(text(getString(R.string.info_privacy), 16));
+        Button license = outlinedButton(getString(R.string.license_button));
         license.setOnClickListener(v -> showLicense());
-        container.addView(license);
+        legal.addView(license);
 
         scroll.addView(container);
         return scroll;
+    }
+
+    private LinearLayout infoSection(LinearLayout parent, int title) {
+        LinearLayout section = new LinearLayout(this);
+        section.setOrientation(LinearLayout.VERTICAL);
+        section.setBackground(pillDrawable(Color.BLACK, 0xff3f3f46, 16));
+        section.setPadding(dp(14), dp(12), dp(14), dp(12));
+        TextView heading = text(getString(title), 20);
+        heading.setTextColor(0xffbaff00);
+        heading.setAccessibilityHeading(true);
+        heading.setTypeface(null, Typeface.BOLD);
+        section.addView(heading);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+        params.bottomMargin = dp(12);
+        parent.addView(section, params);
+        return section;
+    }
+
+    private void addInfoLink(LinearLayout section, int label, String url) {
+        Button link = outlinedButton(getString(label));
+        link.setOnClickListener(v -> {
+            try { startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))); }
+            catch (android.content.ActivityNotFoundException e) {
+                Toast.makeText(this, url, Toast.LENGTH_LONG).show();
+            }
+        });
+        section.addView(link);
     }
 
     private String diagnosticsText() {

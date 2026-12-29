@@ -114,4 +114,18 @@
     <string name="thermal_critical">Critical</string>
     <string name="thermal_emergency">Emergency</string>
     <string name="thermal_shutdown">Shutdown</string>
+    <string name="info_about">About ZoomCraft</string>
+    <string name="info_intro">ZoomCraft is a free camera magnifier and reading aid by ZeroDot1. It works offline and can share selected sources on a trusted local network.</string>
+    <string name="info_version">Version %1$s</string>
+    <string name="info_help">Accessibility</string>
+    <string name="info_diagnostics">Inspect camera target resolution, rendering rate, network frame size and thermal status. Values remain on this device.</string>
+    <string name="info_project">Project and support</string>
+    <string name="info_project_description">Developed by ZeroDot1. Issues, pull requests and donations are welcome. Links open only when selected.</string>
+    <string name="info_author">ZeroDot1 on GitHub</string>
+    <string name="info_source">Source code</string>
+    <string name="info_issues">Report an issue</string>
+    <string name="info_pulls">Pull requests</string>
+    <string name="info_website">Project website</string>
+    <string name="info_legal">Privacy and license</string>
+    <string name="info_privacy">No account, ads or analytics. Optional LAN sharing is unencrypted and has no password. Anyone on the same network can access enabled sources. Stop the server after use.</string>
 </resources>

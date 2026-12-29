@@ -69,6 +69,8 @@ Use the magnifier’s Filter shortcut for direct access. Info → Device diagnos
 
 Optional browser smoke test with Chrome and Node.js 22+: `CHROME=/path/to/chrome bash tests/browser.sh`. It uses a synthetic loopback server and checks responsive widths, menu, language and microphone control.
 
+The Info page groups version, accessibility, device diagnostics, project links and privacy into separate sections. Navigation uses consistent, scalable buttons.
+
 ## Verification
 
 Run the following at the project root. Host tests use synthetic data over loopback. FFmpeg tools are test dependencies only.

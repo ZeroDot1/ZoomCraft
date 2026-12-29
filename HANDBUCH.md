@@ -69,6 +69,8 @@ Der Filterzugang an der Lupe öffnet die Filter direkt. Unter Info → Gerätedi
 
 Optionaler Browsertest mit Chrome und Node.js 22+: `CHROME=/pfad/zu/chrome bash tests/browser.sh`. Er nutzt einen synthetischen lokalen Server und prüft Fensterbreiten, Menü, Sprache und Mikrofonsteuerung.
 
+Die Info-Seite gliedert Version, Bedienungshilfen, Gerätediagnose, Projektlinks und Datenschutz in eigene Bereiche. Die Navigation verwendet einheitliche, skalierbare Schaltflächen.
+
 ## Prüfungen
 
 Im Projektverzeichnis ausführen. Die lokalen Streamtests nutzen synthetische Daten über Loopback. FFmpeg-Werkzeuge werden nur zum Testen gebraucht.

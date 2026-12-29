@@ -10,10 +10,14 @@ Historische Einträge enthalten die ursprünglichen englischen Commit-Titel.
 
 ## [Unreleased]
 
+## [0.0.2.7] - 2026-12-29
+
 ### Changed
 
 - Unify navigation button styling and adapt the menu width to the control size.
   Einheitliche Navigationsbuttons und eine an die Bediengröße angepasste Menübreite.
+- Organize Info into accessible sections for the app version, accessibility, device diagnostics, project links and privacy.
+  Info in barrierearme Bereiche für Version, Bedienungshilfen, Gerätediagnose, Projektlinks und Datenschutz gliedern.
 
 ## [0.0.2.6] - 2026-12-29
 
@@ -109,7 +113,8 @@ Historische Einträge enthalten die ursprünglichen englischen Commit-Titel.
 
 - Align LAN video with the preview, restore local PNG export and document technical specifications (e7a2f5e)
 
-[Unreleased]: https://github.com/ZeroDot1/ZoomCraft/compare/v0.0.2.6...HEAD
+[Unreleased]: https://github.com/ZeroDot1/ZoomCraft/compare/v0.0.2.7...HEAD
+[0.0.2.7]: https://github.com/ZeroDot1/ZoomCraft/compare/v0.0.2.6...v0.0.2.7
 [0.0.2.6]: https://github.com/ZeroDot1/ZoomCraft/compare/v0.0.2.5...v0.0.2.6
 [0.0.2.5]: https://github.com/ZeroDot1/ZoomCraft/compare/v0.0.2.4...v0.0.2.5
 [0.0.2.4]: https://github.com/ZeroDot1/ZoomCraft/compare/v0.0.2.3...v0.0.2.4

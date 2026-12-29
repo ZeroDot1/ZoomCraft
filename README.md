@@ -25,6 +25,8 @@ The hamburger menu opens **Settings** for camera, zoom, filters, orientation, co
 
 Use the magnifier’s Filter shortcut for direct access. Info → Device diagnostics reports the camera target, measured rendering rate, last network frame size and Android thermal status. Measurements are local and are refreshed on request.
 
+The Info page groups version, accessibility, device diagnostics, project links and privacy into separate sections. Navigation uses consistent, scalable buttons.
+
 ## Reading on a larger screen
 
 Place the phone on a stand for longer documents and open the web interface on your LAN. Choose camera, microphone, both or neither on the phone. The default microphone is preselected and remains off until enabled.
