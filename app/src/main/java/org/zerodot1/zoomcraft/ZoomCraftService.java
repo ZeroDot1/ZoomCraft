@@ -397,7 +397,7 @@ public final class ZoomCraftService extends Service {
 
         new Thread(() -> {
             try {
-                fresh.configure(asset("web.html"), asset("icon.svg"), video, audio);
+                fresh.configure(asset("web.html"), asset("icon.svg"), asset("web.js"), video, audio);
                 String urls = fresh.start();
                 ui.post(() -> {
                     if (server == fresh) {

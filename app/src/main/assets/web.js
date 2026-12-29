@@ -1,0 +1,382 @@
+/* Copyright (C) 2026 ZeroDot1. SPDX-License-Identifier: AGPL-3.0-or-later. */
+// ES module. Persistent settings and network I/O use asynchronous APIs.
+async function openSettings() {
+ const memory=new Map();
+ let db;
+ try {
+  db=await new Promise((resolve,reject)=>{
+   const request=indexedDB.open('zoomcraft-viewer',1);
+   request.onupgradeneeded=()=>request.result.createObjectStore('settings');
+   request.onsuccess=()=>resolve(request.result);
+   request.onerror=()=>reject(request.error);
+   request.onblocked=()=>reject(new Error('Settings database blocked'));
+  });
+ } catch { /* Persistent storage can be disabled. */ }
+ const request=async(mode,operation)=>{
+  if(!db)return undefined;
+  return await new Promise((resolve,reject)=>{
+   const transaction=db.transaction('settings',mode);
+   const result=operation(transaction.objectStore('settings'));
+   transaction.oncomplete=()=>resolve(result.result);
+   transaction.onerror=()=>reject(transaction.error);
+   transaction.onabort=()=>reject(transaction.error);
+  });
+ };
+ return {
+  async get(key) {
+   try { return (await request('readonly',store=>store.get(key)))??memory.get(key); }
+   catch { return memory.get(key); }
+  },
+  async set(key,value) {
+   memory.set(key,value);
+   try { await request('readwrite',store=>store.put(value,key)); } catch { /* Session fallback. */ }
+  }
+ };
+}
+const settingsStore=await openSettings();
+const el=id=>document.getElementById(id);
+let de=navigator.language.startsWith('de'), state={}, socket, context, timer, online=false;
+const tr=(en,german)=>de?german:en;
+const filters=[
+ [
+  "NONE",
+  "Original",
+  "Original"
+ ],
+ [
+  "INVERT",
+  "Invert",
+  "Invertiert"
+ ],
+ [
+  "YELLOW_ON_BLACK",
+  "Yellow on black",
+  "Gelb auf Schwarz"
+ ],
+ [
+  "BLACK_ON_YELLOW",
+  "Black on yellow",
+  "Schwarz auf Gelb"
+ ],
+ [
+  "BLUE_ON_YELLOW",
+  "Blue on yellow",
+  "Blau auf Gelb"
+ ],
+ [
+  "YELLOW_ON_BLUE",
+  "Yellow on blue",
+  "Gelb auf Blau"
+ ],
+ [
+  "GREEN_ON_BLACK",
+  "Green on black",
+  "Grün auf Schwarz"
+ ],
+ [
+  "RED_ON_BLACK",
+  "Red on black",
+  "Rot auf Schwarz"
+ ],
+ [
+  "HIGH_CONTRAST_MONO",
+  "High contrast",
+  "Hoher Kontrast"
+ ],
+ [
+  "WARM_AMBER",
+  "Warm amber",
+  "Warmton"
+ ],
+ [
+  "EDGE_ENHANCE",
+  "Edge enhancement",
+  "Kantenverstärkung"
+ ],
+ [
+  "GREYSCALE",
+  "Grayscale",
+  "Graustufen"
+ ],
+ [
+  "EDGE_COLOR",
+  "Colored edges",
+  "Farbkanten"
+ ],
+ [
+  "WHITE_ON_BLACK",
+  "White on black",
+  "Weiß auf Schwarz"
+ ],
+ [
+  "CYAN_INK",
+  "Cyan on black",
+  "Cyan auf Schwarz"
+ ],
+ [
+  "GOLD_ON_NAVY",
+  "Gold on navy",
+  "Gold auf Dunkelblau"
+ ],
+ [
+  "SHARPEN",
+  "Sharp text",
+  "Scharfe Schrift"
+ ],
+ [
+  "SOFT_NEGATIVE",
+  "Soft negative",
+  "Weiches Negativ"
+ ],
+ [
+  "LIME_ON_BLACK",
+  "Lime on black",
+  "Limettengrün auf Schwarz"
+ ],
+ [
+  "RED_GREEN_PROTAN",
+  "Red–green · protan",
+  "Rot-Grün · Protan"
+ ],
+ [
+  "RED_GREEN_DEUTAN",
+  "Red–green · deutan",
+  "Rot-Grün · Deutan"
+ ],
+ [
+  "BLUE_YELLOW_TRITAN",
+  "Blue–yellow · tritan",
+  "Blau-Gelb · Tritan"
+ ]
+];
+let magnification=1, panX=0, panY=0, upsideDown=false;
+const streamNames={mixed:['video and audio','Bild und Ton'],sound:['audio','Ton'],video:['video','Bild']};
+for(const a of document.querySelectorAll('#streams a')){
+ a.textContent=a.href;
+ const copy=document.createElement('button');
+ copy.type='button';
+ copy.dataset.en='Copy '+streamNames[a.parentElement.id][0]+' URL';
+ copy.dataset.de='Adresse kopieren · '+streamNames[a.parentElement.id][1];
+ copy.onclick=async()=>{
+  try{
+   if(!navigator.clipboard)throw Error('Clipboard requires a secure context');
+   await navigator.clipboard.writeText(a.href);
+   el('copyStatus').textContent=tr('Address copied','Adresse kopiert');
+  }catch{el('copyStatus').textContent=tr('Select the address and copy it manually.','Adresse auswählen und manuell kopieren.')}
+ };
+ a.after(copy);
+}
+document.querySelectorAll('nav a').forEach(a=>a.onclick=event=>{
+ event.preventDefault();
+ const target=document.querySelector(a.hash);
+ el('menu').open=false;
+ if(target.tagName==='DETAILS')target.open=true;
+ target.focus({preventScroll:true});
+ target.scrollIntoView({block:'start'});
+});
+function transform(){
+ const view=el('view');
+ const width=view.clientWidth, height=view.clientHeight;
+ const fit=Math.min(width/(view.naturalWidth||1),height/(view.naturalHeight||1));
+ const limitX=Math.max(0,((view.naturalWidth||0)*fit*magnification-width)/2);
+ const limitY=Math.max(0,((view.naturalHeight||0)*fit*magnification-height)/2);
+ panX=Math.max(-limitX,Math.min(limitX,panX));
+ panY=Math.max(-limitY,Math.min(limitY,panY));
+ view.style.transform='translate('+panX+'px,'+panY+'px) scale('+magnification+') rotate('+(upsideDown?180:0)+'deg)';
+ el('left').disabled=panX>=limitX;
+ el('right').disabled=panX<=-limitX;
+ el('up').disabled=panY>=limitY;
+ el('down').disabled=panY<=-limitY;
+}
+for(const [id,x,y] of [['left',1,0],['right',-1,0],['up',0,1],['down',0,-1]]){
+ el(id).onclick=()=>{panX+=x*el('view').clientWidth*.25;panY+=y*el('view').clientHeight*.25;transform()};
+}
+new ResizeObserver(transform).observe(el('stage'));
+el('invertView').onclick=()=>{upsideDown=!upsideDown;pressed('invertView',upsideDown);transform()};
+function streamStatus(){
+ const {video,mic}=state;
+ for(const [id,active] of Object.entries({video,sound:mic,mixed:video&&mic})){
+  const label=el(id+'State');
+  const message=!online?tr('Unknown','Unbekannt'):active && id!=='sound' && !state.cameraReady
+    ?tr('Camera unavailable or starting','Kamera startet oder ist nicht verfügbar')
+    :active?tr('Active','Aktiv'):tr('Off','Aus');
+  if(label.textContent!==message)label.textContent=message;
+ }
+}
+function language(){
+ document.documentElement.lang=de?'de':'en';
+ el('lang').textContent=tr('Deutsch','English');
+ el('lang').lang=tr('de','en');
+ for(const item of document.querySelectorAll('[data-de]')){
+  item.dataset.en??=item.textContent;
+  item.textContent=de?item.dataset.de:item.dataset.en;
+ }
+ el('feedback').textContent='';
+ el('copyStatus').textContent='';
+ el('zoomName').textContent=state.frozen?tr('Still image zoom','Standbild vergrößern'):'Zoom';
+ el('view').alt=tr('Magnified camera image','Vergrößertes Kamerabild');
+ el('filter').replaceChildren(...filters.map(([id,en,german])=>new Option(tr(en,german),id)));
+ if(state.filter) el('filter').value=state.filter;
+ connection(online);
+ streamStatus();
+}
+function connection(ok){
+ online=ok;
+ const message=ok?tr('Connected','Verbunden'):tr('Waiting for phone','Warte auf Smartphone');
+ if(el('status').textContent!==message) el('status').textContent=message;
+}
+el('lang').onclick=()=>{de=!de;language()};
+let sizeSaveTimer;
+function resize(save=true){
+ const value=el('size').value;
+ document.documentElement.style.fontSize=value+'%';
+ document.documentElement.classList.toggle('large',value>150);
+ el('percent').value=Math.round(value)+'%';
+ if(save){
+  clearTimeout(sizeSaveTimer);
+  sizeSaveTimer=setTimeout(async()=>await settingsStore.set('size',value),250);
+ }
+}
+el('size').value=(await settingsStore.get('size'))||100;
+el('size').oninput=()=>resize();
+resize(false);language();
+let guideSaveTimer;
+function updateGuide(save=true){
+ const guide=el('readingWindow');
+ guide.hidden=!el('guideEnabled').checked||el('view').hidden;
+ guide.style.top=el('guidePosition').value+'%';
+ guide.style.height=el('guideHeight').value+'%';
+ guide.style.setProperty('--guide-color',el('guideColor').value);
+ if(save){
+  const value={enabled:el('guideEnabled').checked,position:el('guidePosition').value,
+   height:el('guideHeight').value,color:el('guideColor').value};
+  clearTimeout(guideSaveTimer);
+  guideSaveTimer=setTimeout(async()=>await settingsStore.set('readingGuide',value),250);
+ }
+}
+{
+ const saved=(await settingsStore.get('readingGuide'))||{};
+ el('guideEnabled').checked=!!saved.enabled;
+ if(saved.position!=null)el('guidePosition').value=saved.position;
+ if(saved.height!=null)el('guideHeight').value=saved.height;
+ if(saved.color)el('guideColor').value=saved.color;
+}
+for(const id of ['guideEnabled','guidePosition','guideHeight','guideColor'])el(id).oninput=()=>updateGuide();
+updateGuide(false);
+const pressed=(id,on)=>el(id).setAttribute('aria-pressed',String(on));
+function stopListening(){
+ if(socket){socket.onclose=null;socket.close();socket=null}
+ if(context){context.close();context=null}
+ pressed('listen',false);
+}
+function error(){el('feedback').textContent=tr('Action failed. Check phone and network.','Aktion fehlgeschlagen. Smartphone und Netzwerk prüfen.')}
+el('listen').onclick=async()=>{
+ if(socket){stopListening();return}
+ try{
+  context=new AudioContext();
+  await context.resume();
+  socket=new WebSocket('ws://'+location.host+'/audio');
+  socket.binaryType='arraybuffer';
+  socket.onopen=()=>pressed('listen',true);
+  socket.onclose=()=>{stopListening();if(state.mic) error()};
+  let next=0;
+  socket.onmessage=event=>{
+   const pcm=new Int16Array(event.data), buf=context.createBuffer(1,pcm.length,state.audioRate||16000);
+   const channel=buf.getChannelData(0);
+   for(let i=0;i<pcm.length;i++) channel[i]=pcm[i]/32768;
+   const source=context.createBufferSource();
+   source.buffer=buf;source.connect(context.destination);
+   if(next>context.currentTime+.25)return;
+   if(next<context.currentTime)next=context.currentTime+.06;
+   source.start(next);next+=buf.duration;
+  };
+ }catch{stopListening();error()}
+};
+function show(s){
+ if(!!state.frozen!==!!s.frozen){
+  clearTimeout(timer);
+  magnification=1;panX=panY=0;
+  el('zoom').max=s.frozen?10:16;
+  el('zoom').value=s.frozen?1:s.zoom;
+ }
+ state=s;
+ el('jump').hidden=!s.video;
+ for(const id of ['picture','view'])el(id).hidden=!s.video;
+ el('idle').hidden=s.video;
+ if(s.video&&s.cameraReady&&!el('view').hasAttribute('src'))el('view').src='/stream';
+ if((!s.video||!s.cameraReady)&&el('view').hasAttribute('src'))el('view').removeAttribute('src');
+ el('view').hidden=!s.video||!s.cameraReady;
+ updateGuide(false);
+ el('permission').hidden=s.allowed;
+ el('mic').disabled=!s.allowed;
+ el('listen').disabled=!s.mic;
+ streamStatus();
+ el('none').hidden=s.video||s.mic;
+ if(!s.mic&&socket)stopListening();
+ for(const id of ['mic','torch','freeze','mirror'])pressed(id,id==='freeze'?s.frozen:id==='mic'?s.micRequested:s[id]);
+ for(const id of ['filter','cameraId','layout'])if(document.activeElement!==el(id)&&s[id]!=null)el(id).value=s[id];
+ if(!s.frozen&&s.zoom!=null&&document.activeElement!==el('zoom'))el('zoom').value=s.zoom;
+ el('factor').value=el('zoom').value+'×';
+ el('cameraId').disabled=el('focus').disabled=!!s.frozen;
+ el('loadProfile').disabled=!!s.frozen;
+ el('zoomName').textContent=s.frozen?tr('Still image zoom','Standbild vergrößern'):'Zoom';
+ el('pan').hidden=!s.frozen;
+ transform();
+}
+async function poll(){
+ try{
+  const result=await fetch('/state',{signal:AbortSignal.timeout(4000)});
+  if(!result.ok)throw Error();
+  const s=await result.json();
+  if(s.video&&(!online||!el('cameraId').options.length||Date.now()-lastCameraRefresh>10000)){
+   const ids=await (await fetch('/cameras')).json();
+   if(JSON.stringify(ids)!==JSON.stringify([...el('cameraId').options].map(option=>option.value))){
+    el('cameraId').replaceChildren(...ids.map(id=>new Option(id,id)));
+   }
+   lastCameraRefresh=Date.now();
+  }
+  connection(true);show(s);
+ }catch{connection(false);show({video:false,mic:false,allowed:false})}
+ setTimeout(poll,1200);
+}
+async function send(id,value){
+ try{
+  const res=await fetch('/control',{method:'POST',body:new URLSearchParams({[id]:value})});
+  if(!res.ok)throw Error();
+  el('feedback').textContent='';
+  if(['torch','mic','freeze'].includes(id)){
+   show({...state,[id==='freeze'?'frozen':id==='mic'?'micRequested':id]:value});
+  }
+ }catch{error()}
+}
+el('zoom').oninput=e=>{
+ const value=e.target.value;
+ el('factor').value=value+'×';
+ if(state.frozen){magnification=Number(value);transform();return}
+ clearTimeout(timer);timer=setTimeout(()=>send('zoom',value),65);
+};
+for(const id of ['filter','cameraId','layout'])el(id).onchange=e=>send(id,e.target.value);
+for(const id of ['torch','mic','freeze'])el(id).onclick=()=>send(id,!state[id==='freeze'?'frozen':id==='mic'?'micRequested':id]);
+el('focus').onclick=()=>send('focus','center');
+el('loadProfile').onclick=()=>send('profile',el('profile').value);
+el('view').addEventListener('click',event=>{
+ if(state.frozen||!state.cameraReady)return;
+ const image=el('view'), box=image.getBoundingClientRect();
+ const scale=Math.min(box.width/image.naturalWidth,box.height/image.naturalHeight);
+ if(!Number.isFinite(scale)||scale<=0)return;
+ const width=image.naturalWidth*scale,height=image.naturalHeight*scale;
+ let x=(event.clientX-box.left-(box.width-width)/2)/width;
+ let y=(event.clientY-box.top-(box.height-height)/2)/height;
+ if(x<0||x>1||y<0||y>1)return;
+ if(upsideDown){x=1-x;y=1-y}
+ const coordinate=n=>Math.min(.999,Math.max(0,n)).toFixed(3);
+ send('focus',coordinate(x)+','+coordinate(y));
+});
+el('rotate').onclick=()=>send('rotate',90);
+el('mirror').onclick=()=>send('mirror','toggle');
+el('view').onerror=()=>setTimeout(()=>el('view').removeAttribute('src'),1500);
+el('full').onclick=async()=>{try{await el('stage').requestFullscreen()}catch{error()}};
+el('exit').onclick=async()=>{try{await document.exitFullscreen()}catch{error()}};
+window.addEventListener('pagehide',stopListening);
+let lastCameraRefresh=0;
+poll();

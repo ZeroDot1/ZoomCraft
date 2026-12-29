@@ -26,7 +26,7 @@ public class Loopback {
                 + ",\"frozen\":" + frozen.get()
                 + ",\"filter\":\"NONE\",\"cameraId\":\"0\",\"zoom\":1}", "", new String[]{"0"});
         instance = server;
-        server.configure(Files.readString(assets.resolve("web.html")), Files.readString(assets.resolve("icon.svg")), true, true);
+        server.configure(Files.readString(assets.resolve("web.html")), Files.readString(assets.resolve("icon.svg")), Files.readString(assets.resolve("web.js")), true, true);
         var type = server.getClass();
         var hosts = type.getDeclaredField("allowedHosts");
         hosts.setAccessible(true);

@@ -51,11 +51,12 @@ final class LocalControlServer implements AutoCloseable {
     private static final int MAX_BODY = 512;
 
     private volatile boolean micAllowed;
-    private String html, icon;
+    private String html, icon, script;
 
-    void configure(String page, String svg, boolean video, boolean audio) {
+    void configure(String page, String svg, String javascript, boolean video, boolean audio) {
         html = page;
         icon = svg;
+        script = javascript;
         videoEnabled = video;
         micAllowed = audio;
         audioEnabled = audio;
@@ -280,6 +281,10 @@ final class LocalControlServer implements AutoCloseable {
         }
         if (target.equals("/icon.svg") && method.equals("GET")) {
             response(socket, "200 OK", "image/svg+xml", icon);
+            return;
+        }
+        if (target.equals("/web.js") && method.equals("GET")) {
+            response(socket, "200 OK", "text/javascript; charset=utf-8", script);
             return;
         }
         if (target.equals("/license") && method.equals("GET")) {

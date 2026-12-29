@@ -11,7 +11,7 @@ site = root / 'docs'
 assets = src / 'assets'
 assert (root/'LICENSE').read_bytes() == (assets/'LICENSE').read_bytes() == (site/'LICENSE.txt').read_bytes()
 assert (assets/'icon.svg').read_bytes() == (site/'icon.svg').read_bytes()
-web = (assets/'web.html').read_text()
+web = (assets/'web.js').read_text()
 filters = json.loads(re.search(r'const filters=(\[.*?\]);', web, re.S)[1])
 java = next(src.rglob('MagnifierEngine.java')).read_text()
 assert [x.strip() for x in re.search(r'enum Filter\s*\{([^}]+)', java)[1].split(',')] == [f[0] for f in filters]
