@@ -498,7 +498,22 @@ final class GpuRenderer implements AutoCloseable {
         return true;
     }
 
+    private boolean renderFailureReported;
+
     private void renderFrame() {
+        try {
+            renderFrameInternal();
+            renderFailureReported = false;
+        } catch (RuntimeException | OutOfMemoryError failure) {
+            encodingJpeg.set(false);
+            if (!renderFailureReported) {
+                renderFailureReported = true;
+                statusSink.accept("GPU-Darstellung fehlgeschlagen");
+            }
+        }
+    }
+
+    private void renderFrameInternal() {
         if (closed || cameraTexture == null) return;
         if (!frozen) {
             cameraTexture.updateTexImage();
