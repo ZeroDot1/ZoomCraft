@@ -300,7 +300,6 @@ final class MagnifierEngine implements AutoCloseable {
                                             updateRequest();
                                             recoveryAttempts = 0;
                                             listener.onCameraReady(true);
-                                            listener.onStatus("Kamera " + id + " aktiv (GPU)");
                                         } catch (CameraAccessException | RuntimeException e) {
                                             listener.onCameraReady(false);
                                             listener.onStatus("Kamerastart fehlgeschlagen");

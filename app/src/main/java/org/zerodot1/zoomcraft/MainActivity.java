@@ -580,6 +580,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         topControls.addView(hamburgerButton(), hLp);
 
         status = text(getString(R.string.status_loading), 11);
+        status.setVisibility(View.GONE);
         status.setTextColor(0xffd4d4d8);
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         status.setMaxLines(2);
@@ -1300,7 +1301,10 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
 
     private void showStatus(String value) {
         String message = localizeStatus(value);
-        if (status != null) status.setText(message);
+        if (status != null) {
+            status.setText(message);
+            status.setVisibility(message.isEmpty() ? View.GONE : View.VISIBLE);
+        }
         if (activeTab == 2 && (value.contains("nicht") || value.equals(getString(R.string.start_failed)))) {
             Toast.makeText(this, message, Toast.LENGTH_LONG).show();
             if (service != null && !service.micActive()) micState.setText(R.string.mic_off);

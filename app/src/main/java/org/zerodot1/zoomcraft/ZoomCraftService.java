@@ -141,6 +141,11 @@ public final class ZoomCraftService extends Service {
                 cameraReady = ready;
                 LocalControlServer current = server;
                 if (!ready && current != null) current.clearFrame();
+                if (ready) {
+                    lastStatus = "";
+                    UiCallback cb = uiCallback;
+                    if (cb != null) ui.post(() -> cb.onStatus(""));
+                }
             }
 
             @Override
