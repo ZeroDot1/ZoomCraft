@@ -61,6 +61,9 @@ final class MagnifierEngine implements AutoCloseable {
     private String currentId;
     private String currentPhysicalId;
     private String pendingCameraId;
+    private String openingCameraId;
+    private int openingGeneration;
+    private String queuedCameraId;
     private int cameraGeneration;
     private float zoom = 1f;
     private boolean torch;
@@ -188,6 +191,12 @@ final class MagnifierEngine implements AutoCloseable {
             return;
         }
         pendingCameraId = null;
+        // Camera2 opens asynchronously. Repeated lifecycle callbacks must not
+        // open the same camera twice or race a switch against an open.
+        if (openingCameraId != null) {
+            queuedCameraId = id.equals(openingCameraId) && openingGeneration == cameraGeneration ? null : id;
+            return;
+        }
         if (device != null && id.equals(currentPhysicalId == null ? currentId : currentId + "#" + currentPhysicalId)) return;
         int generation = ++cameraGeneration;
         releaseCamera();
@@ -213,9 +222,12 @@ final class MagnifierEngine implements AutoCloseable {
                 listener.onStatus("GPU-Kameraausgabe wird vorbereitet");
                 return;
             }
+            openingCameraId = id;
+            openingGeneration = generation;
             cameras.openCamera(requestedCameraId, new CameraDevice.StateCallback() {
                 @Override
                 public void onOpened(CameraDevice camera) {
+                    if (finishOpening(id, generation, camera)) return;
                     if (closed || generation != cameraGeneration) {
                         camera.close();
                         return;
@@ -278,6 +290,7 @@ final class MagnifierEngine implements AutoCloseable {
                 @Override
                 public void onDisconnected(CameraDevice camera) {
                     camera.close();
+                    finishFailedOpening(id, generation);
                     if (device == camera) device = null;
                     if (generation == cameraGeneration) listener.onStatus("Kamera getrennt");
                 }
@@ -285,13 +298,36 @@ final class MagnifierEngine implements AutoCloseable {
                 @Override
                 public void onError(CameraDevice camera, int error) {
                     camera.close();
+                    finishFailedOpening(id, generation);
                     if (device == camera) device = null;
                     if (generation == cameraGeneration) listener.onStatus("Kamerafehler " + error);
                 }
             }, cameraHandler);
         } catch (CameraAccessException | RuntimeException e) {
+            openingCameraId = null;
             listener.onStatus("Kamera nicht verfügbar: " + e.getMessage());
         }
+    }
+
+    private boolean finishOpening(String id, int generation, CameraDevice camera) {
+        if (!id.equals(openingCameraId) || openingGeneration != generation) return false;
+        openingCameraId = null;
+        String next = queuedCameraId;
+        queuedCameraId = null;
+        if (closed || generation != cameraGeneration || (next != null && !next.equals(id))) {
+            camera.close();
+            if (!closed && next != null) startOnCameraThread(next);
+            return true;
+        }
+        return false;
+    }
+
+    private void finishFailedOpening(String id, int generation) {
+        if (!id.equals(openingCameraId) || openingGeneration != generation) return;
+        openingCameraId = null;
+        String next = queuedCameraId;
+        queuedCameraId = null;
+        if (!closed && next != null) startOnCameraThread(next);
     }
 
     void stop() {
@@ -299,6 +335,7 @@ final class MagnifierEngine implements AutoCloseable {
         cameraHandler.post(() -> {
             cameraGeneration++;
             pendingCameraId = null;
+            queuedCameraId = null;
             releaseCamera();
         });
     }
