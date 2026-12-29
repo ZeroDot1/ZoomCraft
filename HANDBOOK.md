@@ -102,6 +102,8 @@ Add a matching section to [CHANGELOG.md](CHANGELOG.md) for every new VERSION. Th
 
 ## Automated GitHub releases
 
+If a version-changing push built successfully but publication failed before creating its tag, run **Android Build & Release** on main manually with **Publish the current version** enabled. Existing tags are never overwritten.
+
 A push to main that increases VERSION creates the tag `v<VERSION>` on the tested commit and a GitHub release after checks pass. Do not pre-create the tag. A push with an unchanged version builds test artifacts only. A lower version fails the build. Multiple commits pushed together produce at most one release for the final revision. Run `tests/release.sh` to exercise detection locally.
 
 | File | Purpose |

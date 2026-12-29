@@ -102,6 +102,8 @@ Für jede neue VERSION einen datierten Abschnitt in [CHANGELOG.md](CHANGELOG.md)
 
 ## Automatische GitHub-Releases
 
+Wenn der Build nach einer Versionsänderung erfolgreich war, die Veröffentlichung aber vor dem Erstellen des Tags scheiterte, starte **Android Build & Release** auf main manuell mit **Publish the current version**. Bestehende Tags werden nicht überschrieben.
+
 Ein Push auf main mit einer höheren Nummer in VERSION erzeugt nach erfolgreichen Prüfungen das Tag `v<VERSION>` am gebauten Commit und ein GitHub-Release. Vorher kein Tag von Hand anlegen. Ein Push mit unveränderter Version baut nur Testartefakte. Ein niedrigerer Wert bricht den Build ab. Mehrere Commits in einem Push ergeben höchstens ein Release für den letzten Stand. Mit `tests/release.sh` lässt sich die Erkennung lokal prüfen.
 
 | Datei | Verwendung |

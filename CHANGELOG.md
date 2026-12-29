@@ -48,6 +48,8 @@ Historische Einträge enthalten die ursprünglichen englischen Commit-Titel.
 
 ### Fixed
 
+- Correct the pinned checkout action in the release job and allow a deliberate retry for an unpublished version.
+  Die festgelegte Checkout-Version im Release-Job korrigieren und eine gezielte Wiederholung für unveröffentlichte Versionen ermöglichen.
 - Resolve stream watchdog warnings and back off GPU readback under memory pressure.
   Stream-Watchdog-Warnungen beheben und GPU-Auslesen bei Speichermangel zurückstellen.
 - Await browser media cleanup and control requests.
