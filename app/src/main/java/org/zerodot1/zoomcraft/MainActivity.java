@@ -133,6 +133,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
     private long lastZoomHapticTime;
     private FrameLayout drawerBackdrop;
     private LinearLayout drawerPanel;
+    private ScrollView drawerScroll;
     private float controlScale;
     private final java.util.Map<View, Float> baseSizes = new java.util.WeakHashMap<>();
 
@@ -161,6 +162,15 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
             scalePosted = false;
             scaleControls(root);
             boolean stacked = controlScale > 1.3f;
+            if (drawerScroll != null && root.getWidth() > 0) {
+                int width = Math.min(Math.round(dp(260) * Math.max(1f, controlScale / 0.8f)),
+                        Math.max(dp(180), root.getWidth() - dp(24)));
+                ViewGroup.LayoutParams params = drawerScroll.getLayoutParams();
+                if (params != null && params.width != width) {
+                    params.width = width;
+                    drawerScroll.setLayoutParams(params);
+                }
+            }
             if (topHud != null && topControls != null) {
                 topHud.setOrientation(stacked ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
                 cameraSpinner.setLayoutParams(stacked
@@ -299,41 +309,33 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         int[] tabStrings = {R.string.tab_magnifier, R.string.tab_filters, R.string.tab_server, R.string.tab_info};
         for (int i = 0; i < 4; i++) {
             final int idx = i;
-            Button b = new Button(this);
-            b.setText(getString(tabStrings[i]));
-            b.setAllCaps(false);
-            b.setTextSize(15);
-            b.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-            b.setPadding(dp(14), dp(12), dp(14), dp(12));
+            Button b = outlinedButton(getString(tabStrings[i]));
             b.setOnClickListener(v -> {
                 selectTab(idx);
                 closeDrawer();
             });
             tabButtons[i] = b;
-            LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            blp.bottomMargin = dp(8);
-            drawerPanel.addView(b, blp);
+            addDrawerButton(b);
         }
 
-        Button appSettings = pillButton(getString(R.string.app_settings), Color.BLACK, Color.WHITE);
+        Button appSettings = outlinedButton(getString(R.string.app_settings));
         appSettings.setOnClickListener(v -> { closeDrawer(); showSettingsPage(false); });
-        drawerPanel.addView(appSettings);
-        Button tools = pillButton(getString(R.string.reading_tools), Color.BLACK, Color.WHITE);
+        addDrawerButton(appSettings);
+        Button tools = outlinedButton(getString(R.string.reading_tools));
         tools.setOnClickListener(v -> { closeDrawer(); showSettingsPage(true); });
-        drawerPanel.addView(tools);
-        Button close = pillButton(getString(R.string.close_menu), Color.BLACK, Color.WHITE);
-        close.setOnClickListener(v -> closeDrawer());
-        Button settings = pillButton(getString(R.string.shortcut_button), Color.BLACK, 0xffbaff00);
+        addDrawerButton(tools);
+        Button settings = outlinedButton(getString(R.string.shortcut_button));
         settings.setOnClickListener(v -> {
             try { startActivity(new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)); }
             catch (android.content.ActivityNotFoundException e) {
                 Toast.makeText(this, R.string.shortcut_description, Toast.LENGTH_LONG).show();
             }
         });
-        drawerPanel.addView(settings);
-        drawerPanel.addView(close);
-        ScrollView drawerScroll = new ScrollView(this);
+        addDrawerButton(settings);
+        Button close = outlinedButton(getString(R.string.close_menu));
+        close.setOnClickListener(v -> closeDrawer());
+        addDrawerButton(close);
+        drawerScroll = new ScrollView(this);
         drawerScroll.setFillViewport(true);
         drawerScroll.addView(drawerPanel);
         drawerBackdrop.addView(drawerScroll, new FrameLayout.LayoutParams(
@@ -351,6 +353,21 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
                     else finish();
                 });
         return root;
+    }
+
+    private Button outlinedButton(String title) {
+        Button button = pillButton(title, Color.BLACK, Color.WHITE);
+        button.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        button.setMinWidth(0);
+        button.setMinimumHeight(dp(48));
+        button.setBackground(pillDrawable(Color.BLACK, 0xff3f3f46, 12));
+        return button;
+    }
+
+    private void addDrawerButton(Button button) {
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+        params.bottomMargin = dp(6);
+        drawerPanel.addView(button, params);
     }
 
     private static int[] filterLabels() {
@@ -622,6 +639,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         }
         content.addView(settingsPage, new ViewGroup.LayoutParams(-1, -1));
         settingsPage.requestApplyInsets();
+        scheduleScaleControls(content);
         settingsPage.requestFocus();
     }
 

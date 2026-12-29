@@ -10,6 +10,11 @@ Historische Einträge enthalten die ursprünglichen englischen Commit-Titel.
 
 ## [Unreleased]
 
+### Changed
+
+- Unify navigation button styling and adapt the menu width to the control size.
+  Einheitliche Navigationsbuttons und eine an die Bediengröße angepasste Menübreite.
+
 ## [0.0.2.6] - 2026-12-29
 
 ### Added
