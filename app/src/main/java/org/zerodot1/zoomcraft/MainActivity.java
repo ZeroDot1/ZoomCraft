@@ -242,6 +242,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         if (intent.hasCategory(Intent.CATEGORY_ACCESSIBILITY_SHORTCUT_TARGET)) {
+            closeSettingsPage();
             closeDrawer();
             selectTab(0);
             hudVisible = true;
@@ -362,6 +363,11 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         settingsPage.setBackgroundColor(Color.BLACK);
         settingsPage.setClickable(true);
         settingsPage.setFocusableInTouchMode(true);
+        settingsPage.setOnApplyWindowInsetsListener((view, insets) -> {
+            Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            return insets;
+        });
         settingsPage.setAccessibilityPaneTitle(getString(readingOnly ? R.string.reading_tools : R.string.app_settings));
         LinearLayout page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
@@ -602,6 +608,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
             settingsBackground.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         }
         content.addView(settingsPage, new ViewGroup.LayoutParams(-1, -1));
+        settingsPage.requestApplyInsets();
         settingsPage.requestFocus();
     }
 
