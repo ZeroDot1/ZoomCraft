@@ -206,10 +206,11 @@ final class LocalControlServer implements AutoCloseable {
 
     private void handle(Socket socket) throws IOException {
         BufferedInputStream in = new BufferedInputStream(socket.getInputStream());
+        long deadline = System.nanoTime() + 5_000_000_000L;
         ByteArrayOutputStream head = new ByteArrayOutputStream();
         int state = 0;
         int b;
-        while ((b = in.read()) != -1 && head.size() < MAX_HEADER) {
+        while (head.size() < MAX_HEADER && (b = readBefore(in, socket, deadline)) != -1) {
             head.write(b);
             state = (state == 0 && b == '\r') ? 1
                     : (state == 1 && b == '\n') ? 2
@@ -316,8 +317,14 @@ final class LocalControlServer implements AutoCloseable {
                 response(socket, "413 Content Too Large", "text/plain", "Invalid body size");
                 return;
             }
-            byte[] body = in.readNBytes(content);
-            if (body.length != content) {
+            byte[] body = new byte[content];
+            int received = 0;
+            while (received < content) {
+                int next = readBefore(in, socket, deadline);
+                if (next < 0) break;
+                body[received++] = (byte) next;
+            }
+            if (received != content) {
                 response(socket, "400 Bad Request", "text/plain", "Incomplete body");
                 return;
             }
@@ -349,6 +356,13 @@ final class LocalControlServer implements AutoCloseable {
             return;
         }
         response(socket, "404 Not Found", "text/plain", "Not found");
+    }
+
+    private static int readBefore(BufferedInputStream in, Socket socket, long deadline) throws IOException {
+        long remaining = deadline - System.nanoTime();
+        if (remaining <= 0) throw new SocketTimeoutException("Request deadline exceeded");
+        socket.setSoTimeout((int) Math.max(1, Math.min(5000, (remaining + 999_999) / 1_000_000)));
+        return in.read();
     }
 
     private long intervalStart;
