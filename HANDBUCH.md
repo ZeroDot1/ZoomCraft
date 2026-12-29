@@ -65,9 +65,11 @@ Grenzen sind zwölf gleichzeitige Verbindungen, 8 KiB pro Anfragekopf, 512 Byte 
 
 Die Einstellungsseite und die Lesewerkzeuge sind über das Menü erreichbar. Zoom-Vibration ist separat konfigurierbar und gilt für Pinch und Regler. Das Webmodul liegt in assets/web.js. Browser-Einstellungen werden asynchron in IndexedDB gespeichert.
 
-Der Filterzugang an der Lupe öffnet die Filter direkt. Unter Info → Gerätediagnose stehen Kamera-Zielauflösung, gemessene Bildrate, letzte Netzwerkbildgröße und Android-Temperaturstatus. Die Werte bleiben lokal und lassen sich aktualisieren.
+Öffne Filter über das Hamburgermenü. Nach der Auswahl kehrt die App zur Lupe zurück. Unter Info → Gerätediagnose stehen Kamera-Zielauflösung, gemessene Bildrate, letzte Netzwerkbildgröße und Android-Temperaturstatus. Die Werte bleiben lokal und lassen sich aktualisieren.
 
 Optionaler Browsertest mit Chrome und Node.js 22+: `CHROME=/pfad/zu/chrome bash tests/browser.sh`. Er nutzt einen synthetischen lokalen Server und prüft Fensterbreiten, Menü, Sprache und Mikrofonsteuerung.
+
+Die Kamerabedienung nutzt schwarze Flächen und neutrale Umrandungen. Standbild, Fokus, Licht und Speichern teilen sich eine Zeile, sofern Bildschirm und Bediengröße es erlauben. Größere Bedienelemente bleiben mehrzeilig. Die Filterauswahl liegt im Menü. Hinweise in der App erscheinen auf dunklem Hintergrund.
 
 Die Info-Seite gliedert Version, Bedienungshilfen, Gerätediagnose, Projektlinks und Datenschutz in eigene Bereiche. Die Navigation verwendet einheitliche, skalierbare Schaltflächen.
 

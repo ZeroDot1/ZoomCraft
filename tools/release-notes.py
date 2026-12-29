@@ -24,7 +24,7 @@ if "--check" not in sys.argv:
     except subprocess.CalledProcessError:
         previous = None
     range_spec = f"{previous}..{ref}" if previous else ref
-    print("\n## Complete commit list / Vollständige Commit-Liste\n")
+    print("\n## Complete commit list\n")
     print(git("log", "--no-merges", "--format=- %s (%h)", range_spec))
     if previous:
-        print(f"\n[Compare / Vergleich](https://github.com/ZeroDot1/ZoomCraft/compare/{previous}...v{version})")
+        print(f"\n[Compare](https://github.com/ZeroDot1/ZoomCraft/compare/{previous}...v{version})")

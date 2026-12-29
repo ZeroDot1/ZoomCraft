@@ -19,7 +19,7 @@
         android:dataExtractionRules="@xml/no_backup"
         android:icon="@drawable/ic_zoomcraft"
         android:label="@string/app_name"
-        android:theme="@android:style/Theme.Material.NoActionBar"
+        android:theme="@style/ZoomCraftTheme"
         android:supportsRtl="true">
         <activity
             android:name=".MainActivity"

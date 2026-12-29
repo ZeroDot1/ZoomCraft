@@ -65,9 +65,11 @@ The server accepts 12 simultaneous connections, 8 KiB request headers, 512-byte 
 
 Settings and reading tools are accessible from the menu. Zoom haptics are independently configurable for pinch and slider input. The browser module lives in assets/web.js and stores viewer preferences asynchronously in IndexedDB.
 
-Use the magnifier’s Filter shortcut for direct access. Info → Device diagnostics reports the camera target, measured rendering rate, last network frame size and Android thermal status. Measurements are local and are refreshed on request.
+Open Filters from the hamburger menu. Selecting a filter returns to the magnifier. Info → Device diagnostics reports the camera target, measured rendering rate, last network frame size and Android thermal status. Measurements are local and are refreshed on request.
 
 Optional browser smoke test with Chrome and Node.js 22+: `CHROME=/path/to/chrome bash tests/browser.sh`. It uses a synthetic loopback server and checks responsive widths, menu, language and microphone control.
+
+The camera controls use black backgrounds and neutral outlines. Freeze, focus, light and save share one row when the screen and control size permit. Larger controls retain a multi-row layout. The filter selector is in the menu. In-app messages use a dark surface.
 
 The Info page groups version, accessibility, device diagnostics, project links and privacy into separate sections. Navigation uses consistent, scalable buttons.
 

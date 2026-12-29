@@ -41,7 +41,6 @@ import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.Spinner;
 import android.widget.TextView;
-import android.widget.Toast;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -122,9 +121,14 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
     private float lastTouchY;
     private boolean isDragging;
     private LinearLayout topHud;
+    private FrameLayout contentRoot;
+    private TextView feedback;
+    private final Runnable hideFeedback = () -> {
+        if (feedback != null) feedback.setVisibility(View.GONE);
+    };
     private LinearLayout bottomHud;
+    private LinearLayout primaryActions, secondaryActions;
     private LinearLayout topControls, actionControls, zoomControls;
-    private Button quickFilter;
     private boolean scalePosted;
     private FrameLayout settingsPage;
     private View settingsBackground;
@@ -145,7 +149,9 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
                 text.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size);
             if (text instanceof Button) {
                 text.setMinimumHeight(dp(Math.max(48, Math.round(44 * controlScale))));
-                text.setPadding(dp(Math.round(9 * controlScale)), dp(5), dp(Math.round(9 * controlScale)), dp(5));
+                boolean action = text.getParent() == primaryActions || text.getParent() == secondaryActions;
+                int horizontal = action ? dp(3) : dp(Math.round(9 * controlScale));
+                text.setPadding(horizontal, dp(action ? 3 : 5), horizontal, dp(action ? 3 : 5));
             }
         }
         if (view instanceof Spinner spinner) {
@@ -182,18 +188,29 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
                 zoomBar.setLayoutParams(stacked
                         ? new LinearLayout.LayoutParams(-1, dp(48))
                         : new LinearLayout.LayoutParams(0, dp(48), 1));
-                quickFilter.setLayoutParams(stacked
-                        ? new LinearLayout.LayoutParams(-1, -2)
-                        : new LinearLayout.LayoutParams(-2, -2));
+            }
+            if (primaryActions != null && secondaryActions != null && torchButton != null && saveButton != null) {
+                boolean compact = root.getWidth() >= dp(350) && controlScale <= 1.05f;
+                LinearLayout destination = compact ? primaryActions : secondaryActions;
+                if (torchButton.getParent() != destination) {
+                    ((ViewGroup) torchButton.getParent()).removeView(torchButton);
+                    ((ViewGroup) saveButton.getParent()).removeView(saveButton);
+                    destination.addView(torchButton);
+                    destination.addView(saveButton);
+                }
+                secondaryActions.setVisibility(compact ? View.GONE : View.VISIBLE);
             }
             if (actionControls != null) {
                 for (int i = 0; i < actionControls.getChildCount(); i++) {
                     if (!(actionControls.getChildAt(i) instanceof LinearLayout row)) continue;
                     row.setOrientation(stacked ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
-                    for (int j = 0; j < row.getChildCount(); j++)
-                        row.getChildAt(j).setLayoutParams(stacked
+                    for (int j = 0; j < row.getChildCount(); j++) {
+                        LinearLayout.LayoutParams params = stacked
                                 ? new LinearLayout.LayoutParams(-1, -2)
-                                : new LinearLayout.LayoutParams(0, -2, 1));
+                                : new LinearLayout.LayoutParams(0, -2, 1);
+                        params.setMargins(dp(2), dp(1), dp(2), dp(1));
+                        row.getChildAt(j).setLayoutParams(params);
+                    }
                 }
             }
         });
@@ -233,13 +250,16 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         guideEnabled = local.getBoolean("guide_enabled", false);
         guidePosition = local.getFloat("guide_position", .5f);
         guideHeight = local.getFloat("guide_height", .16f);
-        guideColor = local.getInt("guide_color", 0xffbaff00);
+        guideColor = local.getInt("guide_color", Color.WHITE);
         FrameLayout root = createUi();
         scheduleScaleControls(root);
+        root.addOnLayoutChangeListener((view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+            if (right - left != oldRight - oldLeft) scheduleScaleControls(root);
+        });
         root.setOnApplyWindowInsetsListener((view, insets) -> {
             Insets bars = insets.getInsets(WindowInsets.Type.systemBars());
             if (topHud != null) topHud.setPadding(dp(12), dp(6) + bars.top, dp(12), dp(6));
-            if (bottomHud != null) bottomHud.setPadding(dp(10), dp(6), dp(10), dp(8) + bars.bottom);
+            if (bottomHud != null) bottomHud.setPadding(dp(6), dp(2), dp(6), dp(2) + bars.bottom);
             if (drawerPanel != null) drawerPanel.setPadding(dp(16), dp(16) + bars.top, dp(16), dp(16) + bars.bottom);
             for (int i = 1; i < 4; i++) {
                 if (tabPages[i] != null) tabPages[i].setPadding(0, bars.top, 0, bars.bottom);
@@ -276,6 +296,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
 
     private FrameLayout createUi() {
         FrameLayout root = new FrameLayout(this);
+        contentRoot = root;
         root.setBackgroundColor(Color.BLACK);
 
         tabPages[0] = buildMagnifierTab();
@@ -301,7 +322,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         drawerPanel.setAccessibilityPaneTitle("ZoomCraft");
 
         TextView drawerTitle = text("ZoomCraft", 20);
-        drawerTitle.setTextColor(0xffbaff00);
+        drawerTitle.setTextColor(0xffd4d4d4);
         drawerTitle.setTypeface(null, Typeface.BOLD);
         drawerTitle.setPadding(dp(4), 0, 0, dp(16));
         drawerPanel.addView(drawerTitle);
@@ -328,7 +349,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         settings.setOnClickListener(v -> {
             try { startActivity(new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)); }
             catch (android.content.ActivityNotFoundException e) {
-                Toast.makeText(this, R.string.shortcut_description, Toast.LENGTH_LONG).show();
+                showMessage(R.string.shortcut_description, true);
             }
         });
         addDrawerButton(settings);
@@ -356,7 +377,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
     }
 
     private Button outlinedButton(String title) {
-        Button button = pillButton(title, Color.BLACK, Color.WHITE);
+        Button button = pillButton(title);
         button.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         button.setMinWidth(0);
         button.setMinimumHeight(dp(48));
@@ -402,12 +423,12 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         LinearLayout page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
         page.setPadding(dp(16), dp(12), dp(16), dp(16));
-        Button back = pillButton(getString(R.string.back_to_magnifier), Color.BLACK, Color.WHITE);
+        Button back = pillButton(getString(R.string.back_to_magnifier));
         back.setOnClickListener(v -> closeSettingsPage());
         page.addView(back);
         TextView heading = text(getString(readingOnly ? R.string.reading_tools : R.string.app_settings), 24);
         heading.setAccessibilityHeading(true);
-        heading.setTextColor(0xffbaff00);
+        heading.setTextColor(0xffd4d4d4);
         page.addView(heading);
         if (!readingOnly) {
             TextView cameraHeading = text(getString(R.string.tab_magnifier), 20);
@@ -469,7 +490,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
                     if (service != null && service.isMirrored() != checked) service.toggleMirrorX();
                 });
                 page.addView(mirror);
-                Button rotate = pillButton(getString(R.string.rotate_clockwise), Color.BLACK, Color.WHITE);
+                Button rotate = pillButton(getString(R.string.rotate_clockwise));
                 rotate.setOnClickListener(v -> { if (service != null) service.cycleRotationOffset(); });
                 page.addView(rotate);
                 android.widget.CheckBox torch = new android.widget.CheckBox(this);
@@ -521,15 +542,15 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
                     getPreferences(MODE_PRIVATE).edit().putBoolean("zoom_haptics", checked).apply());
             page.addView(zoomHaptics);
             for (int index : new int[]{1, 2}) {
-                Button link = pillButton(getString(index == 1 ? R.string.tab_filters : R.string.tab_server), Color.BLACK, Color.WHITE);
+                Button link = pillButton(getString(index == 1 ? R.string.tab_filters : R.string.tab_server));
                 link.setOnClickListener(v -> { closeSettingsPage(); selectTab(index); });
                 page.addView(link);
             }
-            Button accessibility = pillButton(getString(R.string.shortcut_button), Color.BLACK, Color.WHITE);
+            Button accessibility = pillButton(getString(R.string.shortcut_button));
             accessibility.setOnClickListener(v -> {
                 try { startActivity(new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)); }
                 catch (android.content.ActivityNotFoundException e) {
-                    Toast.makeText(this, R.string.shortcut_description, Toast.LENGTH_LONG).show();
+                    showMessage(R.string.shortcut_description, true);
                 }
             });
             page.addView(accessibility);
@@ -551,7 +572,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         panel.addView(toggle);
         addGuideSlider(panel, R.string.guide_position, guidePosition, value -> guidePosition = value);
         addGuideSlider(panel, R.string.guide_height, guideHeight, value -> guideHeight = value);
-        Button color = pillButton(getString(R.string.guide_color), Color.BLACK, Color.WHITE);
+        Button color = pillButton(getString(R.string.guide_color));
         color.setOnClickListener(v -> {
             guideColor = guideColor == 0xffbaff00 ? 0xffffff00
                     : guideColor == 0xffffff00 ? Color.WHITE : 0xffbaff00;
@@ -607,8 +628,8 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         profiles.setAdapter(adapter(java.util.Arrays.asList(getString(R.string.profile_book),
                 getString(R.string.profile_invoice), getString(R.string.profile_label))));
         panel.addView(profiles);
-        Button load = pillButton(getString(R.string.load_selected_profile), Color.BLACK, Color.WHITE);
-        Button save = pillButton(getString(R.string.save_selected_profile), Color.BLACK, Color.WHITE);
+        Button load = pillButton(getString(R.string.load_selected_profile));
+        Button save = pillButton(getString(R.string.save_selected_profile));
         panel.addView(load);
         panel.addView(save);
         page.addView(panel);
@@ -625,7 +646,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
             int index = profiles.getSelectedItemPosition();
             if (service != null && index >= 0) {
                 service.saveProfile(ReadingProfiles.IDS[index]);
-                Toast.makeText(this, R.string.profile_saved, Toast.LENGTH_SHORT).show();
+                showMessage(R.string.profile_saved, false);
             }
         });
         ScrollView scroll = new ScrollView(this);
@@ -700,7 +721,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
     }
 
     private Button hamburgerButton() {
-        Button b = pillButton("☰", 0xff18181b, Color.WHITE);
+        Button b = pillButton("☰");
         b.setContentDescription(getString(R.string.menu));
         b.setTextSize(20);
         b.setMinWidth(0);
@@ -837,7 +858,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         status.setMaxLines(2);
 
-        Button rotateBtn = pillButton("↻", 0xff18181b, Color.WHITE);
+        Button rotateBtn = pillButton("↻");
         rotateBtn.setContentDescription(getString(R.string.rotate_clockwise));
         rotateBtn.setTextSize(15);
         rotateBtn.setMinWidth(0);
@@ -853,7 +874,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         rLp.rightMargin = dp(6);
         topControls.addView(rotateBtn, rLp);
 
-        mirrorBtn = pillButton("⇄", 0xff18181b, Color.WHITE);
+        mirrorBtn = pillButton("⇄");
         mirrorBtn.setContentDescription(getString(R.string.mirror));
         mirrorBtn.setTextSize(20);
         mirrorBtn.setMinWidth(0);
@@ -901,14 +922,14 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         LinearLayout actions = row();
         actions.setOrientation(LinearLayout.VERTICAL);
         actionControls = actions;
-        LinearLayout primaryActions = row();
-        LinearLayout secondaryActions = row();
+        primaryActions = row();
+        secondaryActions = row();
         actions.addView(primaryActions);
         actions.addView(secondaryActions);
         bottomHud.addView(actions);
         bottomHud.setGravity(Gravity.CENTER_VERTICAL);
         bottomHud.setBackgroundColor(Color.BLACK);
-        bottomHud.setPadding(dp(10), dp(6), dp(10), dp(6));
+        bottomHud.setPadding(dp(6), dp(2), dp(6), dp(2));
 
         zoomLabel = text(getString(R.string.zoom_value, 1f), 11);
         zoomRow.addView(zoomLabel);
@@ -918,11 +939,8 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         zoomBar.setMax(150);
         zoomBar.setProgress(0);
         zoomBar.setThumbTintList(ColorStateList.valueOf(Color.WHITE));
-        zoomBar.setProgressTintList(ColorStateList.valueOf(0xffbaff00));
+        zoomBar.setProgressTintList(ColorStateList.valueOf(0xffb8b8b8));
         zoomRow.addView(zoomBar, new LinearLayout.LayoutParams(0, dp(48), 1));
-        quickFilter = pillButton(getString(R.string.filter_label), 0xff18181b, Color.WHITE);
-        quickFilter.setOnClickListener(v -> selectTab(1));
-        zoomRow.addView(quickFilter, new LinearLayout.LayoutParams(-2, -2));
         zoomBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onStartTrackingTouch(SeekBar s) {}
             @Override public void onStopTrackingTouch(SeekBar s) {}
@@ -943,7 +961,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
             }
         });
 
-        freezeButton = pillButton(getString(R.string.freeze), 0xff18181b, Color.WHITE);
+        freezeButton = pillButton(getString(R.string.freeze));
         freezeButton.setTextSize(16);
         freezeButton.setPadding(dp(10), dp(4), dp(10), dp(4));
         freezeButton.setMinHeight(0);
@@ -975,13 +993,15 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
             }
         });
         primaryActions.addView(freezeButton, weight());
-        focusButton = pillButton(getString(R.string.focus), 0xffbaff00, Color.BLACK);
+        focusButton = pillButton(getString(R.string.focus_short));
+        focusButton.setContentDescription(getString(R.string.focus));
         focusButton.setOnClickListener(v -> {
             if (service != null) service.triggerFocus(0.5f, 0.5f);
         });
         primaryActions.addView(focusButton, weight());
 
-        saveButton = pillButton(getString(R.string.save_still), 0xffbaff00, Color.BLACK);
+        saveButton = pillButton(getString(R.string.save_short));
+        saveButton.setContentDescription(getString(R.string.save_still));
         saveButton.setOnClickListener(v -> {
             if (service == null) return;
             // Saving from live view first freezes the current frame.
@@ -992,7 +1012,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
                 if (isDestroyed()) return;
                 saveButton.setEnabled(true);
                 int message = ok ? R.string.saved_still : R.string.failed_still;
-                Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+                showMessage(message, false);
             });
         });
         secondaryActions.addView(saveButton, weight());
@@ -1023,7 +1043,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
             };
         });
 
-        torchButton = pillButton(getString(R.string.torch_off), 0xff18181b, Color.WHITE);
+        torchButton = pillButton(getString(R.string.torch_off));
         torchButton.setTextSize(16);
         torchButton.setPadding(dp(10), dp(4), dp(10), dp(4));
         torchButton.setMinHeight(0);
@@ -1067,7 +1087,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         hLp.rightMargin = dp(10);
         headRow.addView(hamburgerButton(), hLp);
         TextView heading = text(getString(R.string.filter_label), 22);
-        heading.setTextColor(0xffbaff00);
+        heading.setTextColor(0xffd4d4d4);
         heading.setAccessibilityHeading(true);
         heading.setTypeface(null, Typeface.BOLD);
         headRow.addView(heading, weight());
@@ -1139,7 +1159,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         hLp.rightMargin = dp(10);
         headRow.addView(hamburgerButton(), hLp);
         TextView heading = text(getString(R.string.tab_server), 22);
-        heading.setTextColor(0xffbaff00);
+        heading.setTextColor(0xffd4d4d4);
         heading.setAccessibilityHeading(true);
         heading.setTypeface(null, Typeface.BOLD);
         headRow.addView(heading, weight());
@@ -1156,7 +1176,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         address.setPadding(0, 0, 0, dp(12));
         card.addView(address);
 
-        serverButton = pillButton(getString(R.string.browser_start), 0xff18181b, Color.WHITE);
+        serverButton = pillButton(getString(R.string.browser_start));
         serverButton.setOnClickListener(v -> toggleServer());
         videoShare = new android.widget.CheckBox(this);
         audioShare = new android.widget.CheckBox(this);
@@ -1232,7 +1252,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         hLp.rightMargin = dp(10);
         headRow.addView(hamburgerButton(), hLp);
         TextView heading = text("ZoomCraft", 22);
-        heading.setTextColor(0xffbaff00);
+        heading.setTextColor(0xffd4d4d4);
         heading.setAccessibilityHeading(true);
         heading.setTypeface(null, Typeface.BOLD);
         headRow.addView(heading, weight());
@@ -1256,7 +1276,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         accessibility.setOnClickListener(v -> {
             try { startActivity(new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)); }
             catch (android.content.ActivityNotFoundException e) {
-                Toast.makeText(this, R.string.shortcut_description, Toast.LENGTH_LONG).show();
+                showMessage(R.string.shortcut_description, true);
             }
         });
         help.addView(accessibility);
@@ -1292,7 +1312,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         section.setBackground(pillDrawable(Color.BLACK, 0xff3f3f46, 16));
         section.setPadding(dp(14), dp(12), dp(14), dp(12));
         TextView heading = text(getString(title), 20);
-        heading.setTextColor(0xffbaff00);
+        heading.setTextColor(0xffd4d4d4);
         heading.setAccessibilityHeading(true);
         heading.setTypeface(null, Typeface.BOLD);
         section.addView(heading);
@@ -1307,7 +1327,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         link.setOnClickListener(v -> {
             try { startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))); }
             catch (android.content.ActivityNotFoundException e) {
-                Toast.makeText(this, url, Toast.LENGTH_LONG).show();
+                showMessage(url, true);
             }
         });
         section.addView(link);
@@ -1347,8 +1367,8 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
             tabPages[i].setVisibility(i == index ? View.VISIBLE : View.GONE);
             boolean selected = i == index;
             tabButtons[i].setSelected(selected);
-            tabButtons[i].setBackground(pillDrawable(selected ? 0xffbaff00 : 0xff18181b, 0xff27272a, 12));
-            tabButtons[i].setTextColor(selected ? Color.BLACK : 0xffd4d4d8);
+            tabButtons[i].setBackground(pillDrawable(Color.BLACK, selected ? 0xffb8b8b8 : 0xff404040, 12));
+            tabButtons[i].setTextColor(selected ? Color.WHITE : 0xffd4d4d8);
         }
     }
 
@@ -1393,17 +1413,13 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
     }
 
     private void updateFilterCards(MagnifierEngine.Filter active) {
-        if (quickFilter != null) {
-            int[] labels = filterLabels();
-            if (active.ordinal() < labels.length) quickFilter.setStateDescription(getString(labels[active.ordinal()]));
-        }
         MagnifierEngine.Filter[] values = MagnifierEngine.Filter.values();
         for (int i = 0; i < filterCards.size() && i < values.length; i++) {
             boolean selected = values[i] == active;
             filterCards.get(i).setSelected(selected);
             filterCards.get(i).setBackground(pillDrawable(
                     selected ? 0xff18181b : Color.BLACK,
-                    selected ? 0xffbaff00 : 0xff27272a,
+                    selected ? 0xffb8b8b8 : 0xff404040,
                     14));
         }
     }
@@ -1414,8 +1430,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
     }
 
     @Override public void onLightingWarning(int condition) {
-        Toast.makeText(this, condition == 1 ? R.string.too_dark : R.string.too_bright,
-                Toast.LENGTH_SHORT).show();
+        showMessage(condition == 1 ? R.string.too_dark : R.string.too_bright, false);
     }
 
     @Override public void onFocusResult(boolean focused) {
@@ -1463,18 +1478,18 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
                 if (clipboard != null) {
                     clipboard.setPrimaryClip(ClipData.newPlainText("ZoomCraft browser address", urls));
                     copiedServerUrls = urls;
-                    Toast.makeText(this, R.string.clipboard_copied, Toast.LENGTH_SHORT).show();
+                    showMessage(R.string.clipboard_copied, false);
                 }
             }
             serverButton.setTextColor(Color.WHITE);
             serverButton.setText(getString(R.string.browser_stop));
-            serverButton.setBackground(pillDrawable(0xff064e3b, 0xff10b981, 12));
+            serverButton.setBackground(pillDrawable(Color.BLACK, 0xffb8b8b8, 12));
         } else {
             copiedServerUrls = "";
             address.setText(getString(R.string.browser_off));
             serverButton.setText(getString(R.string.browser_start));
-            serverButton.setTextColor(Color.BLACK);
-            serverButton.setBackground(pillDrawable(0xffbaff00, 0xffbaff00, 12));
+            serverButton.setTextColor(Color.WHITE);
+            serverButton.setBackground(pillDrawable(Color.BLACK, 0xff535353, 12));
         }
     }
 
@@ -1629,14 +1644,14 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         return d;
     }
 
-    private Button pillButton(String value, int fill, int textColor) {
+    private Button pillButton(String value) {
         Button b = new Button(this);
         b.setMinHeight(dp(52));
         b.setTextSize(17);
         b.setText(value);
-        b.setTextColor(textColor);
+        b.setTextColor(Color.WHITE);
         b.setAllCaps(false);
-        b.setBackground(pillDrawable(fill, 0xff3f3f46, 12));
+        b.setBackground(pillDrawable(Color.BLACK, 0xff535353, 12));
         return b;
     }
 
@@ -1663,6 +1678,30 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         return Math.round(v * getResources().getDisplayMetrics().density);
     }
 
+    private void showMessage(int resource, boolean longer) {
+        showMessage(getString(resource), longer);
+    }
+
+    private void showMessage(String message, boolean longer) {
+        if (contentRoot == null || isFinishing() || isDestroyed()) return;
+        if (feedback == null) {
+            feedback = new TextView(this);
+            feedback.setTextColor(Color.WHITE);
+            feedback.setBackground(pillDrawable(Color.BLACK, 0xff777777, 12));
+            feedback.setPadding(dp(12), dp(8), dp(12), dp(8));
+            feedback.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+            feedback.setElevation(dp(4));
+            feedback.setVisibility(View.GONE);
+            FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+            params.setMargins(dp(12), dp(64), dp(12), 0);
+            contentRoot.addView(feedback, params);
+        }
+        feedback.removeCallbacks(hideFeedback);
+        feedback.setText(message);
+        feedback.setVisibility(View.VISIBLE);
+        feedback.postDelayed(hideFeedback, longer ? 3500 : 2200);
+    }
+
     private void showStatus(String value) {
         String message = localizeStatus(value);
         if (status != null) {
@@ -1670,7 +1709,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
             status.setVisibility(message.isEmpty() ? View.GONE : View.VISIBLE);
         }
         if (activeTab == 2 && (value.contains("nicht") || value.equals(getString(R.string.start_failed)))) {
-            Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+            showMessage(message, true);
             if (service != null && !service.micActive()) micState.setText(R.string.mic_off);
         }
     }

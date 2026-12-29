@@ -23,7 +23,7 @@ See the [user guide](https://zerodot1.github.io/ZoomCraft/guide.html) for more d
 
 The hamburger menu opens **Settings** for camera, zoom, filters, orientation, control size and optional zoom haptics. **Reading tools** are also directly accessible. Adjust the reading window and save profiles for books, invoices and price labels.
 
-Use the magnifier’s Filter shortcut for direct access. Info → Device diagnostics reports the camera target, measured rendering rate, last network frame size and Android thermal status. Measurements are local and are refreshed on request.
+Open Filters from the hamburger menu to select a filter. Info → Device diagnostics reports the camera target, measured rendering rate, last network frame size and Android thermal status. Measurements are local and are refreshed on request.
 
 The Info page groups version, accessibility, device diagnostics, project links and privacy into separate sections. Navigation uses consistent, scalable buttons.
 

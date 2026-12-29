@@ -1,1 +1,1 @@
-Einheitliche, skalierbare Navigationsbuttons und eine neu gegliederte Info-Seite mit Version, Bedienungshilfen, Gerätediagnose, Projektlinks und Datenschutz.
+Consistent, scalable navigation buttons and a reorganized Info page with version, accessibility, device diagnostics, project links and privacy information.

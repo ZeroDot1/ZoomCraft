@@ -23,7 +23,7 @@ Mehr zur Bedienung steht in der [Anleitung](https://zerodot1.github.io/ZoomCraft
 
 Die **Einstellungen** im Hamburgermenü bündeln Kamera, Zoom, Filter, Ausrichtung, Bediengröße und haptisches Zoomfeedback. Die **Lesewerkzeuge** sind auch direkt erreichbar. Über das Lesefenster und gespeicherte Profile lässt sich die Darstellung an Bücher, Rechnungen und Preisschilder anpassen.
 
-Der Filterzugang an der Lupe öffnet die Filter direkt. Unter Info → Gerätediagnose stehen Kamera-Zielauflösung, gemessene Bildrate, letzte Netzwerkbildgröße und Android-Temperaturstatus. Die Werte bleiben lokal und lassen sich aktualisieren.
+Die Filterauswahl öffnet sich über das Hamburgermenü. Unter Info → Gerätediagnose stehen Kamera-Zielauflösung, gemessene Bildrate, letzte Netzwerkbildgröße und Android-Temperaturstatus. Die Werte bleiben lokal und lassen sich aktualisieren.
 
 Die Info-Seite gliedert Version, Bedienungshilfen, Gerätediagnose, Projektlinks und Datenschutz in eigene Bereiche. Die Navigation verwendet einheitliche, skalierbare Schaltflächen.
 

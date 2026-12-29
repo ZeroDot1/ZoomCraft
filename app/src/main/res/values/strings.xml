@@ -128,4 +128,6 @@
     <string name="info_website">Project website</string>
     <string name="info_legal">Privacy and license</string>
     <string name="info_privacy">No account, ads or analytics. Optional LAN sharing is unencrypted and has no password. Anyone on the same network can access enabled sources. Stop the server after use.</string>
+    <string name="focus_short">Focus</string>
+    <string name="save_short">Save</string>
 </resources>

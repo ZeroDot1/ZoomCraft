@@ -1,1 +1,1 @@
-Die Weboberfläche zeigt alle drei Stream-Adressen mit Status an. Adressen können auch bei ausgeschalteter Kamera oder ausgeschaltetem Mikrofon kopiert werden.
+The web interface shows all three stream addresses and their status. Copy addresses even when the camera or microphone is off.

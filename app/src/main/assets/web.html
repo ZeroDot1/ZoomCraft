@@ -6,7 +6,7 @@
 <link rel="icon" href="/icon.svg">
 <style>
 *{box-sizing:border-box}
-:root{color-scheme:dark;--lime:#baff00;font:100%/1.45 system-ui,sans-serif;background:black;color:white}
+:root{color-scheme:dark;--accent:#b8b8b8;font:100%/1.45 system-ui,sans-serif;background:black;color:white}
 body{margin:0;padding:clamp(.5rem,1vw,1rem);overflow-wrap:anywhere}
 header,footer,.row,nav{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
 header{margin-bottom:.65rem;position:sticky;top:0;background:#000;z-index:5}
@@ -23,18 +23,18 @@ section,details,footer{border-top:1px solid #666;padding:.7rem 0}
 #stage{display:grid;place-items:center;position:relative;background:black;border:1px solid #666;border-radius:1rem;overflow:hidden;min-height:0}
 #stage:fullscreen{height:100%;border:0}
 #readingWindow{position:absolute;left:0;right:0;top:50%;height:16%;transform:translateY(-50%);
- border-block:2px solid var(--guide-color,#baff00);box-shadow:0 0 0 200vmax #0009;pointer-events:none}
+ border-block:2px solid var(--guide-color,#ffffff);box-shadow:0 0 0 200vmax #0009;pointer-events:none}
 #view{width:100%;height:100%;object-fit:contain;position:absolute;transform-origin:center}
 #exit{position:absolute;bottom:.6rem;right:.6rem}
 #stage:not(:fullscreen) #exit,[hidden],#feedback:empty{display:none!important}
-button,input,select,summary,nav a{font:inherit;min-height:max(44px,2.7rem);max-width:100%;accent-color:var(--lime);cursor:pointer}
+button,input,select,summary,nav a{font:inherit;min-height:max(44px,2.7rem);max-width:100%;accent-color:var(--accent);cursor:pointer}
 button,select,nav a{background:black;color:white;border:1px solid #999;border-radius:.65rem;padding:.4rem .7rem;white-space:normal}
 nav a{display:flex;align-items:center;font-weight:600;text-decoration:none}
-.row>*{flex:1 1 auto;min-width:0}button:hover,select:hover,nav a:hover{border-color:var(--lime)}
+.row>*{flex:1 1 auto;min-width:0}button:hover,select:hover,nav a:hover{border-color:var(--accent)}
 button:disabled{color:#aaa;border-color:#555;cursor:default}
-button[aria-pressed=true],#focus:enabled{color:black;background:var(--lime);border-color:var(--lime)}
-a,output,summary,#status{color:var(--lime)}a{text-underline-offset:.2em}
-:focus-visible{outline:3px solid #ffbd52;outline-offset:2px}
+button[aria-pressed=true],#focus:enabled{color:white;background:black;border-color:var(--accent)}
+a,output,summary,#status{color:var(--accent)}a{text-underline-offset:.2em}
+:focus-visible{outline:3px solid #b8b8b8;outline-offset:2px}
 input,select{width:100%;min-width:0}input{margin:0}output{float:right}
 #warning{padding:.75rem 0;color:#ffdf80}details p{margin-block:.45rem}
 footer{gap:1rem}#idle{padding:1rem;text-align:center}
@@ -44,7 +44,7 @@ footer{gap:1rem}#idle{padding:1rem;text-align:center}
 #pan button{min-width:0}
 @media(min-width:55rem) and (min-height:30rem){
  body{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr)}
- aside{overflow:auto;scrollbar-color:#baff00 #222}
+ aside{overflow:auto;scrollbar-color:#888 #222}
 }
 @media(max-width:54.999rem),(max-height:29.999rem){
  main{grid-template-columns:100%;gap:.6rem}
@@ -125,8 +125,8 @@ html.large aside{overflow:visible}
 <label for="guideHeight" data-de="Höhe des Lesefensters">Reading window height</label>
 <input id="guideHeight" type="range" min="4" max="100" value="16">
 <label for="guideColor" data-de="Farbe des Lesefensters">Reading window colour</label>
-<select id="guideColor"><option value="#baff00" data-de="Limettengrün">Lime</option>
-<option value="#ffff00" data-de="Gelb">Yellow</option><option value="#ffffff" data-de="Weiß">White</option></select></details>
+<select id="guideColor"><option value="#ffffff" data-de="Weiß">White</option><option value="#baff00" data-de="Limettengrün">Lime</option>
+<option value="#ffff00" data-de="Gelb">Yellow</option></select></details>
 <p id="warning" data-de="Unverschlüsselt, ohne Passwort. Alle im LAN können freigegebene Quellen ansehen, hören und steuern, auch das freigegebene Mikrofon einschalten. Zum Widerrufen den Server am Smartphone stoppen.">Unencrypted, no password. Anyone on this LAN can view, hear and control shared sources, including turning on the permitted microphone. Stop the server on your phone to revoke access.</p>
 <footer><a href="https://github.com/ZeroDot1">ZeroDot1</a><a href="https://github.com/ZeroDot1/ZoomCraft" data-de="Quellcode · Issues · Pull Requests">Source · Issues · Pull requests</a>
 <a href="https://www.amazon.de/hz/wishlist/ls/WRMQJT0MKFEL/" data-de="Spenden">Donate</a><a href="/license">AGPL-3.0+</a></footer>

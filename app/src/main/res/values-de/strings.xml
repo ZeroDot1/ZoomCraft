@@ -128,4 +128,6 @@
     <string name="info_website">Projektwebsite</string>
     <string name="info_legal">Datenschutz und Lizenz</string>
     <string name="info_privacy">Kein Konto, keine Werbung und keine Analyse. Die optionale LAN-Freigabe ist unverschlüsselt und ohne Passwort. Alle im selben Netz können auf freigegebene Quellen zugreifen. Stoppe den Server nach der Nutzung.</string>
+    <string name="focus_short">Fokus</string>
+    <string name="save_short">Speichern</string>
 </resources>

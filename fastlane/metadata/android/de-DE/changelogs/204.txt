@@ -1,1 +1,1 @@
-Gradle-Wrapper an die angegebene Version angepasst und Prüfsumme verifiziert.
+Updated the Gradle wrapper to match the declared version. Verified the wrapper checksum.
