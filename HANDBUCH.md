@@ -23,7 +23,7 @@ Die Kamera wählt das größte gemeldete Format innerhalb des Speicherbudgets un
 
 ## Datenschutz
 
-Der Server ist beim ersten Start aus. Die Lupe funktioniert ohne Netz. Nur die Taste „PNG speichern“ am Smartphone speichert ein Standbild in der Galerie. Ton und Video werden nicht gespeichert. Mediendaten werden nicht protokolliert. Werbung, Analysewerkzeuge, externe Schriftarten und Downloads zur Laufzeit entfallen. Standbild, letztes kodiertes Bild und Audiopuffer liegen im Arbeitsspeicher. Kamera-ID, Zoom, Filter, Drehung, Spiegelung, Netzwerkausrichtung, Bediengröße und der Status der Benachrichtigungsabfrage bleiben in lokalen Einstellungen. Der Browser speichert seine Bediengröße lokal. Nach erfolgreichem Serverstart kopiert die App die vollständige LAN-Adresse samt Port in die Android-Zwischenablage. Externe Projekt- und Spendenlinks öffnen sich nur durch Auswahl.
+Der Server ist beim ersten Start aus. Die Lupe funktioniert ohne Netz. Nur die Taste „Bild speichern“ am Smartphone speichert ein Standbild in der Galerie. Ton und Video werden nicht gespeichert. Mediendaten werden nicht protokolliert. Werbung, Analysewerkzeuge, externe Schriftarten und Downloads zur Laufzeit entfallen. Standbild, letztes kodiertes Bild und Audiopuffer liegen im Arbeitsspeicher. Kamera-ID, Zoom, Filter, Drehung, Spiegelung, Netzwerkausrichtung, Bediengröße und der Status der Benachrichtigungsabfrage bleiben in lokalen Einstellungen. Der Browser speichert seine Bediengröße lokal. Nach erfolgreichem Serverstart kopiert die App die vollständige LAN-Adresse samt Port in die Android-Zwischenablage. Externe Projekt- und Spendenlinks öffnen sich nur durch Auswahl.
 
 | Android-Berechtigung | Zweck |
 |---|---|
@@ -38,7 +38,7 @@ ZoomCraft liest keine anderen Apps per Bedienungshilfendienst aus und benötigt 
 
 ### Standbilder und Standardmikrofon
 
-Unter „Standbild“ stehen „Livebild“ und „PNG speichern“ direkt nebeneinander. Das Bild wird auf dem Grafik-Thread vor der JPEG-Kodierung ausgelesen. Die Datei enthält das vollständige eingefrorene Kamerabild in der gewählten Vorschauauflösung mit Filter, Drehung und Spiegelung. Die digitale Ausschnittvergrößerung und Verschiebung dienen nur der Ansicht. Es wird keine neue Aufnahme in der maximalen Fotoauflösung des Sensors ausgelöst. Die App schreibt im Hintergrund über MediaStore nach Pictures/ZoomCraft. Die Galerie kann diesen Ordner je nach Systemeinstellungen synchronisieren. Der Server bietet keinen Speicherbefehl und keinen Zugriff auf die Galerie.
+Bild speichern ist direkt an der Lupe sichtbar. Aus der Liveansicht wird zuerst das Bild eingefroren. Mit Livebild setzt du die Vorschau fort. Das Bild wird auf dem Grafik-Thread vor der JPEG-Kodierung ausgelesen. Die Datei enthält das vollständige eingefrorene Kamerabild in der gewählten Vorschauauflösung mit Filter, Drehung und Spiegelung. Die digitale Ausschnittvergrößerung und Verschiebung dienen nur der Ansicht. Es wird keine neue Aufnahme in der maximalen Fotoauflösung des Sensors ausgelöst. Die App schreibt im Hintergrund über MediaStore nach Pictures/ZoomCraft. Die Galerie kann diesen Ordner je nach Systemeinstellungen synchronisieren. Der Server bietet keinen Speicherbefehl und keinen Zugriff auf die Galerie.
 
 Beim Start ist das Android-Standardmikrofon vorausgewählt, die Freigabe bleibt ausgeschaltet. Die Aufnahme bindet sich an den ersten tatsächlich verwendeten Eingang und stoppt bei einem Gerätewechsel. Eine abweichende Auswahl gilt nur für die aktuelle Dienstsitzung.
 
@@ -63,6 +63,12 @@ Befehle sind `zoom` (1–16), `cameraId` (angebotene ID), `filter` (Enum-Name), 
 
 Grenzen sind zwölf gleichzeitige Verbindungen, 8 KiB pro Anfragekopf, 512 Byte pro Steuerbefehl und 40 akzeptierte Steuerbefehle je Einsekundenfenster. Jeder Hörer hat einen Puffer für sechs Audioblöcke. Bei langsamen Empfängern können Bild und Ton aussetzen. Player können vor der unbekannten WAV-Länge warnen. VLC kann den Matroska-Stream zuerst ablehnen und anschließend mit avformat abspielen. Nach Wechsel des Seitenverhältnisses oder erneutem Aktivieren des Mikrofons den Stream neu öffnen. Bei Kompatibilitätsproblemen getrennte Streams nutzen.
 
+Die Einstellungsseite und die Lesewerkzeuge sind über das Menü erreichbar. Zoom-Vibration ist separat konfigurierbar und gilt für Pinch und Regler. Das Webmodul liegt in assets/web.js. Browser-Einstellungen werden asynchron in IndexedDB gespeichert.
+
+Der Filterzugang an der Lupe öffnet die Filter direkt. Unter Info → Gerätediagnose stehen Kamera-Zielauflösung, gemessene Bildrate, letzte Netzwerkbildgröße und Android-Temperaturstatus. Die Werte bleiben lokal und lassen sich aktualisieren.
+
+Optionaler Browsertest mit Chrome und Node.js 22+: `CHROME=/pfad/zu/chrome bash tests/browser.sh`. Er nutzt einen synthetischen lokalen Server und prüft Fensterbreiten, Menü, Sprache und Mikrofonsteuerung.
+
 ## Prüfungen
 
 Im Projektverzeichnis ausführen. Die lokalen Streamtests nutzen synthetische Daten über Loopback. FFmpeg-Werkzeuge werden nur zum Testen gebraucht.
@@ -79,13 +85,15 @@ PLAYERS=yes tests/streams.sh
 |---|---|
 | Gradle | Debug und unsigniertes Release gebaut. Keine Laufzeitabhängigkeiten im Release. Alle vier Freigabemodi im Emulator erprobt. Zwei Lint-Hinweise zur Schreibweise von ZeroDot1 und einer zur Touch-Bedienung der Vorschau. Die Vorschau überschreibt performClick und hat eigene Tasten für Fokus und Verschieben. Lint-Bericht unter app/build/reports |
 | Android-17-Emulator x86_64 | Start, Initialisierung der Kamera, Registrierung der Bedienungshilfe, Sprachwechsel, Einstellungen und Serverbetrieb |
-| Medienprüfung im Emulator | Hochformat 1080 × 1920 und Querformat 1920 × 1080, PCM mit 16 kHz, Mikrofon aus und ein, gemeinsamer Stream im Hintergrund |
+| Medienprüfung im Emulator | Kamerastream mit 1440 × 1920, Mono-PCM mit 48 kHz und gemeinsamer Stream wurden im Android-17-Emulator untersucht. Geräteformate können abweichen |
 | Synthetische Streams | ffprobe erkannte getrennte und gemeinsame Spuren. mpv und VLC mit virtueller Ausgabe getestet. VLC nutzte bei Matroska avformat als Rückfall |
-| Browser | Chrome mit 320, 375, 430, 768 und 1280 CSS-Pixeln. Beide Sprachen der Projektseite, Browsersteuerung, Mikrofon und lokale Wiedergabe. Keine Drittanbieteranfragen beobachtet |
+| Browser | Chrome mit 320, 375, 430, 768 und 1280 CSS-Pixeln. Weboberfläche, Fensterbreiten, Lesemenü, Sprache und Mikrofontaste mit synthetischen lokalen Daten |
 
 Für weitere Geräteprüfungen echte Geräte mit Front-, Rück- und Fixfokuskameras prüfen. Mikrofon abziehen, Drehung sperren, Berechtigungen entziehen und alle vier Freigabemodi testen. TalkBack, reine Tastaturbedienung, große Systemschrift, Screenreader in verschiedenen Browsern, Bedienungshilfen-Taste am Gerät und Dauerbetrieb prüfen. Ton, Verzögerung und Lesbarkeit mit sehbehinderten Menschen beurteilen. Emulator und automatisierte Tests belegen keine vollständige Barrierefreiheit oder Funktion auf jedem Gerät.
 
 ## Freigabe
+
+Für jede neue VERSION einen datierten Abschnitt in [CHANGELOG.md](CHANGELOG.md) ergänzen. Der Workflow übernimmt ihn und ergänzt alle Commits seit dem vorherigen Release-Tag. Prüfung mit `python3 tools/release-notes.py --check`.
 
 1. Java 17, Android-SDK-Plattform 37.2, Build Tools 37.0.0, AGP 9.4.1 und den mitgelieferten Gradle-Wrapper verwenden. Für die Einrichtung der Bauwerkzeuge kann Internet nötig sein. Bei gefülltem Cache ist Gradle mit `--offline` nutzbar.
 2. Nur [VERSION](VERSION) ändern. Vier Zahlen zwischen 0 und 99 werden zur Basis 100 in den Versionscode umgerechnet. Prüfen, dass der Code steigt. Bauen und testen. Die Debug-Version auf einem Testgerät mit `adb install -r app/build/outputs/apk/debug/app-debug.apk` installieren.
@@ -125,9 +133,3 @@ Die gemeinsame Navigation wird über `python3 tools/site/navigation.py` aktualis
 ## Suchmaschinen und Veröffentlichung
 
 Die Pages-Prüfung führt `python3 tests/check_seo.py` aus. Die Sitemap liegt unter https://zerodot1.github.io/ZoomCraft/sitemap.xml. Ich kann sie nach Verifizierung der Website in Google Search Console und Bing Webmaster Tools einreichen. Die robots.txt im Projektordner steuert keine Domain-weiten Crawling-Regeln. Die Datei llms.txt bietet eine optionale Übersicht für Sprachmodelle und garantiert keine Aufnahme oder Empfehlung.
-
-## Release
-
-Für jede neue VERSION einen passenden Abschnitt in [CHANGELOG.md](CHANGELOG.md) ergänzen. Der Workflow übernimmt ihn und ergänzt alle Commits seit dem vorherigen Release-Tag. Prüfung mit `python3 tools/release-notes.py --check`.
-
-Die Einstellungsseite und die Lesewerkzeuge sind über das Menü erreichbar. Zoom-Vibration ist separat konfigurierbar und gilt für Pinch und Regler. Das Webmodul liegt in assets/web.js. Browser-Einstellungen werden asynchron in IndexedDB gespeichert.

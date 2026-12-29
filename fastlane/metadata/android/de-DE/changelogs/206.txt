@@ -1,0 +1,1 @@
+Barrierearme Einstellungen und optionales Zoomfeedback. Standbild, Speichern, Fokus, Licht und Filter direkt an der Lupe. Lesefenster und Profile, automatischer Kontrast und Lichtwarnungen. Verbesserte Kamera-Wiederherstellung, Streamauflösung, Audioformate und Weboberfläche. Lokale Gerätediagnose und neue Dokumentation.

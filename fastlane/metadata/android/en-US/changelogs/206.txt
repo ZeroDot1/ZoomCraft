@@ -1,0 +1,1 @@
+Accessible settings and optional zoom haptics. Direct freeze, save, focus, torch and filter controls. Reading windows and profiles, automatic contrast and lighting warnings. Improved camera recovery, high-resolution streaming, audio formats and LAN viewer. Local device diagnostics and updated documentation.

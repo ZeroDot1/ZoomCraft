@@ -14,12 +14,16 @@ Lade die signierte `ZoomCraft.apk` aus dem neuesten GitHub-Release herunter. Die
 
 1. Erlaube den Kamerazugriff und halte das Telefon über den Text. Nutze **Mitte fokussieren** oder tippe auf den Text.
 2. Stelle den Zoom ein und wähle unter **Filter** eine angenehme Ansicht. Die [Filterübersicht](https://zerodot1.github.io/ZoomCraft/filter.html) erklärt alle 22 Ansichten.
-3. Mit **Standbild** kannst du in Ruhe lesen. **PNG speichern** legt das gefilterte Bild in Vorschauauflösung unter Pictures/ZoomCraft ab.
+3. Mit **Standbild** kannst du in Ruhe lesen. **Bild speichern** hält bei Bedarf das Livebild fest und legt das gefilterte Bild als PNG unter Pictures/ZoomCraft ab.
 4. Über das Menü kannst du die Bedienelemente stufenlos vergrößern. TalkBack unterstützt beschriftete Bedienelemente. Weise ZoomCraft in den Android-Bedienungshilfen einem Kurzbefehl zu, um die Lupe schnell zu öffnen.
 
 ![Filterauswahl](docs/screens/de-filters.png)
 
 Mehr zur Bedienung steht in der [Anleitung](https://zerodot1.github.io/ZoomCraft/anleitung.html).
+
+Die **Einstellungen** im Hamburgermenü bündeln Kamera, Zoom, Filter, Ausrichtung, Bediengröße und haptisches Zoomfeedback. Die **Lesewerkzeuge** sind auch direkt erreichbar. Über das Lesefenster und gespeicherte Profile lässt sich die Darstellung an Bücher, Rechnungen und Preisschilder anpassen.
+
+Der Filterzugang an der Lupe öffnet die Filter direkt. Unter Info → Gerätediagnose stehen Kamera-Zielauflösung, gemessene Bildrate, letzte Netzwerkbildgröße und Android-Temperaturstatus. Die Werte bleiben lokal und lassen sich aktualisieren.
 
 ## Am großen Bildschirm lesen
 
@@ -60,5 +64,3 @@ Die Versionsnummer steht in `VERSION`. Ein höherer Wert auf main löst nach erf
 ## Kontakt und Unterstützung
 
 Ich freue mich über [Issues](https://github.com/ZeroDot1/ZoomCraft/issues), [Pull Requests](https://github.com/ZeroDot1/ZoomCraft/pulls) und [Spenden](https://www.amazon.de/hz/wishlist/ls/WRMQJT0MKFEL/). Bei Fehlerberichten helfen Gerät, Android-Version, Screenreader und Schritte zur Reproduktion. Bitte keine privaten Bilder oder Netzwerkadressen veröffentlichen.
-
-Die **Einstellungen** im Hamburgermenü bündeln Kamera, Zoom, Filter, Ausrichtung, Bediengröße und haptisches Zoomfeedback. Die **Lesewerkzeuge** sind auch direkt erreichbar. Über das Lesefenster und gespeicherte Profile lässt sich die Darstellung an Bücher, Rechnungen und Preisschilder anpassen.

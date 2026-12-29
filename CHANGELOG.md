@@ -12,37 +12,49 @@ Historische Einträge enthalten die ursprünglichen englischen Commit-Titel.
 
 ### Added
 
-- Accessible settings page and direct access to reading tools from the menu.  
+- Accessible settings page and direct access to reading tools from the menu.
   Barrierearme Einstellungsseite und direkter Zugriff auf Lesewerkzeuge über das Menü.
-- Optional zoom haptics for pinch gestures and sliders, independently of focus and freeze feedback.  
+- Optional zoom haptics for pinch gestures and sliders, independently of focus and freeze feedback.
   Optionales haptisches Zoomfeedback bei Zweifingerzoom und Regler, getrennt von Fokus und Standbild.
-- Adjustable reading window, book, invoice and price-label profiles, automatic contrast, sharpening and lighting warnings.  
+- Adjustable reading window, book, invoice and price-label profiles, automatic contrast, sharpening and lighting warnings.
   Einstellbares Lesefenster, Profile für Bücher, Rechnungen und Preisschilder, automatischer Kontrast, Schärfung und Lichtwarnungen.
-- Optional persistence of frozen zoom and pan.  
+- Keep freeze, image saving, focus and torch on the magnifier. Saving from live view first freezes the frame. Selecting a filter returns directly to the magnifier.
+  Standbild, Bildspeicherung, Fokus und Licht bleiben an der Lupe. Beim Speichern wird das Livebild bei Bedarf eingefroren. Die Filterauswahl führt direkt zur Lupe zurück.
+- Direct filter access on the magnifier and local device diagnostics in Info.
+  Direkter Filterzugang an der Lupe und lokale Gerätediagnose unter Info.
+- Optional persistence of frozen zoom and pan.
   Optionales Merken von Vergrößerung und Position des Standbilds.
-- Bilingual changelog and automated release notes.  
+- Browser smoke tests for responsive layouts, navigation and microphone controls.
+  Browsertests für flexible Layouts, Navigation und Mikrofonsteuerung.
+- Bilingual changelog and automated release notes.
   Zweisprachiges Änderungsprotokoll und automatische Versionshinweise.
 
 ### Changed
 
-- Scale controls responsively and improve accessibility labels and focus feedback.  
+- Scale controls responsively and improve accessibility labels and focus feedback.
   Bedienelemente flexibel skalieren sowie Beschriftungen und Fokusfeedback verbessern.
-- Use an asynchronous LAN viewer module and IndexedDB for local viewer settings.  
+- Use an asynchronous LAN viewer module and IndexedDB for local viewer settings.
   Asynchrones LAN-Webmodul und IndexedDB für lokale Einstellungen verwenden.
-- Improve camera selection and recovery, GPU readback resolution and frozen-frame rendering.  
+- Improve camera selection and recovery, GPU readback resolution and frozen-frame rendering.
   Kameraauswahl, Wiederherstellung, GPU-Auflösung und Standbilddarstellung verbessern.
-- Negotiate microphone sample rates and report the actual format.  
+- Negotiate microphone sample rates and report the actual format.
   Mikrofon-Abtastraten aushandeln und das tatsächliche Format melden.
-- Update bilingual documentation and technical website details.  
+- Refresh English and German emulator screenshots for the website and F-Droid metadata.
+  Englische und deutsche Emulator-Screenshots für Website und F-Droid-Metadaten aktualisieren.
+- Update bilingual documentation and technical website details.
   Zweisprachige Dokumentation und technische Website-Angaben aktualisieren.
 
 ### Fixed
 
-- Remove the persistent camera-active label.  
+- Resolve stream watchdog warnings and back off GPU readback under memory pressure.
+  Stream-Watchdog-Warnungen beheben und GPU-Auslesen bei Speichermangel zurückstellen.
+- Await browser media cleanup and control requests.
+  Medienfreigabe im Browser und Steueranfragen asynchron abschließen.
+- Remove the persistent camera-active label.
   Dauerhafte Kameraaktivitätsanzeige entfernen.
-- Improve network focus coordinates, camera inventory refresh, stream limits, stalled-client handling and WebSocket control frames.  
+- Improve network focus coordinates, camera inventory refresh, stream limits, stalled-client handling and WebSocket control frames.
   Fokuskoordinaten im Netzwerk, Kameraliste, Streamlimits, langsame Verbindungen und WebSocket-Steuerframes verbessern.
-- End mixed streams when video dimensions change.  
+- End mixed streams when video dimensions change.
   Gemischte Streams bei geänderten Bildabmessungen beenden.
 
 ## [0.0.2.5] - 2026-12-29

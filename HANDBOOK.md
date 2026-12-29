@@ -23,7 +23,7 @@ The camera chooses the largest reported format within the memory budget and GPU 
 
 ## Privacy
 
-The server is off at launch. Local magnification needs no network. Only the Save PNG button on the phone saves a still image to the gallery. Audio and video are never saved. There are no media logs, ad services, analytics, remote fonts or runtime downloads. A frozen image, the latest encoded frame and audio buffers live in memory. Camera ID, zoom, filter, rotation, mirroring, network orientation, control size and notification prompt state are local preferences. The browser stores its own control size in IndexedDB. A successful start copies the full LAN address including port to the Android clipboard. External project and donation links leave the app only when selected.
+The server is off at launch. Local magnification needs no network. Only the Save image button on the phone saves a still image to the gallery. Audio and video are never saved. There are no media logs, ad services, analytics, remote fonts or runtime downloads. A frozen image, the latest encoded frame and audio buffers live in memory. Camera ID, zoom, filter, rotation, mirroring, network orientation, control size and notification prompt state are local preferences. The browser stores its own control size in IndexedDB. A successful start copies the full LAN address including port to the Android clipboard. External project and donation links leave the app only when selected.
 
 | Android permission | Purpose |
 |---|---|
@@ -38,7 +38,7 @@ No accessibility service reads other apps. No storage permission is requested. A
 
 ### Still images and the default microphone
 
-Freeze frame shows Live view and Save PNG side by side. The graphics thread reads the frozen texture before JPEG encoding. The file contains the entire frame at the selected preview resolution with the active filter, rotation and mirroring. Additional digital zoom and pan affect viewing only. Saving does not trigger a new full-sensor photo. A background worker publishes the PNG through MediaStore in Pictures/ZoomCraft. Gallery software may sync this folder according to device settings. The server exposes no save command or gallery access.
+Save image is always visible. From live view it first freezes the frame. The Live view button resumes the preview. The graphics thread reads the frozen texture before JPEG encoding. The file contains the entire frame at the selected preview resolution with the active filter, rotation and mirroring. Additional digital zoom and pan affect viewing only. Saving does not trigger a new full-sensor photo. A background worker publishes the PNG through MediaStore in Pictures/ZoomCraft. Gallery software may sync this folder according to device settings. The server exposes no save command or gallery access.
 
 The Android default microphone is preselected at startup. Sharing remains off. Capture binds to the first actual input route and stops if the route changes. A different choice only lasts for the current service session.
 
@@ -63,6 +63,12 @@ Commands are `zoom` (1–16), `cameraId` (listed ID), `filter` (enum name), `fre
 
 The server accepts 12 simultaneous connections, 8 KiB request headers, 512-byte control bodies and 40 accepted controls per one-second window. Each listener has a six-block audio queue. Slow consumers can lose audio and video. WAV length warnings are possible. VLC may reject the live Matroska header in its native demultiplexer and then use avformat. Reopen the player after changing aspect ratio or restarting audio. Use the separate streams if the player lacks a compatible decoder.
 
+Settings and reading tools are accessible from the menu. Zoom haptics are independently configurable for pinch and slider input. The browser module lives in assets/web.js and stores viewer preferences asynchronously in IndexedDB.
+
+Use the magnifier’s Filter shortcut for direct access. Info → Device diagnostics reports the camera target, measured rendering rate, last network frame size and Android thermal status. Measurements are local and are refreshed on request.
+
+Optional browser smoke test with Chrome and Node.js 22+: `CHROME=/path/to/chrome bash tests/browser.sh`. It uses a synthetic loopback server and checks responsive widths, menu, language and microphone control.
+
 ## Verification
 
 Run the following at the project root. Host tests use synthetic data over loopback. FFmpeg tools are test dependencies only.
@@ -79,9 +85,9 @@ PLAYERS=yes tests/streams.sh
 |---|---|
 | Gradle | Debug and unsigned release assembled. No release runtime dependencies. All four sharing modes were exercised in the emulator. Lint reported two spelling warnings about ZeroDot1 and a touch accessibility warning on the preview. The preview overrides performClick and has separate focus and pan controls. See the generated lint report under app/build/reports |
 | Android 17 x86_64 emulator | Launch, camera preview initialization, accessibility intent resolution, language switching, settings and server operation |
-| Emulator media probe | Portrait 1080 × 1920 and landscape 1920 × 1080, PCM at 16 kHz, microphone off/on and combined stream in background |
+| Emulator media probe | A camera stream at 1440 × 1920, mono PCM at 48 kHz and a combined stream were probed in the Android 17 emulator. Device formats can differ |
 | Synthetic streams | ffprobe identified the separate and combined tracks. mpv and VLC tested with dummy output. VLC used avformat fallback for Matroska |
-| Browser | Chrome at 320, 375, 430, 768 and 1280 CSS pixels. Both website languages, browser controls, microphone toggle and local playback. No third-party requests observed |
+| Browser | Chrome at 320, 375, 430, 768 and 1280 CSS pixels. Viewer initialization, responsive widths, reading menu, language and microphone toggle with synthetic loopback media |
 
 Before release, test real devices with front, back and fixed-focus lenses, a disconnected microphone, rotation lock, revoked permissions and all four sharing modes. Test TalkBack, keyboard-only navigation, large system fonts, screen readers in multiple browsers, physical accessibility buttons and prolonged use. Check actual sound, latency and legibility with people with low vision. Emulator and automated tests do not establish accessibility conformance or universal device compatibility.
 
@@ -127,5 +133,3 @@ Update shared navigation with `python3 tools/site/navigation.py`. The Pages work
 ## Search and publication
 
 The Pages workflow runs `python3 tests/check_seo.py`. The sitemap is at https://zerodot1.github.io/ZoomCraft/sitemap.xml. After verifying ownership in Google Search Console and Bing Webmaster Tools, I can submit it there. The project-level robots.txt does not control domain-wide crawling. The optional llms.txt provides a summary for language models and does not guarantee inclusion or recommendations.
-
-Settings and reading tools are accessible from the menu. Zoom haptics are independently configurable for pinch and slider input. The browser module lives in assets/web.js and stores viewer preferences asynchronously in IndexedDB.

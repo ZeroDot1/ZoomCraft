@@ -14,12 +14,16 @@ Download the signed `ZoomCraft.apk` from the latest GitHub release. The file end
 
 1. Allow camera access and hold the phone above the text. Use **Focus centre** or tap the text.
 2. Adjust zoom and choose a comfortable view under **Filters**. The [filter guide](https://zerodot1.github.io/ZoomCraft/filters.html) explains all 22 views.
-3. Use **Freeze frame** to read at your own pace. **Save PNG** stores the filtered preview in Pictures/ZoomCraft.
+3. Use **Freeze frame** to read at your own pace. **Save image** freezes the live view if needed and stores the filtered preview as PNG in Pictures/ZoomCraft.
 4. Enlarge controls in the menu. TalkBack supports labelled controls. Assign ZoomCraft an Android accessibility shortcut for quick access.
 
 ![Filter selection](docs/screens/en-filters.png)
 
 See the [user guide](https://zerodot1.github.io/ZoomCraft/guide.html) for more detail.
+
+The hamburger menu opens **Settings** for camera, zoom, filters, orientation, control size and optional zoom haptics. **Reading tools** are also directly accessible. Adjust the reading window and save profiles for books, invoices and price labels.
+
+Use the magnifier’s Filter shortcut for direct access. Info → Device diagnostics reports the camera target, measured rendering rate, last network frame size and Android thermal status. Measurements are local and are refreshed on request.
 
 ## Reading on a larger screen
 
@@ -60,5 +64,3 @@ The version lives in `VERSION`. Increasing it on main triggers a signed GitHub r
 ## Contact and support
 
 I welcome [issues](https://github.com/ZeroDot1/ZoomCraft/issues), [pull requests](https://github.com/ZeroDot1/ZoomCraft/pulls) and [donations](https://www.amazon.de/hz/wishlist/ls/WRMQJT0MKFEL/). For bug reports, include the device, Android version, screen reader and reproduction steps. Please keep private images and network addresses out of reports.
-
-The hamburger menu opens **Settings** for camera, zoom, filters, orientation, control size and optional zoom haptics. **Reading tools** are also directly accessible. Adjust the reading window and save profiles for books, invoices and price labels.
