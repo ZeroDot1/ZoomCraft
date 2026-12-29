@@ -119,6 +119,8 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
     private boolean isDragging;
     private LinearLayout topHud;
     private LinearLayout bottomHud;
+    private LinearLayout topControls, actionControls;
+    private boolean scalePosted;
     private FrameLayout drawerBackdrop;
     private LinearLayout drawerPanel;
     private float controlScale;
@@ -127,7 +129,9 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
     private void scaleControls(View view) {
         if (view instanceof TextView text) {
             float base = baseSizes.computeIfAbsent(text, key -> text.getTextSize());
-            text.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, base * controlScale);
+            float size = base * controlScale;
+            if (Math.abs(text.getTextSize() - size) > 0.1f)
+                text.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size);
             if (text instanceof Button) {
                 text.setMinimumHeight(dp(Math.max(48, Math.round(44 * controlScale))));
                 text.setPadding(dp(Math.round(9 * controlScale)), dp(5), dp(Math.round(9 * controlScale)), dp(5));
@@ -138,6 +142,29 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         }
         if (view instanceof ViewGroup group)
             for (int i = 0; i < group.getChildCount(); i++) scaleControls(group.getChildAt(i));
+    }
+
+    private void scheduleScaleControls(View root) {
+        if (scalePosted) return;
+        scalePosted = true;
+        root.postOnAnimation(() -> {
+            scalePosted = false;
+            scaleControls(root);
+            boolean stacked = controlScale > 1.3f;
+            if (topHud != null && topControls != null) {
+                topHud.setOrientation(stacked ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
+                cameraSpinner.setLayoutParams(stacked
+                        ? new LinearLayout.LayoutParams(-1, -2)
+                        : new LinearLayout.LayoutParams(0, -2, 1));
+            }
+            if (actionControls != null) {
+                actionControls.setOrientation(stacked ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
+                for (int i = 0; i < actionControls.getChildCount(); i++)
+                    actionControls.getChildAt(i).setLayoutParams(stacked
+                            ? new LinearLayout.LayoutParams(-1, -2)
+                            : new LinearLayout.LayoutParams(0, -2, 1));
+            }
+        });
     }
 
     private final ServiceConnection connection = new ServiceConnection() {
@@ -171,7 +198,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
 
         controlScale = getPreferences(MODE_PRIVATE).getFloat("controls", 0.8f);
         FrameLayout root = createUi();
-        scaleControls(root);
+        scheduleScaleControls(root);
         root.setOnApplyWindowInsetsListener((view, insets) -> {
             Insets bars = insets.getInsets(WindowInsets.Type.systemBars());
             if (topHud != null) topHud.setPadding(dp(12), dp(6) + bars.top, dp(12), dp(6));
@@ -276,7 +303,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
                 if (!user) return;
                 controlScale = 0.8f + progress / 1000f;
                 bar.setStateDescription(Math.round(controlScale * 125) + "%");
-                scaleControls(root);
+                scheduleScaleControls(root);
                 getPreferences(MODE_PRIVATE).edit().putFloat("controls", controlScale).apply();
             }
         });
@@ -446,11 +473,14 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         topHud.setGravity(Gravity.CENTER_VERTICAL);
         topHud.setBackgroundColor(Color.BLACK);
         topHud.setPadding(dp(12), dp(6), dp(12), dp(6));
+        topControls = row();
+        topControls.setGravity(Gravity.CENTER_VERTICAL);
+        topHud.addView(topControls);
 
         LinearLayout.LayoutParams hLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         hLp.rightMargin = dp(10);
-        topHud.addView(hamburgerButton(), hLp);
+        topControls.addView(hamburgerButton(), hLp);
 
         status = text(getString(R.string.status_loading), 11);
         status.setTextColor(0xffd4d4d8);
@@ -471,7 +501,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         LinearLayout.LayoutParams rLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         rLp.rightMargin = dp(6);
-        topHud.addView(rotateBtn, rLp);
+        topControls.addView(rotateBtn, rLp);
 
         mirrorBtn = pillButton("⇄", 0xff18181b, Color.WHITE);
         mirrorBtn.setContentDescription(getString(R.string.mirror));
@@ -490,7 +520,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         LinearLayout.LayoutParams mLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         mLp.rightMargin = dp(8);
-        topHud.addView(mirrorBtn, mLp);
+        topControls.addView(mirrorBtn, mLp);
 
         cameraSpinner = new Spinner(this);
         cameraSpinner.setBackground(pillDrawable(0xff18181b, 0xff3f3f46, 10));
@@ -518,6 +548,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         zoomRow.setGravity(Gravity.CENTER_VERTICAL);
         bottomHud.addView(zoomRow);
         LinearLayout actions = row();
+        actionControls = actions;
         actions.setGravity(Gravity.CENTER_VERTICAL);
         bottomHud.addView(actions);
         bottomHud.setGravity(Gravity.CENTER_VERTICAL);
