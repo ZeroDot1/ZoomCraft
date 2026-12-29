@@ -85,4 +85,9 @@
     <string name="profile_label">Preisschild</string>
     <string name="load_profile">Profil laden: %1$s</string>
     <string name="save_profile">Aktuelle Einstellungen speichern: %1$s</string>
+    <string name="reading_tools">Lesewerkzeuge</string>
+    <string name="reading_profile">Leseprofil</string>
+    <string name="load_selected_profile">Ausgewähltes Profil laden</string>
+    <string name="save_selected_profile">Aktuelle Einstellungen im Profil speichern</string>
+    <string name="profile_saved">Profil gespeichert</string>
 </resources>

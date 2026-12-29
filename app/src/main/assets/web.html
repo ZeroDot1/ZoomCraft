@@ -80,10 +80,11 @@ html.large aside{overflow:visible}
 <div class="row"><button id="focus" data-de="Mitte fokussieren">Focus centre</button><button id="freeze" data-de="Standbild">Freeze</button>
 <button id="torch" data-de="Licht">Torch</button></div>
 <label for="filter">Filter</label><select id="filter"></select>
+<details><summary data-de="Leseprofile">Reading profiles</summary>
 <label for="profile" data-de="Leseprofil">Reading profile</label>
 <div class="row"><select id="profile"><option value="book" data-de="Buch">Book</option>
 <option value="invoice" data-de="Rechnung">Invoice</option><option value="label" data-de="Preisschild">Price label</option></select>
-<button id="loadProfile" data-de="Profil laden">Load profile</button></div>
+<button id="loadProfile" data-de="Profil laden">Load profile</button></div></details>
 <div class="row"><button id="rotate" data-de="90° drehen">Rotate 90°</button><button id="mirror" data-de="Spiegeln">Mirror</button>
 <button id="full" data-de="Vollbild">Full screen</button></div>
 <button id="invertView" aria-pressed="false" data-de="Nur hier um 180° drehen">Rotate this view 180°</button>
@@ -107,14 +108,15 @@ html.large aside{overflow:visible}
 <p id="copyStatus" role="status"></p></details>
 <section id="settings" tabindex="-1"><label for="size"><span data-de="Größe der Bedienelemente">Control size</span> <output id="percent" for="size"></output></label>
 <input id="size" type="range" min="100" max="250" step="any" value="100"></section>
-<section><label><input id="guideEnabled" type="checkbox" style="width:auto"> <span data-de="Lesefenster">Reading window</span></label>
+<details><summary data-de="Lesewerkzeuge">Reading tools</summary>
+<label><input id="guideEnabled" type="checkbox" style="width:auto"> <span data-de="Lesefenster">Reading window</span></label>
 <label for="guidePosition" data-de="Position des Lesefensters">Reading window position</label>
 <input id="guidePosition" type="range" min="0" max="100" value="50">
 <label for="guideHeight" data-de="Höhe des Lesefensters">Reading window height</label>
 <input id="guideHeight" type="range" min="4" max="100" value="16">
 <label for="guideColor" data-de="Farbe des Lesefensters">Reading window colour</label>
 <select id="guideColor"><option value="#baff00" data-de="Limettengrün">Lime</option>
-<option value="#ffff00" data-de="Gelb">Yellow</option><option value="#ffffff" data-de="Weiß">White</option></select></section>
+<option value="#ffff00" data-de="Gelb">Yellow</option><option value="#ffffff" data-de="Weiß">White</option></select></details>
 <p id="warning" data-de="Unverschlüsselt, ohne Passwort. Alle im LAN können freigegebene Quellen ansehen, hören und steuern, auch das freigegebene Mikrofon einschalten. Zum Widerrufen den Server am Smartphone stoppen.">Unencrypted, no password. Anyone on this LAN can view, hear and control shared sources, including turning on the permitted microphone. Stop the server on your phone to revoke access.</p>
 <footer><a href="https://github.com/ZeroDot1">ZeroDot1</a><a href="https://github.com/ZeroDot1/ZoomCraft" data-de="Quellcode · Issues · Pull Requests">Source · Issues · Pull requests</a>
 <a href="https://www.amazon.de/hz/wishlist/ls/WRMQJT0MKFEL/" data-de="Spenden">Donate</a><a href="/license">AGPL-3.0+</a></footer>

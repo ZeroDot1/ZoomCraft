@@ -85,4 +85,9 @@
     <string name="profile_label">Price label</string>
     <string name="load_profile">Load profile: %1$s</string>
     <string name="save_profile">Save current settings: %1$s</string>
+    <string name="reading_tools">Reading tools</string>
+    <string name="reading_profile">Reading profile</string>
+    <string name="load_selected_profile">Load selected profile</string>
+    <string name="save_selected_profile">Save current settings to profile</string>
+    <string name="profile_saved">Profile saved</string>
 </resources>

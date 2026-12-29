@@ -319,41 +319,9 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         scale.setProgressTintList(ColorStateList.valueOf(0xffbaff00));
         scale.setThumbTintList(ColorStateList.valueOf(0xffbaff00));
         drawerPanel.addView(scale, new LinearLayout.LayoutParams(-1, dp(48)));
-        android.widget.CheckBox guideToggle = new android.widget.CheckBox(this);
-        guideToggle.setText(R.string.reading_guide);
-        guideToggle.setTextColor(Color.WHITE);
-        guideToggle.setChecked(guideEnabled);
-        guideToggle.setOnCheckedChangeListener((button, checked) -> {
-            guideEnabled = checked;
-            updateReadingGuide();
-        });
-        drawerPanel.addView(guideToggle);
-        addGuideSlider(R.string.guide_position, guidePosition, value -> guidePosition = value);
-        addGuideSlider(R.string.guide_height, guideHeight, value -> guideHeight = value);
-        Button guideColorButton = pillButton(getString(R.string.guide_color), Color.BLACK, Color.WHITE);
-        guideColorButton.setOnClickListener(v -> {
-            guideColor = guideColor == 0xffbaff00 ? 0xffffff00
-                    : guideColor == 0xffffff00 ? Color.WHITE : 0xffbaff00;
-            updateReadingGuide();
-        });
-        drawerPanel.addView(guideColorButton);
-        int[] profileNames = {R.string.profile_book, R.string.profile_invoice, R.string.profile_label};
-        for (int i = 0; i < ReadingProfiles.IDS.length; i++) {
-            String id = ReadingProfiles.IDS[i];
-            String name = getString(profileNames[i]);
-            Button load = pillButton(getString(R.string.load_profile, name), Color.BLACK, Color.WHITE);
-            load.setOnClickListener(v -> {
-                if (service != null && !service.isFrozen()) {
-                    service.loadProfile(id);
-                    syncUiFromService();
-                    closeDrawer();
-                }
-            });
-            drawerPanel.addView(load);
-            Button save = pillButton(getString(R.string.save_profile, name), Color.BLACK, Color.WHITE);
-            save.setOnClickListener(v -> { if (service != null) service.saveProfile(id); });
-            drawerPanel.addView(save);
-        }
+        Button tools = pillButton(getString(R.string.reading_tools), Color.BLACK, Color.WHITE);
+        tools.setOnClickListener(v -> showReadingTools());
+        drawerPanel.addView(tools);
         Button close = pillButton(getString(R.string.close_menu), Color.BLACK, Color.WHITE);
         close.setOnClickListener(v -> closeDrawer());
         Button settings = pillButton(getString(R.string.shortcut_button), Color.BLACK, 0xffbaff00);
@@ -384,6 +352,61 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         return root;
     }
 
+    private void showReadingTools() {
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(dp(18), dp(12), dp(18), dp(12));
+        android.widget.CheckBox toggle = new android.widget.CheckBox(this);
+        toggle.setText(R.string.reading_guide);
+        toggle.setTextColor(Color.WHITE);
+        toggle.setChecked(guideEnabled);
+        toggle.setOnCheckedChangeListener((button, checked) -> {
+            guideEnabled = checked;
+            updateReadingGuide();
+        });
+        panel.addView(toggle);
+        addGuideSlider(panel, R.string.guide_position, guidePosition, value -> guidePosition = value);
+        addGuideSlider(panel, R.string.guide_height, guideHeight, value -> guideHeight = value);
+        Button color = pillButton(getString(R.string.guide_color), Color.BLACK, Color.WHITE);
+        color.setOnClickListener(v -> {
+            guideColor = guideColor == 0xffbaff00 ? 0xffffff00
+                    : guideColor == 0xffffff00 ? Color.WHITE : 0xffbaff00;
+            updateReadingGuide();
+        });
+        panel.addView(color);
+        Spinner profiles = new Spinner(this);
+        profiles.setContentDescription(getString(R.string.reading_profile));
+        profiles.setAdapter(adapter(java.util.Arrays.asList(getString(R.string.profile_book),
+                getString(R.string.profile_invoice), getString(R.string.profile_label))));
+        panel.addView(profiles);
+        Button load = pillButton(getString(R.string.load_selected_profile), Color.BLACK, Color.WHITE);
+        Button save = pillButton(getString(R.string.save_selected_profile), Color.BLACK, Color.WHITE);
+        panel.addView(load);
+        panel.addView(save);
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(panel);
+        android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(this)
+                .setTitle(R.string.reading_tools).setView(scroll)
+                .setPositiveButton(android.R.string.ok, null).create();
+        load.setOnClickListener(v -> {
+            int index = profiles.getSelectedItemPosition();
+            if (service != null && !service.isFrozen() && index >= 0) {
+                service.loadProfile(ReadingProfiles.IDS[index]);
+                syncUiFromService();
+                dialog.dismiss();
+                closeDrawer();
+            }
+        });
+        save.setOnClickListener(v -> {
+            int index = profiles.getSelectedItemPosition();
+            if (service != null && index >= 0) {
+                service.saveProfile(ReadingProfiles.IDS[index]);
+                Toast.makeText(this, R.string.profile_saved, Toast.LENGTH_SHORT).show();
+            }
+        });
+        dialog.show();
+    }
+
     private void updateReadingGuide() {
         if (readingGuide != null) readingGuide.update(guideEnabled, guidePosition, guideHeight, guideColor);
         getPreferences(MODE_PRIVATE).edit().putBoolean("guide_enabled", guideEnabled)
@@ -391,9 +414,9 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
                 .putInt("guide_color", guideColor).apply();
     }
 
-    private void addGuideSlider(int label, float value, java.util.function.Consumer<Float> change) {
+    private void addGuideSlider(LinearLayout panel, int label, float value, java.util.function.Consumer<Float> change) {
         TextView title = text(getString(label), 16);
-        drawerPanel.addView(title);
+        panel.addView(title);
         SeekBar slider = new SeekBar(this);
         slider.setContentDescription(getString(label));
         slider.setMax(100);
@@ -408,7 +431,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
                 }
             }
         });
-        drawerPanel.addView(slider, new LinearLayout.LayoutParams(-1, dp(48)));
+        panel.addView(slider, new LinearLayout.LayoutParams(-1, dp(48)));
     }
 
     private void openDrawer() {
