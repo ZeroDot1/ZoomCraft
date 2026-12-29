@@ -83,8 +83,6 @@
     <string name="profile_book">Buch</string>
     <string name="profile_invoice">Rechnung</string>
     <string name="profile_label">Preisschild</string>
-    <string name="load_profile">Profil laden: %1$s</string>
-    <string name="save_profile">Aktuelle Einstellungen speichern: %1$s</string>
     <string name="reading_tools">Lesewerkzeuge</string>
     <string name="reading_profile">Leseprofil</string>
     <string name="load_selected_profile">Ausgewähltes Profil laden</string>
@@ -105,7 +103,7 @@
     <string name="diagnostics">Gerätediagnose</string>
     <string name="diagnostics_unavailable">Nicht verfügbar</string>
     <string name="diagnostics_refresh">Aktualisieren</string>
-    <string name="diagnostics_size">%1$d × %2$d Pixel</string>
+    <string name="diagnostics_size">Pixel: %1$d × %2$d</string>
     <string name="diagnostics_report">Kamera-Zielauflösung: %1$s\nGerenderte Bilder/s: %2$.1f\nLetztes Netzwerkbild: %3$s\nTemperaturstatus: %4$s\nLAN-Server: %5$s</string>
     <string name="diagnostics_on">An</string>
     <string name="diagnostics_off">Aus</string>

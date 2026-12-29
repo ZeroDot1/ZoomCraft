@@ -83,8 +83,6 @@
     <string name="profile_book">Book</string>
     <string name="profile_invoice">Invoice</string>
     <string name="profile_label">Price label</string>
-    <string name="load_profile">Load profile: %1$s</string>
-    <string name="save_profile">Save current settings: %1$s</string>
     <string name="reading_tools">Reading tools</string>
     <string name="reading_profile">Reading profile</string>
     <string name="load_selected_profile">Load selected profile</string>
@@ -105,7 +103,7 @@
     <string name="diagnostics">Device diagnostics</string>
     <string name="diagnostics_unavailable">Unavailable</string>
     <string name="diagnostics_refresh">Refresh</string>
-    <string name="diagnostics_size">%1$d × %2$d pixels</string>
+    <string name="diagnostics_size">Pixels: %1$d × %2$d</string>
     <string name="diagnostics_report">Camera output target: %1$s\nRendered frames/s: %2$.1f\nLast network frame: %3$s\nThermal status: %4$s\nLAN server: %5$s</string>
     <string name="diagnostics_on">On</string>
     <string name="diagnostics_off">Off</string>

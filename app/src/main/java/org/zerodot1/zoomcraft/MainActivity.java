@@ -694,6 +694,8 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         return b;
     }
 
+    // The preview implements performClick; focus and pan also have accessible controls.
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
     private View buildMagnifierTab() {
         FrameLayout tab = new FrameLayout(this);
         tab.setBackgroundColor(Color.BLACK);

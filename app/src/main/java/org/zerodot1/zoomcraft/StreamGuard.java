@@ -24,7 +24,7 @@ final class StreamGuard implements AutoCloseable {
     });
 
     StreamGuard() {
-        watchdog.scheduleAtFixedRate(this::check, 2, 2, TimeUnit.SECONDS);
+        watchdog.scheduleWithFixedDelay(this::check, 2, 2, TimeUnit.SECONDS);
     }
 
     boolean enter(Socket socket) {
