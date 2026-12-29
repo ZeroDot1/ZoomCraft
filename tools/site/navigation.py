@@ -25,6 +25,7 @@ for lang, entries in pages.items():
 <a class="brand" href="{home}"><img src="icon.svg" width="40" height="40" alt="">ZoomCraft</a>
 <nav class="desktop-nav" aria-label="{menu}">{links()}</nav>
 <a class="language" href="{pages[other][index][0]}" lang="{other}" hreflang="{other}">{language}</a>
+<a class="donate-link" href="https://www.amazon.de/hz/wishlist/ls/WRMQJT0MKFEL/">{'Spenden' if lang == 'de' else 'Donate'}</a>
 <details class="mobile-nav"><summary>{menu}</summary><nav aria-label="{menu}">{links()}</nav></details>
 </div></header>'''
         updated = re.sub(r'<header class="site-header">.*?</header>', lambda _: header, source, flags=re.S)
