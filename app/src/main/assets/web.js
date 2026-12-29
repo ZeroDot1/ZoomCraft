@@ -264,21 +264,23 @@ function updateGuide(save=true){
 for(const id of ['guideEnabled','guidePosition','guideHeight','guideColor'])el(id).oninput=()=>updateGuide();
 updateGuide(false);
 const pressed=(id,on)=>el(id).setAttribute('aria-pressed',String(on));
-function stopListening(){
- if(socket){socket.onclose=null;socket.close();socket=null}
- if(context){context.close();context=null}
+async function stopListening(){
+ const oldSocket=socket, oldContext=context;
+ socket=null;context=null;
+ if(oldSocket){oldSocket.onclose=null;oldSocket.close()}
  pressed('listen',false);
+ if(oldContext)try{await oldContext.close()}catch{/* Already closed. */}
 }
 function error(){el('feedback').textContent=tr('Action failed. Check phone and network.','Aktion fehlgeschlagen. Smartphone und Netzwerk prüfen.')}
 el('listen').onclick=async()=>{
- if(socket){stopListening();return}
+ if(socket){await stopListening();return}
  try{
   context=new AudioContext();
   await context.resume();
   socket=new WebSocket('ws://'+location.host+'/audio');
   socket.binaryType='arraybuffer';
   socket.onopen=()=>pressed('listen',true);
-  socket.onclose=()=>{stopListening();if(state.mic) error()};
+  socket.onclose=async()=>{await stopListening();if(state.mic) error()};
   let next=0;
   socket.onmessage=event=>{
    const pcm=new Int16Array(event.data), buf=context.createBuffer(1,pcm.length,state.audioRate||16000);
@@ -290,7 +292,7 @@ el('listen').onclick=async()=>{
    if(next<context.currentTime)next=context.currentTime+.06;
    source.start(next);next+=buf.duration;
   };
- }catch{stopListening();error()}
+ }catch{await stopListening();error()}
 };
 function show(s){
  if(!!state.frozen!==!!s.frozen){
@@ -351,23 +353,23 @@ async function send(id,value){
   }
  }catch{error()}
 }
-el('zoom').oninput=e=>{
+el('zoom').oninput=async e=>{
  const value=e.target.value;
  el('factor').value=value+'×';
  if(state.frozen){magnification=Number(value);transform();return}
- clearTimeout(timer);timer=setTimeout(()=>send('zoom',value),65);
+ clearTimeout(timer);timer=setTimeout(async()=>await send('zoom',value),65);
 };
-for(const id of ['filter','cameraId','layout'])el(id).onchange=e=>send(id,e.target.value);
-for(const id of ['torch','mic','freeze'])el(id).onclick=()=>send(id,!state[id==='freeze'?'frozen':id==='mic'?'micRequested':id]);
-el('focus').onclick=()=>send('focus','center');
-el('loadProfile').onclick=()=>send('profile',el('profile').value);
+for(const id of ['filter','cameraId','layout'])el(id).onchange=async e=>await send(id,e.target.value);
+for(const id of ['torch','mic','freeze'])el(id).onclick=async()=>await send(id,!state[id==='freeze'?'frozen':id==='mic'?'micRequested':id]);
+el('focus').onclick=async()=>await send('focus','center');
+el('loadProfile').onclick=async()=>await send('profile',el('profile').value);
 el('contrast').onchange=async()=>await send('contrast',el('contrast').checked);
 let sharpnessTimer;
 el('sharpness').oninput=()=>{
  clearTimeout(sharpnessTimer);
  sharpnessTimer=setTimeout(async()=>await send('sharpness',el('sharpness').value),100);
 };
-el('view').addEventListener('click',event=>{
+el('view').addEventListener('click',async event=>{
  if(state.frozen||!state.cameraReady)return;
  const image=el('view'), box=image.getBoundingClientRect();
  const scale=Math.min(box.width/image.naturalWidth,box.height/image.naturalHeight);
@@ -378,10 +380,10 @@ el('view').addEventListener('click',event=>{
  if(x<0||x>1||y<0||y>1)return;
  if(upsideDown){x=1-x;y=1-y}
  const coordinate=n=>Math.min(.999,Math.max(0,n)).toFixed(3);
- send('focus',coordinate(x)+','+coordinate(y));
+ await send('focus',coordinate(x)+','+coordinate(y));
 });
-el('rotate').onclick=()=>send('rotate',90);
-el('mirror').onclick=()=>send('mirror','toggle');
+el('rotate').onclick=async()=>await send('rotate',90);
+el('mirror').onclick=async()=>await send('mirror','toggle');
 el('view').onerror=()=>setTimeout(()=>el('view').removeAttribute('src'),1500);
 el('full').onclick=async()=>{try{await el('stage').requestFullscreen()}catch{error()}};
 el('exit').onclick=async()=>{try{await document.exitFullscreen()}catch{error()}};
