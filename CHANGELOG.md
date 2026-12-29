@@ -1,65 +1,95 @@
-# ZoomCraft Changelog
+# Changelog
 
-Changes are recorded here in English and German. Release notes include the matching version section and the complete Git commit list since the previous release tag.
+All notable changes to ZoomCraft are documented here.
 
-Änderungen werden hier auf Englisch und Deutsch dokumentiert. Die Versionshinweise enthalten den passenden Abschnitt und die vollständige Liste der Git-Commits seit dem vorherigen Release-Tag.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+Versions use the four-part Android version scheme defined in `VERSION`.
 
-## [0.0.2.6]
+Alle wichtigen Änderungen an ZoomCraft werden hier auf Englisch und Deutsch dokumentiert.
+Historische Einträge enthalten die ursprünglichen englischen Commit-Titel.
 
-### English
+## [Unreleased]
 
-- Add a dedicated, accessible settings page from the navigation menu. Keep reading tools available directly from the menu.
-- Add optional haptic feedback when zooming with two fingers or the slider, with a separate setting from focus and freeze feedback.
-- Add a reading window, editable book, invoice and price-label profiles, automatic contrast, adjustable sharpening and lighting warnings.
-- Remember frozen zoom and pan optionally. Remove the persistent camera-active label.
-- Improve control scaling, screen layout, focus feedback and accessibility labels.
-- Move the LAN viewer to an asynchronous JavaScript module and local IndexedDB settings. Add a persistent menu and reading tools.
-- Improve camera opening, recovery, camera inventory refresh, focus mapping and network orientation handling.
-- Increase camera and GPU stream resolution targets with resource limits and a fallback. Avoid unnecessary frozen-frame rendering.
-- Negotiate microphone sample rates and advertise the actual format. Improve stream limits, stalled-client handling, WebSocket controls and mixed-stream termination when dimensions change.
-- Improve bilingual project documentation and website information.
+### Added
 
-### Deutsch
+- Accessible settings page and direct access to reading tools from the menu.  
+  Barrierearme Einstellungsseite und direkter Zugriff auf Lesewerkzeuge über das Menü.
+- Optional zoom haptics for pinch gestures and sliders, independently of focus and freeze feedback.  
+  Optionales haptisches Zoomfeedback bei Zweifingerzoom und Regler, getrennt von Fokus und Standbild.
+- Adjustable reading window, book, invoice and price-label profiles, automatic contrast, sharpening and lighting warnings.  
+  Einstellbares Lesefenster, Profile für Bücher, Rechnungen und Preisschilder, automatischer Kontrast, Schärfung und Lichtwarnungen.
+- Optional persistence of frozen zoom and pan.  
+  Optionales Merken von Vergrößerung und Position des Standbilds.
+- Bilingual changelog and automated release notes.  
+  Zweisprachiges Änderungsprotokoll und automatische Versionshinweise.
 
-- Eine eigene barrierearme Einstellungsseite im Navigationsmenü ergänzen. Lesewerkzeuge bleiben direkt über das Menü erreichbar.
-- Optionales haptisches Feedback beim Zweifingerzoom und am Regler ergänzen. Die Einstellung ist vom Feedback für Fokus und Standbild getrennt.
-- Lesefenster, anpassbare Profile für Bücher, Rechnungen und Preisschilder, automatischen Kontrast, einstellbare Schärfung und Lichtwarnungen ergänzen.
-- Vergrößerung und Position des Standbilds auf Wunsch merken. Die dauerhafte Anzeige des Kamerastatus entfernen.
-- Skalierung der Bedienelemente, Anordnung, Fokusfeedback und Beschriftungen verbessern.
-- Die LAN-Oberfläche auf ein asynchrones JavaScript-Modul und lokale IndexedDB-Einstellungen umstellen. Ein dauerhaft erreichbares Menü und Lesewerkzeuge ergänzen.
-- Kameraöffnung, Wiederherstellung, Aktualisierung der Kameraliste, Fokuskoordinaten und Netzwerkausrichtung verbessern.
-- Höhere Kamera- und GPU-Streamauflösungen mit Ressourcenlimits und Rückfalloption nutzen. Unnötiges Rendern von Standbildern vermeiden.
-- Mikrofon-Abtastraten aushandeln und das tatsächliche Format melden. Streamlimits, langsame Verbindungen, WebSocket-Steuerung und das Beenden gemischter Streams bei Größenänderungen verbessern.
-- Zweisprachige Projektdokumentation und Website-Informationen verbessern.
+### Changed
 
-## [0.0.2.5]
+- Scale controls responsively and improve accessibility labels and focus feedback.  
+  Bedienelemente flexibel skalieren sowie Beschriftungen und Fokusfeedback verbessern.
+- Use an asynchronous LAN viewer module and IndexedDB for local viewer settings.  
+  Asynchrones LAN-Webmodul und IndexedDB für lokale Einstellungen verwenden.
+- Improve camera selection and recovery, GPU readback resolution and frozen-frame rendering.  
+  Kameraauswahl, Wiederherstellung, GPU-Auflösung und Standbilddarstellung verbessern.
+- Negotiate microphone sample rates and report the actual format.  
+  Mikrofon-Abtastraten aushandeln und das tatsächliche Format melden.
+- Update bilingual documentation and technical website details.  
+  Zweisprachige Dokumentation und technische Website-Angaben aktualisieren.
 
-### Historical commit titles / Historische Commit-Titel
+### Fixed
+
+- Remove the persistent camera-active label.  
+  Dauerhafte Kameraaktivitätsanzeige entfernen.
+- Improve network focus coordinates, camera inventory refresh, stream limits, stalled-client handling and WebSocket control frames.  
+  Fokuskoordinaten im Netzwerk, Kameraliste, Streamlimits, langsame Verbindungen und WebSocket-Steuerframes verbessern.
+- End mixed streams when video dimensions change.  
+  Gemischte Streams bei geänderten Bildabmessungen beenden.
+
+## [0.0.2.5] - 2026-12-29
+
+### Added
 
 - Add lime and colour assistance filters with bilingual filter guides (9c971d1)
-- Update copyright year automatically in all site footers (70cdd46)
-- Redesign responsive styling and expand bilingual guides with persistent donation and APK links (e2bc212)
 - Split bilingual site into accessible pages and document supermarket use (7945768)
 
-## [0.0.2.4]
+### Changed
 
-### Historical commit titles / Historische Commit-Titel
+- Update copyright year automatically in all site footers (70cdd46)
+- Redesign responsive styling and expand bilingual guides with persistent donation and APK links (e2bc212)
 
-- Align Gradle wrapper with 9.8.1 and release 0.0.2.4 (f63ceff)
+## [0.0.2.4] - 2026-12-28
+
+### Added
+
 - Improve bilingual search visibility and add social preview images (0241d50)
 
-## [0.0.2.3]
+### Fixed
 
-### Historical commit titles / Historische Commit-Titel
+- Align Gradle wrapper with 9.8.1 and release 0.0.2.4 (f63ceff)
+
+## [0.0.2.3] - 2026-12-28
+
+### Fixed
 
 - Keep all stream URLs visible and publish a stable signed APK download for Pages (d75c7e3)
 
-## [0.0.2.2]
+## [0.0.2.2] - 2026-12-28
 
-### Historical commit titles / Historische Commit-Titel
+### Added
 
-- Align LAN video with the preview, restore local PNG export and document technical specifications (e7a2f5e)
-- Document signing, installation limits and release recovery in English and German (83b10d4)
-- Sign verified GitHub releases on VERSION increases and document installation and builds (5cbbe1b)
 - Prepare ZoomCraft offline magnifier, accessible LAN controls and bilingual project site (ca59e9d)
 
+### Changed
+
+- Document signing, installation limits and release recovery in English and German (83b10d4)
+- Sign verified GitHub releases on VERSION increases and document installation and builds (5cbbe1b)
+
+### Fixed
+
+- Align LAN video with the preview, restore local PNG export and document technical specifications (e7a2f5e)
+
+[Unreleased]: https://github.com/ZeroDot1/ZoomCraft/compare/v0.0.2.5...HEAD
+[0.0.2.5]: https://github.com/ZeroDot1/ZoomCraft/compare/v0.0.2.4...v0.0.2.5
+[0.0.2.4]: https://github.com/ZeroDot1/ZoomCraft/compare/v0.0.2.3...v0.0.2.4
+[0.0.2.3]: https://github.com/ZeroDot1/ZoomCraft/compare/v0.0.2.2...v0.0.2.3
+[0.0.2.2]: https://github.com/ZeroDot1/ZoomCraft/releases/tag/v0.0.2.2
