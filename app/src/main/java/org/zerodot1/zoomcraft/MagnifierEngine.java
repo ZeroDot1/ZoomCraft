@@ -66,6 +66,7 @@ final class MagnifierEngine implements AutoCloseable {
     private int openingGeneration;
     private String queuedCameraId;
     private int cameraGeneration;
+    private int recoveryAttempts;
     private float zoom = 1f;
     private boolean torch;
     private final Runnable requestUpdate;
@@ -179,7 +180,10 @@ final class MagnifierEngine implements AutoCloseable {
     @SuppressLint("MissingPermission")
     void start(String id) {
         if (closed || id == null) return;
-        cameraHandler.post(() -> startOnCameraThread(id));
+        cameraHandler.post(() -> {
+            recoveryAttempts = 0;
+            startOnCameraThread(id);
+        });
     }
 
     @SuppressLint("MissingPermission")
@@ -269,6 +273,7 @@ final class MagnifierEngine implements AutoCloseable {
                                         session = configured;
                                         try {
                                             updateRequest();
+                                            recoveryAttempts = 0;
                                             listener.onCameraReady(true);
                                             listener.onStatus("Kamera " + id + " aktiv (GPU)");
                                         } catch (CameraAccessException | RuntimeException e) {
@@ -281,7 +286,9 @@ final class MagnifierEngine implements AutoCloseable {
                                     public void onConfigureFailed(CameraCaptureSession failedSession) {
                                         failedSession.close();
                                         if (generation == cameraGeneration) {
+                                            listener.onCameraReady(false);
                                             listener.onStatus("Kamerakonfiguration fehlgeschlagen");
+                                            scheduleRecovery(id, generation);
                                         }
                                     }
                                 });
@@ -299,6 +306,7 @@ final class MagnifierEngine implements AutoCloseable {
                     if (generation == cameraGeneration) {
                         listener.onCameraReady(false);
                         listener.onStatus("Kamera getrennt");
+                        scheduleRecovery(id, generation);
                     }
                 }
 
@@ -310,6 +318,7 @@ final class MagnifierEngine implements AutoCloseable {
                     if (generation == cameraGeneration) {
                         listener.onCameraReady(false);
                         listener.onStatus("Kamerafehler " + error);
+                        scheduleRecovery(id, generation);
                     }
                 }
             }, cameraHandler);
@@ -338,6 +347,16 @@ final class MagnifierEngine implements AutoCloseable {
         String next = queuedCameraId;
         queuedCameraId = null;
         if (!closed && next != null) startOnCameraThread(next);
+    }
+
+    private void scheduleRecovery(String id, int generation) {
+        if (closed || recoveryAttempts >= 3) return;
+        int attempt = ++recoveryAttempts;
+        cameraHandler.postDelayed(() -> {
+            if (closed || generation != cameraGeneration || openingCameraId != null) return;
+            releaseCamera();
+            startOnCameraThread(id);
+        }, 500L << (attempt - 1));
     }
 
     void stop() {
