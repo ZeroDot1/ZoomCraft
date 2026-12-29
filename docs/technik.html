@@ -62,12 +62,12 @@
 <details><summary>LAN-Steuerung und Grenzen</summary><dl>
 <dt>Verbindung</dt><dd>TCP-Port 8765 auf privaten IPv4-Schnittstellen, darunter gegebenenfalls VPNs. HTTP und WebSocket ohne Verschlüsselung oder Anmeldung. Den Port nicht ins Internet weiterleiten.</dd>
 <dt>Steuerschnittstelle</dt><dd>GET /state liefert JSON. GET /cameras listet bei Videofreigabe die IDs. POST /control akzeptiert pro Anfrage einen URL-kodierten Befehl vom selben HTTP-Ursprung.</dd>
-<dt>Grenzen</dt><dd>12 gleichzeitige TCP-Verbindungen für alle Teilnehmer zusammen. Ein Tab kann mehrere belegen. 8 KiB pro Anfragekopf, 512 Byte pro Steueranfragekörper und 40 akzeptierte Befehle je Einsekundenfenster für den gesamten Server.</dd>
+<dt>Grenzen</dt><dd>12 gleichzeitige TCP-Verbindungen für alle Teilnehmer zusammen. Ein Tab kann mehrere belegen. 8 KiB pro Anfragekopf, 512 Byte pro Steueranfragekörper und 40 akzeptierte Befehle pro Sekunde für den gesamten Server.</dd>
 </dl></details>
 <details><summary>Android, Berechtigungen und Build</summary><dl>
 <dt>Paket</dt><dd><code>org.zerodot1.zoomcraft</code> · AGPL-3.0-or-later · ZeroDot1</dd>
 <dt>Plattform</dt><dd>Ab Android 17. Mindest- und Ziel-API 37. Compile SDK 37.2, Build Tools 37.0.0, Java 17, Android Gradle Plugin 9.4.1. Keine externen Laufzeitbibliotheken.</dd>
-<dt>Bedienungshilfen</dt><dd>Android-Bedienungshilfen-Taste und Kachel in den Schnelleinstellungen. Bediengröße von 100 % bis 250 %. Die App liest keine anderen Apps aus.</dd>
+<dt>Bedienungshilfen</dt><dd>Bedienungshilfen-Taste von Android und Kachel in den Schnelleinstellungen. Bediengröße von 100 % bis 250 %. Die App liest keine anderen Apps aus.</dd>
 <dt>Berechtigungen</dt><dd>Kamera für die Lupe, Mikrofon für Tonfreigabe, lokales Netzwerk und Socket-Zugriff für die LAN-Funktion. Der Vordergrunddienst hält Verbindung und Quellen aktiv. Die Benachrichtigung enthält eine Stopp-Taste. PNG-Export über MediaStore ohne allgemeine Speicherberechtigung.</dd>
 <dt>Prüfstand</dt><dd>Android-17-Emulator mit x86_64. Vorschau und Netzwerkbild wurden im Hochformat und in beiden Querformatrichtungen verglichen. Reale Kameras, Mikrofonwahl, TalkBack und Wärmeentwicklung müssen am jeweiligen Gerät geprüft werden.</dd>
 </dl></details>

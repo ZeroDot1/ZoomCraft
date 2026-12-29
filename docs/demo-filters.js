@@ -22,7 +22,7 @@ const demoFilters = [
     "en": "Yellow on black",
     "de": "Gelb auf Schwarz",
     "description": {
-      "en": "Maps bright areas to yellow and dark areas to black. Try it on dark print on bright paper.",
+      "en": "Maps bright areas to yellow and dark areas to black. Try it with dark print on bright paper.",
       "de": "Bildet helle Bereiche gelb und dunkle schwarz ab. Probiere es bei dunkler Schrift auf hellem Papier."
     }
   },
@@ -49,7 +49,7 @@ const demoFilters = [
     "en": "Yellow on blue",
     "de": "Gelb auf Blau",
     "description": {
-      "en": "Uses yellow for darker regions and blue for brighter regions. Compare with Blue on yellow for comfort.",
+      "en": "Uses yellow for darker regions and blue for brighter regions. Compare it with Blue on yellow to see which is more comfortable.",
       "de": "Verwendet Gelb für dunklere und Blau für hellere Bereiche. Vergleiche die Ansicht mit Blau auf Gelb."
     }
   },
@@ -121,7 +121,7 @@ const demoFilters = [
     "en": "White on black",
     "de": "Weiß auf Schwarz",
     "description": {
-      "en": "Maps dark print to white on black using a brightness threshold. Useful to try on bright paper.",
+      "en": "Maps dark print to white on black using a brightness threshold. Try it with dark print on bright paper.",
       "de": "Stellt dunkle Schrift mit einer Helligkeitsschwelle weiß auf Schwarz dar. Probiere es bei hellem Papier."
     }
   },

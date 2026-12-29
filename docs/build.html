@@ -39,7 +39,7 @@
 <h1>Build from source</h1><div>
 <p>These commands use a Linux or macOS shell. The first build needs internet access to obtain tools. The installed magnifier works offline.</p>
 <h3>1. Prepare Android Studio</h3>
-<p>Install Git, JDK 17 and Android Studio. In SDK Manager install Android SDK Platform 37.2, Build Tools 37.0.0, Platform Tools and Command-line Tools. Set JAVA_HOME to your JDK and ANDROID_HOME to the SDK location shown in SDK Manager. Add the platform-tools folder to PATH.</p>
+<p>Install Git, JDK 17 and Android Studio. In SDK Manager, install Android SDK Platform 37.2, Build Tools 37.0.0, Platform Tools and Command-line Tools. Set JAVA_HOME to your JDK and ANDROID_HOME to the SDK location shown in SDK Manager. Add the platform-tools folder to PATH.</p>
 <h3>2. Get the project</h3>
 <pre tabindex="0"><code>git clone https://github.com/ZeroDot1/ZoomCraft.git
 cd ZoomCraft
@@ -52,7 +52,7 @@ java -version</code></pre>
 ./gradlew assembleRelease</code></pre>
 <p>The installable test build is <code>app/build/outputs/apk/debug/app-debug.apk</code>. The unsigned release for independent signing is <code>app/build/outputs/apk/release/app-release-unsigned.apk</code>.</p>
 <h3>4. Run on a test device</h3>
-<p>Choose an Android 17 emulator in Device Manager or connect your own test phone via USB. For a phone enable USB debugging temporarily and authorize only your computer. Select Run in Android Studio or use the following commands.</p>
+<p>Choose an Android 17 emulator in Device Manager or connect your own test phone via USB. For a phone, enable USB debugging temporarily and authorise only your computer. Select Run in Android Studio or use the following commands.</p>
 <pre tabindex="0"><code>adb devices
 adb install -r app/build/outputs/apk/debug/app-debug.apk</code></pre>
 <p>Open ZoomCraft and grant camera access. Turn off USB debugging afterwards. Do not distribute debug builds as production updates.</p>
