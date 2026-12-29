@@ -76,4 +76,8 @@
     <string name="filter_19">Rot-Grün · Protan</string>
     <string name="filter_20">Rot-Grün · Deutan</string>
     <string name="filter_21">Blau-Gelb · Tritan</string>
+    <string name="reading_guide">Lesefenster</string>
+    <string name="guide_position">Position des Lesefensters</string>
+    <string name="guide_height">Höhe des Lesefensters</string>
+    <string name="guide_color">Farbe des Lesefensters wechseln</string>
 </resources>

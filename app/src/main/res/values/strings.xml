@@ -76,4 +76,8 @@
     <string name="filter_19">Red–green · protan</string>
     <string name="filter_20">Red–green · deutan</string>
     <string name="filter_21">Blue–yellow · tritan</string>
+    <string name="reading_guide">Reading window</string>
+    <string name="guide_position">Reading window position</string>
+    <string name="guide_height">Reading window height</string>
+    <string name="guide_color">Cycle reading window colour</string>
 </resources>

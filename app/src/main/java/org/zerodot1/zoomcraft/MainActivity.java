@@ -90,6 +90,10 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
     private boolean bound;
 
     private TextureView preview;
+    private ReadingGuideView readingGuide;
+    private boolean guideEnabled;
+    private float guidePosition, guideHeight;
+    private int guideColor;
     private TextView status;
     private TextView address;
     private TextView zoomLabel;
@@ -197,6 +201,11 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
         controlScale = getPreferences(MODE_PRIVATE).getFloat("controls", 0.8f);
+        var local = getPreferences(MODE_PRIVATE);
+        guideEnabled = local.getBoolean("guide_enabled", false);
+        guidePosition = local.getFloat("guide_position", .5f);
+        guideHeight = local.getFloat("guide_height", .16f);
+        guideColor = local.getInt("guide_color", 0xffbaff00);
         FrameLayout root = createUi();
         scheduleScaleControls(root);
         root.setOnApplyWindowInsetsListener((view, insets) -> {
@@ -310,6 +319,24 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         scale.setProgressTintList(ColorStateList.valueOf(0xffbaff00));
         scale.setThumbTintList(ColorStateList.valueOf(0xffbaff00));
         drawerPanel.addView(scale, new LinearLayout.LayoutParams(-1, dp(48)));
+        android.widget.CheckBox guideToggle = new android.widget.CheckBox(this);
+        guideToggle.setText(R.string.reading_guide);
+        guideToggle.setTextColor(Color.WHITE);
+        guideToggle.setChecked(guideEnabled);
+        guideToggle.setOnCheckedChangeListener((button, checked) -> {
+            guideEnabled = checked;
+            updateReadingGuide();
+        });
+        drawerPanel.addView(guideToggle);
+        addGuideSlider(R.string.guide_position, guidePosition, value -> guidePosition = value);
+        addGuideSlider(R.string.guide_height, guideHeight, value -> guideHeight = value);
+        Button guideColorButton = pillButton(getString(R.string.guide_color), Color.BLACK, Color.WHITE);
+        guideColorButton.setOnClickListener(v -> {
+            guideColor = guideColor == 0xffbaff00 ? 0xffffff00
+                    : guideColor == 0xffffff00 ? Color.WHITE : 0xffbaff00;
+            updateReadingGuide();
+        });
+        drawerPanel.addView(guideColorButton);
         Button close = pillButton(getString(R.string.close_menu), Color.BLACK, Color.WHITE);
         close.setOnClickListener(v -> closeDrawer());
         Button settings = pillButton(getString(R.string.shortcut_button), Color.BLACK, 0xffbaff00);
@@ -338,6 +365,33 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
                     else finish();
                 });
         return root;
+    }
+
+    private void updateReadingGuide() {
+        if (readingGuide != null) readingGuide.update(guideEnabled, guidePosition, guideHeight, guideColor);
+        getPreferences(MODE_PRIVATE).edit().putBoolean("guide_enabled", guideEnabled)
+                .putFloat("guide_position", guidePosition).putFloat("guide_height", guideHeight)
+                .putInt("guide_color", guideColor).apply();
+    }
+
+    private void addGuideSlider(int label, float value, java.util.function.Consumer<Float> change) {
+        TextView title = text(getString(label), 16);
+        drawerPanel.addView(title);
+        SeekBar slider = new SeekBar(this);
+        slider.setContentDescription(getString(label));
+        slider.setMax(100);
+        slider.setProgress(Math.round(value * 100));
+        slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onStartTrackingTouch(SeekBar bar) { }
+            @Override public void onStopTrackingTouch(SeekBar bar) { }
+            @Override public void onProgressChanged(SeekBar bar, int progress, boolean user) {
+                if (user) {
+                    change.accept(progress / 100f);
+                    updateReadingGuide();
+                }
+            }
+        });
+        drawerPanel.addView(slider, new LinearLayout.LayoutParams(-1, dp(48)));
     }
 
     private void openDrawer() {
@@ -466,6 +520,9 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         });
         tab.addView(preview, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        readingGuide = new ReadingGuideView(this);
+        updateReadingGuide();
+        tab.addView(readingGuide, new FrameLayout.LayoutParams(-1, -1));
 
         // Camera controls.
         topHud = new LinearLayout(this);
