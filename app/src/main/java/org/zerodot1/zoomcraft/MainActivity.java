@@ -123,7 +123,8 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
     private boolean isDragging;
     private LinearLayout topHud;
     private LinearLayout bottomHud;
-    private LinearLayout topControls, actionControls;
+    private LinearLayout topControls, actionControls, zoomControls;
+    private Button quickFilter;
     private boolean scalePosted;
     private FrameLayout settingsPage;
     private View settingsBackground;
@@ -165,6 +166,15 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
                 cameraSpinner.setLayoutParams(stacked
                         ? new LinearLayout.LayoutParams(-1, -2)
                         : new LinearLayout.LayoutParams(0, -2, 1));
+            }
+            if (zoomControls != null) {
+                zoomControls.setOrientation(stacked ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
+                zoomBar.setLayoutParams(stacked
+                        ? new LinearLayout.LayoutParams(-1, dp(48))
+                        : new LinearLayout.LayoutParams(0, dp(48), 1));
+                quickFilter.setLayoutParams(stacked
+                        ? new LinearLayout.LayoutParams(-1, -2)
+                        : new LinearLayout.LayoutParams(-2, -2));
             }
             if (actionControls != null) {
                 actionControls.setOrientation(stacked ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
@@ -862,6 +872,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         bottomHud = row();
         bottomHud.setOrientation(LinearLayout.VERTICAL);
         LinearLayout zoomRow = row();
+        zoomControls = zoomRow;
         zoomRow.setGravity(Gravity.CENTER_VERTICAL);
         bottomHud.addView(zoomRow);
         LinearLayout actions = row();
@@ -882,6 +893,9 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         zoomBar.setThumbTintList(ColorStateList.valueOf(Color.WHITE));
         zoomBar.setProgressTintList(ColorStateList.valueOf(0xffbaff00));
         zoomRow.addView(zoomBar, new LinearLayout.LayoutParams(0, dp(48), 1));
+        quickFilter = pillButton(getString(R.string.filter_label), 0xff18181b, Color.WHITE);
+        quickFilter.setOnClickListener(v -> selectTab(1));
+        zoomRow.addView(quickFilter, new LinearLayout.LayoutParams(-2, -2));
         zoomBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onStartTrackingTouch(SeekBar s) {}
             @Override public void onStopTrackingTouch(SeekBar s) {}
@@ -1279,6 +1293,10 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
     }
 
     private void updateFilterCards(MagnifierEngine.Filter active) {
+        if (quickFilter != null) {
+            int[] labels = filterLabels();
+            if (active.ordinal() < labels.length) quickFilter.setStateDescription(getString(labels[active.ordinal()]));
+        }
         MagnifierEngine.Filter[] values = MagnifierEngine.Filter.values();
         for (int i = 0; i < filterCards.size() && i < values.length; i++) {
             boolean selected = values[i] == active;
