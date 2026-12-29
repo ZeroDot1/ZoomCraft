@@ -12,7 +12,7 @@ import java.nio.charset.StandardCharsets;
 final class LiveMatroska {
     private final OutputStream out;
 
-    LiveMatroska(OutputStream out, int width, int height) throws IOException {
+    LiveMatroska(OutputStream out, int width, int height, int sampleRate) throws IOException {
         this.out = out;
         out.write(element(0x1a45dfa3, number(0x4286, 1), number(0x42f7, 1),
                 number(0x42f2, 4), number(0x42f3, 8), string(0x4282, "matroska"),
@@ -29,7 +29,7 @@ final class LiveMatroska {
                         element(0xe0, number(0xb0, width), number(0xba, height))),
                 element(0xae, number(0xd7, 2), number(0x73c5, 2), number(0x83, 2),
                         string(0x86, "A_PCM/INT/LIT"), element(0xe1, number(0x9f, 1),
-                                number(0x6264, 16), element(0xb5, ByteBuffer.allocate(4).putFloat(16000).array())))));
+                                number(0x6264, 16), element(0xb5, ByteBuffer.allocate(4).putFloat(sampleRate).array())))));
     }
 
     void write(long ms, byte[] jpeg, byte[] pcm) throws IOException {

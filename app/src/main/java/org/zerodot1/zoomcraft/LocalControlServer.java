@@ -65,7 +65,10 @@ final class LocalControlServer implements AutoCloseable {
 
     void switchMic(boolean enabled) {
         audioEnabled = enabled && micAllowed && running;
-        if (!audioEnabled) closeAudioClients();
+        if (!audioEnabled) {
+            audioReady = false;
+            closeAudioClients();
+        }
     }
 
     boolean hasAudio() { return audioEnabled; }
@@ -93,6 +96,14 @@ final class LocalControlServer implements AutoCloseable {
     private volatile boolean closed;
     private volatile boolean videoEnabled;
     private volatile boolean audioEnabled;
+    private volatile int audioRate = 16000;
+    private volatile boolean audioReady;
+
+    void setAudioRate(int rate) {
+        if (rate == 16000 || rate == 44100 || rate == 48000) audioRate = rate;
+    }
+
+    int getAudioRate() { return audioRate; }
 
     LocalControlServer(Controls controls, Status status, StateProvider stateProvider, String licenseText, String[] cameraIds) {
         this.controls = controls;
@@ -292,11 +303,11 @@ final class LocalControlServer implements AutoCloseable {
             response(socket, "200 OK", "application/json; charset=utf-8", json);
             return;
         }
-        if (target.equals("/audio.wav") && method.equals("GET") && audioEnabled) {
+        if (target.equals("/audio.wav") && method.equals("GET") && audioEnabled && audioReady) {
             serveStream(socket, () -> sendAudio(socket, false, false));
             return;
         }
-        if (target.equals("/live.mkv") && method.equals("GET") && videoEnabled && audioEnabled) {
+        if (target.equals("/live.mkv") && method.equals("GET") && videoEnabled && audioEnabled && audioReady) {
             serveStream(socket, () -> sendAudio(socket, false, true));
             return;
         }
@@ -425,7 +436,7 @@ final class LocalControlServer implements AutoCloseable {
     }
 
     private void websocket(Socket socket, String header) throws IOException {
-        if (!audioEnabled) {
+        if (!audioEnabled || !audioReady) {
             response(socket, "404 Not Found", "text/plain", "Microphone stream is off");
             return;
         }
@@ -475,6 +486,7 @@ final class LocalControlServer implements AutoCloseable {
 
     void audio(byte[] pcm) {
         if (!running || !audioEnabled || pcm == null) return;
+        audioReady = true;
         for (var queue : listeners) {
             if (!queue.offer(pcm)) {
                 queue.poll();
@@ -497,15 +509,15 @@ final class LocalControlServer implements AutoCloseable {
             out.write(("HTTP/1.1 200 OK\r\nContent-Type: video/x-matroska\r\nCache-Control: no-store\r\n"
                     + "Connection: close\r\n\r\n").getBytes(StandardCharsets.US_ASCII));
             muxSize = jpegSize(first);
-            mux = new LiveMatroska(out, muxSize[0], muxSize[1]);
+            mux = new LiveMatroska(out, muxSize[0], muxSize[1], audioRate);
         } else if (!websocket) {
             out.write(("HTTP/1.1 200 OK\r\nContent-Type: audio/wav\r\nCache-Control: no-store\r\n"
                     + "Accept-Ranges: none\r\nConnection: close\r\n\r\n").getBytes(StandardCharsets.US_ASCII));
             // Unknown RIFF and data lengths for a non-seekable live stream.
             out.write(java.nio.ByteBuffer.allocate(44).order(java.nio.ByteOrder.LITTLE_ENDIAN)
                     .putInt(0x46464952).putInt(-1).putInt(0x45564157).putInt(0x20746d66)
-                    .putInt(16).putShort((short)1).putShort((short)1).putInt(16000)
-                    .putInt(32000).putShort((short)2).putShort((short)16)
+                    .putInt(16).putShort((short)1).putShort((short)1).putInt(audioRate)
+                    .putInt(audioRate * 2).putShort((short)2).putShort((short)16)
                     .putInt(0x61746164).putInt(-1).array());
             out.flush();
         }

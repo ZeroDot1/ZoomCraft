@@ -41,6 +41,7 @@ public class Loopback {
             catch (Exception e) { throw new RuntimeException(e); }
         }).start();
         BufferedImage image = new BufferedImage(320, 180, BufferedImage.TYPE_INT_RGB);
+        server.audio(new byte[640]);
         System.out.println("http://" + host);
         for (int count = 0; count < 4500; count++) {
             if (!frozen.get() && count % 2 == 0) {

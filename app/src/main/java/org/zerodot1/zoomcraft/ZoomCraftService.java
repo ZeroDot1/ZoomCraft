@@ -130,6 +130,11 @@ public final class ZoomCraftService extends Service {
         engine = new MagnifierEngine(getApplicationContext(), new MagnifierEngine.Listener() {
             @Override
             public void onMicrophoneReady(boolean ready) { microphoneReady = ready; }
+            @Override
+            public void onMicrophoneRate(int rate) {
+                LocalControlServer current = server;
+                if (current != null) current.setAudioRate(rate);
+            }
 
             @Override
             public void onCameraReady(boolean ready) {
@@ -442,17 +447,17 @@ public final class ZoomCraftService extends Service {
     private String buildJsonState() {
         LocalControlServer current = server;
         if (current == null || !current.isVideoEnabled()) {
-            return String.format(Locale.ROOT, "{\"video\":false,\"mic\":%b,\"micRequested\":%b,\"allowed\":%b}",
-                    microphoneReady, current != null && current.hasAudio(), current != null && current.allowsMic());
+            return String.format(Locale.ROOT, "{\"video\":false,\"mic\":%b,\"micRequested\":%b,\"audioRate\":%d,\"allowed\":%b}",
+                    microphoneReady, current != null && current.hasAudio(), current == null ? 16000 : current.getAudioRate(), current != null && current.allowsMic());
         }
         return String.format(Locale.ROOT,
-                "{\"cameraId\":%s,\"zoom\":%.1f,\"filter\":%s,\"frozen\":%b,\"torch\":%b,\"video\":%b,\"cameraReady\":%b,\"mic\":%b,\"micRequested\":%b,\"allowed\":%b,\"layout\":%d,\"mirror\":%b}",
+                "{\"cameraId\":%s,\"zoom\":%.1f,\"filter\":%s,\"frozen\":%b,\"torch\":%b,\"video\":%b,\"cameraReady\":%b,\"mic\":%b,\"micRequested\":%b,\"audioRate\":%d,\"allowed\":%b,\"layout\":%d,\"mirror\":%b}",
                 LocalControlServer.jsonString(selectedCamera == null ? "" : selectedCamera),
                 zoom,
                 LocalControlServer.jsonString(filter.name()),
                 frozen,
                 torch, current != null && current.isVideoEnabled(), cameraReady,
-                microphoneReady, current != null && current.hasAudio(), current != null && current.allowsMic(), layoutMode, mirrorX);
+                microphoneReady, current != null && current.hasAudio(), current == null ? 16000 : current.getAudioRate(), current != null && current.allowsMic(), layoutMode, mirrorX);
     }
 
     private void handleRemoteCommand(String command, String value) {

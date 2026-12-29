@@ -17,6 +17,7 @@ final class MicrophoneCapture implements AutoCloseable {
         void pcm(byte[] data);
         void status(String message);
         void active(boolean active);
+        void sampleRate(int rate);
     }
 
     private final Listener listener;
@@ -58,8 +59,12 @@ final class MicrophoneCapture implements AutoCloseable {
     private void capture() {
         AudioRecord local = null;
         try {
-            int min = AudioRecord.getMinBufferSize(16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT);
-            if (min <= 0) {
+            int rate = 0, min = 0;
+            for (int candidate : new int[]{48000, 44100, 16000}) {
+                int size = AudioRecord.getMinBufferSize(candidate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT);
+                if (size > 0) { rate = candidate; min = size; break; }
+            }
+            if (rate == 0) {
                 desired = false;
                 throw new IllegalStateException("Mikrofonformat nicht verfügbar");
             }
@@ -67,7 +72,7 @@ final class MicrophoneCapture implements AutoCloseable {
                     .setAudioSource(MediaRecorder.AudioSource.MIC)
                     .setAudioFormat(new AudioFormat.Builder()
                             .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                            .setSampleRate(16000)
+                            .setSampleRate(rate)
                             .setChannelMask(AudioFormat.CHANNEL_IN_MONO)
                             .build())
                     .setBufferSizeInBytes(Math.max(min * 2, 4096))
@@ -83,7 +88,8 @@ final class MicrophoneCapture implements AutoCloseable {
             int activeInput = selected;
             recorder = local;
             local.startRecording();
-            byte[] block = new byte[640];
+            listener.sampleRate(local.getSampleRate());
+            byte[] block = new byte[Math.max(2, local.getSampleRate() / 50 * 2)];
             boolean reportedActive = false;
             while (running.get() && desired) {
                 int n = local.read(block, 0, block.length, AudioRecord.READ_BLOCKING);

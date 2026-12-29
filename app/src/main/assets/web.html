@@ -333,7 +333,7 @@ el('listen').onclick=async()=>{
   socket.onclose=()=>{stopListening();if(state.mic) error()};
   let next=0;
   socket.onmessage=event=>{
-   const pcm=new Int16Array(event.data), buf=context.createBuffer(1,pcm.length,16000);
+   const pcm=new Int16Array(event.data), buf=context.createBuffer(1,pcm.length,state.audioRate||16000);
    const channel=buf.getChannelData(0);
    for(let i=0;i<pcm.length;i++) channel[i]=pcm[i]/32768;
    const source=context.createBufferSource();
