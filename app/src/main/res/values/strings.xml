@@ -80,4 +80,9 @@
     <string name="guide_position">Reading window position</string>
     <string name="guide_height">Reading window height</string>
     <string name="guide_color">Cycle reading window colour</string>
+    <string name="profile_book">Book</string>
+    <string name="profile_invoice">Invoice</string>
+    <string name="profile_label">Price label</string>
+    <string name="load_profile">Load profile: %1$s</string>
+    <string name="save_profile">Save current settings: %1$s</string>
 </resources>

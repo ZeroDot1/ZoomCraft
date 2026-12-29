@@ -403,6 +403,7 @@ final class LocalControlServer implements AutoCloseable {
     private boolean isValidCommand(String command, String value) {
         if (command.equals("zoom")) return value.matches("(?:[1-9](?:\\.[0-9]{1,2})?|1[0-6](?:\\.[0-9]{1,2})?)");
         if (command.equals("filter")) return allowedFilter(value);
+        if (command.equals("profile")) return value.equals("book") || value.equals("invoice") || value.equals("label");
         if (command.equals("cameraId")) return cameraIds.contains(value);
         if (command.equals("layout")) return value.matches("[012]");
         if (command.equals("rotate")) return value.equals("90");

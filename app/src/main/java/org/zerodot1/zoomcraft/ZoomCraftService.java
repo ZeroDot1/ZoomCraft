@@ -304,6 +304,16 @@ public final class ZoomCraftService extends Service {
         if (engine != null) engine.setFilter(f);
     }
 
+    void loadProfile(String id) {
+        ReadingProfiles.Profile profile = new ReadingProfiles(this).load(id);
+        setZoom(profile.zoom());
+        setFilter(profile.filter());
+    }
+
+    void saveProfile(String id) {
+        new ReadingProfiles(this).save(id, zoom, filter);
+    }
+
     void setFrozen(boolean value) {
         frozen = value;
         if (engine != null) engine.freeze(value);
@@ -462,6 +472,9 @@ public final class ZoomCraftService extends Service {
 
     private void handleRemoteCommand(String command, String value) {
         switch (command) {
+            case "profile":
+                if (!frozen) loadProfile(value);
+                break;
             case "zoom":
                 if (frozen) return;
                 try {

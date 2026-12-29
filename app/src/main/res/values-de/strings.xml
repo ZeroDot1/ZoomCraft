@@ -80,4 +80,9 @@
     <string name="guide_position">Position des Lesefensters</string>
     <string name="guide_height">Höhe des Lesefensters</string>
     <string name="guide_color">Farbe des Lesefensters wechseln</string>
+    <string name="profile_book">Buch</string>
+    <string name="profile_invoice">Rechnung</string>
+    <string name="profile_label">Preisschild</string>
+    <string name="load_profile">Profil laden: %1$s</string>
+    <string name="save_profile">Aktuelle Einstellungen speichern: %1$s</string>
 </resources>

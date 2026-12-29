@@ -80,6 +80,10 @@ html.large aside{overflow:visible}
 <div class="row"><button id="focus" data-de="Mitte fokussieren">Focus centre</button><button id="freeze" data-de="Standbild">Freeze</button>
 <button id="torch" data-de="Licht">Torch</button></div>
 <label for="filter">Filter</label><select id="filter"></select>
+<label for="profile" data-de="Leseprofil">Reading profile</label>
+<div class="row"><select id="profile"><option value="book" data-de="Buch">Book</option>
+<option value="invoice" data-de="Rechnung">Invoice</option><option value="label" data-de="Preisschild">Price label</option></select>
+<button id="loadProfile" data-de="Profil laden">Load profile</button></div>
 <div class="row"><button id="rotate" data-de="90° drehen">Rotate 90°</button><button id="mirror" data-de="Spiegeln">Mirror</button>
 <button id="full" data-de="Vollbild">Full screen</button></div>
 <button id="invertView" aria-pressed="false" data-de="Nur hier um 180° drehen">Rotate this view 180°</button>
@@ -325,13 +329,13 @@ function resize(){
 try{el('size').value=localStorage.getItem('size')||100}catch{}
 el('size').oninput=resize;
 resize();language();
-function updateGuide(){
+function updateGuide(save=true){
  const guide=el('readingWindow');
  guide.hidden=!el('guideEnabled').checked||el('view').hidden;
  guide.style.top=el('guidePosition').value+'%';
  guide.style.height=el('guideHeight').value+'%';
  guide.style.setProperty('--guide-color',el('guideColor').value);
- try{localStorage.setItem('readingGuide',JSON.stringify({
+ if(save)try{localStorage.setItem('readingGuide',JSON.stringify({
   enabled:el('guideEnabled').checked,position:el('guidePosition').value,
   height:el('guideHeight').value,color:el('guideColor').value
  }))}catch{}
@@ -343,7 +347,7 @@ try{
  if(saved.height!=null)el('guideHeight').value=saved.height;
  if(saved.color)el('guideColor').value=saved.color;
 }catch{}
-for(const id of ['guideEnabled','guidePosition','guideHeight','guideColor'])el(id).oninput=updateGuide;
+for(const id of ['guideEnabled','guidePosition','guideHeight','guideColor'])el(id).oninput=()=>updateGuide();
 updateGuide();
 const pressed=(id,on)=>el(id).setAttribute('aria-pressed',String(on));
 function stopListening(){
@@ -388,7 +392,7 @@ function show(s){
  if(s.video&&s.cameraReady&&!el('view').hasAttribute('src'))el('view').src='/stream';
  if((!s.video||!s.cameraReady)&&el('view').hasAttribute('src'))el('view').removeAttribute('src');
  el('view').hidden=!s.video||!s.cameraReady;
- updateGuide();
+ updateGuide(false);
  el('permission').hidden=s.allowed;
  el('mic').disabled=!s.allowed;
  el('listen').disabled=!s.mic;
@@ -400,6 +404,7 @@ function show(s){
  if(!s.frozen&&s.zoom!=null&&document.activeElement!==el('zoom'))el('zoom').value=s.zoom;
  el('factor').value=el('zoom').value+'×';
  el('cameraId').disabled=el('focus').disabled=!!s.frozen;
+ el('loadProfile').disabled=!!s.frozen;
  el('zoomName').textContent=s.frozen?tr('Still image zoom','Standbild vergrößern'):'Zoom';
  el('pan').hidden=!s.frozen;
  transform();
@@ -439,6 +444,7 @@ el('zoom').oninput=e=>{
 for(const id of ['filter','cameraId','layout'])el(id).onchange=e=>send(id,e.target.value);
 for(const id of ['torch','mic','freeze'])el(id).onclick=()=>send(id,!state[id==='freeze'?'frozen':id==='mic'?'micRequested':id]);
 el('focus').onclick=()=>send('focus','center');
+el('loadProfile').onclick=()=>send('profile',el('profile').value);
 el('view').addEventListener('click',event=>{
  if(state.frozen||!state.cameraReady)return;
  const image=el('view'), box=image.getBoundingClientRect();

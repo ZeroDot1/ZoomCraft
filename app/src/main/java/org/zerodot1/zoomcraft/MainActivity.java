@@ -337,6 +337,23 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
             updateReadingGuide();
         });
         drawerPanel.addView(guideColorButton);
+        int[] profileNames = {R.string.profile_book, R.string.profile_invoice, R.string.profile_label};
+        for (int i = 0; i < ReadingProfiles.IDS.length; i++) {
+            String id = ReadingProfiles.IDS[i];
+            String name = getString(profileNames[i]);
+            Button load = pillButton(getString(R.string.load_profile, name), Color.BLACK, Color.WHITE);
+            load.setOnClickListener(v -> {
+                if (service != null && !service.isFrozen()) {
+                    service.loadProfile(id);
+                    syncUiFromService();
+                    closeDrawer();
+                }
+            });
+            drawerPanel.addView(load);
+            Button save = pillButton(getString(R.string.save_profile, name), Color.BLACK, Color.WHITE);
+            save.setOnClickListener(v -> { if (service != null) service.saveProfile(id); });
+            drawerPanel.addView(save);
+        }
         Button close = pillButton(getString(R.string.close_menu), Color.BLACK, Color.WHITE);
         close.setOnClickListener(v -> closeDrawer());
         Button settings = pillButton(getString(R.string.shortcut_button), Color.BLACK, 0xffbaff00);
