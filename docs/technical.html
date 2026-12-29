@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#000000">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Technical specifications · ZoomCraft</title>
 <meta name="description" content="Technical specifications · ZoomCraft — Free Android magnifier for people with low vision. Guides, real use cases and technical information.">
@@ -11,23 +12,27 @@
 <link rel="alternate" hreflang="en" href="https://zerodot1.github.io/ZoomCraft/technical.html">
 <link rel="alternate" hreflang="de" href="https://zerodot1.github.io/ZoomCraft/technik.html">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Technical specifications · ZoomCraft">
-<meta property="og:description" content="Technical specifications · ZoomCraft — Free Android magnifier for people with low vision. Guides, real use cases and technical information.">
 <meta property="og:url" content="https://zerodot1.github.io/ZoomCraft/technical.html">
 <meta property="og:image" content="https://zerodot1.github.io/ZoomCraft/social/en-landscape.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg"><link rel="stylesheet" href="site.css">
 <script defer src="navigation.js"></script>
+<meta property="og:title" content="Technical specifications · ZoomCraft">
+<meta property="og:description" content="Technical specifications · ZoomCraft — Free Android magnifier for people with low vision. Guides, real use cases and technical information.">
+<meta name="twitter:title" content="Technical specifications · ZoomCraft">
+<meta name="twitter:description" content="Technical specifications · ZoomCraft — Free Android magnifier for people with low vision. Guides, real use cases and technical information.">
+<meta name="twitter:image" content="https://zerodot1.github.io/ZoomCraft/social/en-landscape.png">
+<link rel="alternate" hreflang="x-default" href="https://zerodot1.github.io/ZoomCraft/technical.html">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Technical details", "url": "https://zerodot1.github.io/ZoomCraft/technical.html", "inLanguage": "en"}</script>
 </head>
 <body class="bg-black font-sans text-white">
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header"><div class="header-inner">
 <a class="brand" href="index.html"><img src="icon.svg" width="40" height="40" alt="">ZoomCraft</a>
-<nav class="desktop-nav" aria-label="Menu"><a href="index.html">Home</a><a href="guide.html">Guide</a><a href="install.html">Installation</a><a href="filters.html">Filters</a><a href="lan.html">Large screen</a><a href="supermarket.html">Field report</a><a href="technical.html" aria-current="page">Technical details</a><a href="build.html">Build</a><a href="project.html">Project</a></nav>
+<nav class="desktop-nav" aria-label="Menu"><a href="index.html">Home</a><a href="guide.html">Guide</a><a href="install.html">Installation</a><a href="filters.html">Filters</a><a href="lan.html">Large screen</a><a href="supermarket.html">Field report</a><a href="technical.html" aria-current="page">Technical details</a><a href="build.html">Build</a><a href="compare.html">Compare</a><a href="project.html">Project</a></nav>
 <a class="language" href="technik.html" lang="de" hreflang="de">Deutsch</a>
 <a class="donate-link" href="https://www.amazon.de/hz/wishlist/ls/WRMQJT0MKFEL/">Donate</a>
-<details class="mobile-nav"><summary>Menu</summary><nav aria-label="Menu"><a href="index.html">Home</a><a href="guide.html">Guide</a><a href="install.html">Installation</a><a href="filters.html">Filters</a><a href="lan.html">Large screen</a><a href="supermarket.html">Field report</a><a href="technical.html" aria-current="page">Technical details</a><a href="build.html">Build</a><a href="project.html">Project</a></nav></details>
+<details class="mobile-nav"><summary>Menu</summary><nav aria-label="Menu"><a href="index.html">Home</a><a href="guide.html">Guide</a><a href="install.html">Installation</a><a href="filters.html">Filters</a><a href="lan.html">Large screen</a><a href="supermarket.html">Field report</a><a href="technical.html" aria-current="page">Technical details</a><a href="build.html">Build</a><a href="compare.html">Compare</a><a href="project.html">Project</a></nav></details>
 </div></header>
 <main id="main" class="page-content">
 <section class="reading-story"><h1>Security and the Android 17 minimum</h1><p>ZoomCraft deliberately requires Android 17 or newer. I am ZeroDot1, a security researcher. I chose a recent platform baseline to reduce exposure to older Android versions and their security limitations. This is especially relevant because the optional LAN server exposes camera and microphone controls to other devices.</p><p class="warning">The minimum API does not guarantee a secure device. Install current security updates and use a trusted private network. The LAN service uses unencrypted HTTP and WebSocket without authentication. Anyone on the same network can access enabled sources and controls. Stop the server after use and never forward its port to the internet.</p></section>

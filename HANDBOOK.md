@@ -121,3 +121,7 @@ The Pages workflow skips private repositories. After making the repository publi
 ZoomCraft was used to read a supermarket price label. docs/screens/supermarket.jpg documents 6.4× magnification. The Android accessibility shortcut provides quick access. Other devices and functions require separate testing.
 
 Update shared navigation with `python3 tools/site/navigation.py`. The Pages workflow checks navigation and local links.
+
+## Search and publication
+
+The Pages workflow runs `python3 tests/check_seo.py`. The sitemap is at https://zerodot1.github.io/ZoomCraft/sitemap.xml. After verifying ownership in Google Search Console and Bing Webmaster Tools, I can submit it there. The project-level robots.txt does not control domain-wide crawling. The optional llms.txt provides a summary for language models and does not guarantee inclusion or recommendations.

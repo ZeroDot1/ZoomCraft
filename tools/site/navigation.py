@@ -1,13 +1,14 @@
 """Synchronise shared navigation and structured data across the static pages."""
 from pathlib import Path
 import json
+import html
 import re
 import sys
 
 root = Path(__file__).resolve().parents[2] / 'docs'
 pages = {
-    'en': [('index.html','Home'),('guide.html','Guide'),('install.html','Installation'),('filters.html','Filters'),('lan.html','Large screen'),('supermarket.html','Field report'),('technical.html','Technical details'),('build.html','Build'),('project.html','Project')],
-    'de': [('de.html','Start'),('anleitung.html','Anleitung'),('installation.html','Installation'),('filter.html','Filter'),('grossbild.html','Großbild'),('supermarkt.html','Praxisbericht'),('technik.html','Technik'),('bauen.html','Bauen'),('projekt.html','Projekt')],
+    'en': [('index.html','Home'),('guide.html','Guide'),('install.html','Installation'),('filters.html','Filters'),('lan.html','Large screen'),('supermarket.html','Field report'),('technical.html','Technical details'),('build.html','Build'),('compare.html','Compare'),('project.html','Project')],
+    'de': [('de.html','Start'),('anleitung.html','Anleitung'),('installation.html','Installation'),('filter.html','Filter'),('grossbild.html','Großbild'),('supermarkt.html','Praxisbericht'),('technik.html','Technik'),('bauen.html','Bauen'),('vergleich.html','Vergleich'),('projekt.html','Projekt')],
 }
 base = 'https://zerodot1.github.io/ZoomCraft/'
 check = '--check' in sys.argv
@@ -29,16 +30,41 @@ for lang, entries in pages.items():
 <details class="mobile-nav"><summary>{menu}</summary><nav aria-label="{menu}">{links()}</nav></details>
 </div></header>'''
         updated = re.sub(r'<header class="site-header">.*?</header>', lambda _: header, source, flags=re.S)
-        data = {'@context':'https://schema.org','@type':'MobileApplication' if index == 0 else 'WebPage',
+        data = {'@context':'https://schema.org','@type':'SoftwareApplication' if index == 0 else 'WebPage',
                 'name':'ZoomCraft' if index == 0 else label, 'url':base + ('' if filename == 'index.html' else filename),
                 'inLanguage':lang}
         if index == 0:
             data.update({'operatingSystem':'Android 17 or newer','applicationCategory':'UtilitiesApplication',
-                         'isAccessibleForFree':True,'author':{'@type':'Person','name':'ZeroDot1','url':'https://github.com/ZeroDot1'},
+                         'isAccessibleForFree':True,'offers':{'@type':'Offer','price':'0','priceCurrency':'EUR'},'softwareRequirements':'Android 17 or newer','author':{'@type':'Person','name':'ZeroDot1','url':'https://github.com/ZeroDot1'},
                          'downloadUrl':'https://github.com/ZeroDot1/ZoomCraft/releases/latest/download/ZoomCraft.apk'})
+        # Share the same page-specific title and description with social crawlers.
+        title = html.escape(html.unescape(re.search(r'<title>(.*?)</title>', updated, re.S)[1]), quote=True)
+        description = html.escape(html.unescape(re.search(r'<meta name="description" content="([^"]*)"', updated)[1]), quote=True)
+        image = re.search(r'<meta property="og:image" content="([^"]*)"', updated)[1]
+        for prop, value in [('og:title', title), ('og:description', description)]:
+            updated = re.sub(r'<meta property="' + prop + r'" content="[^"]*">\n?', '', updated)
+            updated = updated.replace('</head>', f'<meta property="{prop}" content="{value}">\n</head>')
+        for prop, value in [('twitter:title', title), ('twitter:description', description), ('twitter:image', image)]:
+            updated = re.sub(r'<meta name="' + prop + r'" content="[^"]*">\n?', '', updated)
+            updated = updated.replace('</head>', f'<meta name="{prop}" content="{value}">\n</head>')
+        default = base + ('' if pages['en'][index][0] == 'index.html' else pages['en'][index][0])
+        updated = re.sub(r'<link rel="alternate" hreflang="x-default"[^>]*>\n?', '', updated)
+        updated = updated.replace('</head>', f'<link rel="alternate" hreflang="x-default" href="{default}">\n</head>')
         updated = re.sub(r'<script type="application/ld\+json">.*?</script>\n?', '', updated, flags=re.S)
         updated = updated.replace('</head>', '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False) + '</script>\n</head>')
         if updated != source:
             if check:
                 raise SystemExit(f'Outdated shared navigation or metadata in {filename}')
             path.write_text(updated)
+
+sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+for entries in pages.values():
+    for filename, _ in entries:
+        url = base + ('' if filename == 'index.html' else filename)
+        sitemap += f'<url><loc>{url}</loc></url>\n'
+sitemap += '</urlset>\n'
+sitemap_path = root / 'sitemap.xml'
+if sitemap_path.read_text() != sitemap:
+    if check:
+        raise SystemExit('Outdated sitemap')
+    sitemap_path.write_text(sitemap)

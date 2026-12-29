@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#000000">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Aus dem Quellcode bauen · ZoomCraft</title>
 <meta name="description" content="Aus dem Quellcode bauen · ZoomCraft — Kostenlose Android-Lupe für Menschen mit Sehbehinderung. Anleitungen, Praxisbeispiele und technische Informationen.">
@@ -11,27 +12,31 @@
 <link rel="alternate" hreflang="de" href="https://zerodot1.github.io/ZoomCraft/bauen.html">
 <link rel="alternate" hreflang="en" href="https://zerodot1.github.io/ZoomCraft/build.html">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Aus dem Quellcode bauen · ZoomCraft">
-<meta property="og:description" content="Aus dem Quellcode bauen · ZoomCraft — Kostenlose Android-Lupe für Menschen mit Sehbehinderung. Anleitungen, Praxisbeispiele und technische Informationen.">
 <meta property="og:url" content="https://zerodot1.github.io/ZoomCraft/bauen.html">
 <meta property="og:image" content="https://zerodot1.github.io/ZoomCraft/social/de-landscape.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg"><link rel="stylesheet" href="site.css">
 <script defer src="navigation.js"></script>
+<meta property="og:title" content="Aus dem Quellcode bauen · ZoomCraft">
+<meta property="og:description" content="Aus dem Quellcode bauen · ZoomCraft — Kostenlose Android-Lupe für Menschen mit Sehbehinderung. Anleitungen, Praxisbeispiele und technische Informationen.">
+<meta name="twitter:title" content="Aus dem Quellcode bauen · ZoomCraft">
+<meta name="twitter:description" content="Aus dem Quellcode bauen · ZoomCraft — Kostenlose Android-Lupe für Menschen mit Sehbehinderung. Anleitungen, Praxisbeispiele und technische Informationen.">
+<meta name="twitter:image" content="https://zerodot1.github.io/ZoomCraft/social/de-landscape.png">
+<link rel="alternate" hreflang="x-default" href="https://zerodot1.github.io/ZoomCraft/build.html">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Bauen", "url": "https://zerodot1.github.io/ZoomCraft/bauen.html", "inLanguage": "de"}</script>
 </head>
 <body class="bg-black font-sans text-white">
 <a class="skip" href="#main">Zum Inhalt</a>
 <header class="site-header"><div class="header-inner">
 <a class="brand" href="de.html"><img src="icon.svg" width="40" height="40" alt="">ZoomCraft</a>
-<nav class="desktop-nav" aria-label="Menü"><a href="de.html">Start</a><a href="anleitung.html">Anleitung</a><a href="installation.html">Installation</a><a href="filter.html">Filter</a><a href="grossbild.html">Großbild</a><a href="supermarkt.html">Praxisbericht</a><a href="technik.html">Technik</a><a href="bauen.html" aria-current="page">Bauen</a><a href="projekt.html">Projekt</a></nav>
+<nav class="desktop-nav" aria-label="Menü"><a href="de.html">Start</a><a href="anleitung.html">Anleitung</a><a href="installation.html">Installation</a><a href="filter.html">Filter</a><a href="grossbild.html">Großbild</a><a href="supermarkt.html">Praxisbericht</a><a href="technik.html">Technik</a><a href="bauen.html" aria-current="page">Bauen</a><a href="vergleich.html">Vergleich</a><a href="projekt.html">Projekt</a></nav>
 <a class="language" href="build.html" lang="en" hreflang="en">English</a>
 <a class="donate-link" href="https://www.amazon.de/hz/wishlist/ls/WRMQJT0MKFEL/">Spenden</a>
-<details class="mobile-nav"><summary>Menü</summary><nav aria-label="Menü"><a href="de.html">Start</a><a href="anleitung.html">Anleitung</a><a href="installation.html">Installation</a><a href="filter.html">Filter</a><a href="grossbild.html">Großbild</a><a href="supermarkt.html">Praxisbericht</a><a href="technik.html">Technik</a><a href="bauen.html" aria-current="page">Bauen</a><a href="projekt.html">Projekt</a></nav></details>
+<details class="mobile-nav"><summary>Menü</summary><nav aria-label="Menü"><a href="de.html">Start</a><a href="anleitung.html">Anleitung</a><a href="installation.html">Installation</a><a href="filter.html">Filter</a><a href="grossbild.html">Großbild</a><a href="supermarkt.html">Praxisbericht</a><a href="technik.html">Technik</a><a href="bauen.html" aria-current="page">Bauen</a><a href="vergleich.html">Vergleich</a><a href="projekt.html">Projekt</a></nav></details>
 </div></header>
 <main id="main" class="page-content">
 <section class="split grid grid-cols-1 lg:grid-cols-[2fr_3fr]" id="build">
-<h2>Aus dem Quellcode bauen</h2><div>
+<h1>Aus dem Quellcode bauen</h1><div>
 <p>Die Befehle sind für eine Linux- oder macOS-Shell gedacht. Beim ersten Build brauchst du Internet für die Werkzeuge. Die installierte Lupe läuft offline.</p>
 <h3>1. Android Studio vorbereiten</h3>
 <p>Installiere Git, JDK 17 und Android Studio. Wähle im SDK Manager Android SDK Platform 37.2, Build Tools 37.0.0, Platform Tools und Command-line Tools. Setze JAVA_HOME auf das JDK und ANDROID_HOME auf den im SDK Manager angezeigten SDK-Pfad. Nimm das Verzeichnis platform-tools in PATH auf.</p>

@@ -121,3 +121,7 @@ Solange das Repository privat ist, überspringt der Workflow die Veröffentlichu
 ZoomCraft wurde beim Lesen eines Preisschilds im Supermarkt praktisch eingesetzt. Die Aufnahme in docs/screens/supermarket.jpg dokumentiert 6,4-fache Vergrößerung. Die Bedienungshilfe kann über den Android-Kurzbefehl geöffnet werden. Weitere Geräte und Funktionen benötigen eigene Tests.
 
 Die gemeinsame Navigation wird über `python3 tools/site/navigation.py` aktualisiert. Der Pages-Workflow prüft Navigation und lokale Links.
+
+## Suchmaschinen und Veröffentlichung
+
+Die Pages-Prüfung führt `python3 tests/check_seo.py` aus. Die Sitemap liegt unter https://zerodot1.github.io/ZoomCraft/sitemap.xml. Ich kann sie nach Verifizierung der Website in Google Search Console und Bing Webmaster Tools einreichen. Die robots.txt im Projektordner steuert keine Domain-weiten Crawling-Regeln. Die Datei llms.txt bietet eine optionale Übersicht für Sprachmodelle und garantiert keine Aufnahme oder Empfehlung.

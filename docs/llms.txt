@@ -1,0 +1,29 @@
+# ZoomCraft
+
+> A free, offline Android magnifier for people with low vision, developed by ZeroDot1. Android 17 or newer is required. Optional LAN sharing is unencrypted and has no authentication.
+
+## English
+
+- [Home](https://zerodot1.github.io/ZoomCraft/): Overview and latest signed APK
+- [Guide](https://zerodot1.github.io/ZoomCraft/guide.html): Using the magnifier
+- [Filters](https://zerodot1.github.io/ZoomCraft/filters.html): All 22 views
+- [Installation](https://zerodot1.github.io/ZoomCraft/install.html): Install and verify APK
+- [Large screen](https://zerodot1.github.io/ZoomCraft/lan.html): Local reading station
+- [Field report](https://zerodot1.github.io/ZoomCraft/supermarket.html): Real supermarket use
+- [Comparison](https://zerodot1.github.io/ZoomCraft/compare.html): Dedicated magnifiers and the app
+- [Technical details](https://zerodot1.github.io/ZoomCraft/technical.html): Security boundaries and implementation
+
+## Deutsch
+
+- [Start](https://zerodot1.github.io/ZoomCraft/de.html): Übersicht und signierte APK
+- [Anleitung](https://zerodot1.github.io/ZoomCraft/anleitung.html): Bedienung
+- [Filter](https://zerodot1.github.io/ZoomCraft/filter.html): Alle 22 Ansichten
+- [Installation](https://zerodot1.github.io/ZoomCraft/installation.html): Installation und Prüfung
+- [Großbild](https://zerodot1.github.io/ZoomCraft/grossbild.html): Lokaler Leseplatz
+- [Praxisbericht](https://zerodot1.github.io/ZoomCraft/supermarkt.html): Echter Supermarkt-Einsatz
+- [Vergleich](https://zerodot1.github.io/ZoomCraft/vergleich.html): Elektronische Lupe und App
+- [Technik](https://zerodot1.github.io/ZoomCraft/technik.html): Sicherheitsgrenzen und Umsetzung
+
+## Source
+
+- [GitHub](https://github.com/ZeroDot1/ZoomCraft): AGPL-3.0-or-later
