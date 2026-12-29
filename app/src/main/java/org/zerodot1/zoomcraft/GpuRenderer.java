@@ -223,6 +223,7 @@ final class GpuRenderer implements AutoCloseable {
 
     int maxCaptureEdge() { return Math.min(3840, Math.min(maxTextureSize, maxViewportSize)); }
     private long lastJpegMs;
+    private long streamRetryAfter;
 
     private volatile int filterOrdinal;
     private volatile int rotationDegrees;
@@ -391,6 +392,7 @@ final class GpuRenderer implements AutoCloseable {
         if (!enabled && !closed) glHandler.post(() -> metrics.streamSize(0, 0));
         if (enabled && !closed) {
             lastJpegMs = 0;
+            streamRetryAfter = 0;
             glHandler.post(this::renderFrame);
         }
     }
@@ -532,8 +534,13 @@ final class GpuRenderer implements AutoCloseable {
             framebufferH = height;
         }
         int bytes = width * height * 4;
-        if (pixelBuf == null || pixelBuf.capacity() < bytes)
-            pixelBuf = ByteBuffer.allocateDirect(bytes).order(ByteOrder.nativeOrder());
+        if (pixelBuf == null || pixelBuf.capacity() < bytes) {
+            try {
+                pixelBuf = ByteBuffer.allocateDirect(bytes).order(ByteOrder.nativeOrder());
+            } catch (OutOfMemoryError unavailable) {
+                return false;
+            }
+        }
         return true;
     }
 
@@ -575,6 +582,7 @@ final class GpuRenderer implements AutoCloseable {
         long now = android.os.SystemClock.elapsedRealtime();
         long interval = (long) cameraW * cameraH > 4_000_000 ? 100
                 : (long) cameraW * cameraH > 2_100_000 ? 66 : 33;
+        if (now < streamRetryAfter) return;
         if (jpegEnabled && frozen && (now - lastJpegMs < interval || encodingJpeg.get())) {
             glHandler.removeCallbacks(redrawFrozen);
             glHandler.postDelayed(redrawFrozen, Math.max(40, interval));
@@ -600,13 +608,25 @@ final class GpuRenderer implements AutoCloseable {
                 width = Math.max(1, Math.round(width * scale));
                 height = Math.max(1, Math.round(height * scale));
                 if (!bindOffscreen(width, height)) {
+                    streamRetryAfter = now + 5000;
                     encodingJpeg.set(false);
                     return;
                 }
             }
             if (readbackBitmap == null || readbackBitmap.getWidth() != width || readbackBitmap.getHeight() != height) {
-                if (readbackBitmap != null) readbackBitmap.recycle();
-                readbackBitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+                if (readbackBitmap != null) {
+                    readbackBitmap.recycle();
+                    readbackBitmap = null;
+                }
+                try {
+                    readbackBitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+                } catch (OutOfMemoryError unavailable) {
+                    reducedStreamSize = true;
+                    streamRetryAfter = now + 5000;
+                    encodingJpeg.set(false);
+                    statusSink.accept("Nicht genügend Speicher für den Netzwerkstream");
+                    return;
+                }
             }
             metrics.streamSize(width, height);
             drawQuad(width, height, true, rot);

@@ -1611,6 +1611,10 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         if (de) return value.replace("Camera control update failed", "Kamerasteuerung fehlgeschlagen");
         String[][] pairs = {
             {"Kameras konnten nicht gelesen werden", "Could not read cameras"},
+            {"Kameras konnten nicht überwacht werden", "Could not monitor cameras"},
+            {"GPU-Darstellung fehlgeschlagen", "GPU rendering failed"},
+            {"GPU-Streamauflösung reduziert", "GPU stream resolution reduced"},
+            {"Nicht genügend Speicher für den Netzwerkstream", "Not enough memory for the network stream"},
             {"GPU-Initialisierung fehlgeschlagen", "GPU initialization failed"},
             {"GPU-Kameraausgabe nicht verfügbar", "GPU camera output unavailable"},
             {"GPU-Kameraausgabe wird vorbereitet", "Preparing GPU camera output"},
