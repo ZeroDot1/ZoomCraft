@@ -9,7 +9,12 @@
 :root{color-scheme:dark;--lime:#baff00;font:100%/1.45 system-ui,sans-serif;background:black;color:white}
 body{margin:0;padding:clamp(.5rem,1vw,1rem);overflow-wrap:anywhere}
 header,footer,.row,nav{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
-header{margin-bottom:.65rem}
+header{margin-bottom:.65rem;position:sticky;top:0;background:#000;z-index:5}
+.menu{position:relative;padding:0;border:0}
+.menu>summary{list-style:none;border:1px solid #999;border-radius:.65rem;padding:.4rem .8rem;cursor:pointer}
+.menu>summary::-webkit-details-marker{display:none}
+.menu nav{position:absolute;top:100%;left:0;min-width:12rem;background:#000;border:1px solid #777;
+ padding:.5rem;border-radius:.65rem;display:grid;z-index:6}
 h1,h2,p{margin:0}h1{font-size:1.28rem;margin-right:auto}h2{font-size:1.1rem}
 main{display:grid;grid-template-columns:minmax(0,1fr) clamp(20rem,24vw,29rem);gap:1rem;min-height:0}
 aside,section,details{display:grid;align-content:start;gap:.5rem;min-width:0}
@@ -62,8 +67,10 @@ html.large #stage:not(:fullscreen){height:45dvh;position:relative}
 html.large aside{overflow:visible}
 </style>
 <header><img src="/icon.svg" width="44" height="44" alt=""><h1>ZoomCraft</h1>
+<details class="menu" id="menu"><summary data-de="☰ Menü">☰ Menu</summary>
 <nav><a id="jump" href="#picture" data-de="Lupe">Magnifier</a><a href="#audio" data-de="Ton">Audio</a>
-<a href="#streams">Streams</a><a href="#settings" data-de="Einstellungen">Settings</a></nav>
+<a href="#streams">Streams</a><a href="#settings" data-de="Einstellungen">Settings</a>
+<a href="#readingTools" data-de="Lesewerkzeuge">Reading tools</a></nav></details>
 <span role="status" id="status">…</span><button id="lang" lang="de">Deutsch</button></header>
 <main>
 <div id="stage"><img hidden id="view" alt="Camera"><div id="readingWindow" hidden aria-hidden="true"></div><p id="idle" data-de="Kamera am Smartphone freigeben.">Share the camera on your phone.</p>
@@ -108,7 +115,7 @@ html.large aside{overflow:visible}
 <p id="copyStatus" role="status"></p></details>
 <section id="settings" tabindex="-1"><label for="size"><span data-de="Größe der Bedienelemente">Control size</span> <output id="percent" for="size"></output></label>
 <input id="size" type="range" min="100" max="250" step="any" value="100"></section>
-<details><summary data-de="Lesewerkzeuge">Reading tools</summary>
+<details id="readingTools" tabindex="-1"><summary data-de="Lesewerkzeuge">Reading tools</summary>
 <label><input id="guideEnabled" type="checkbox" style="width:auto"> <span data-de="Lesefenster">Reading window</span></label>
 <label for="guidePosition" data-de="Position des Lesefensters">Reading window position</label>
 <input id="guidePosition" type="range" min="0" max="100" value="50">
@@ -265,6 +272,7 @@ for(const a of document.querySelectorAll('#streams a')){
 document.querySelectorAll('nav a').forEach(a=>a.onclick=event=>{
  event.preventDefault();
  const target=document.querySelector(a.hash);
+ el('menu').open=false;
  if(target.tagName==='DETAILS')target.open=true;
  target.focus({preventScroll:true});
  target.scrollIntoView({block:'start'});
