@@ -82,6 +82,7 @@ final class LocalControlServer implements AutoCloseable {
         return t;
     });
     private final Semaphore clients = new Semaphore(12);
+    private final StreamGuard streams = new StreamGuard();
     private final Object frameLock = new Object();
     private final AtomicReference<byte[]> latest = new AtomicReference<>();
     private final CopyOnWriteArrayList<Socket> audioClients = new CopyOnWriteArrayList<>();
@@ -292,20 +293,20 @@ final class LocalControlServer implements AutoCloseable {
             return;
         }
         if (target.equals("/audio.wav") && method.equals("GET") && audioEnabled) {
-            sendAudio(socket, false, false);
+            serveStream(socket, () -> sendAudio(socket, false, false));
             return;
         }
         if (target.equals("/live.mkv") && method.equals("GET") && videoEnabled && audioEnabled) {
-            sendAudio(socket, false, true);
+            serveStream(socket, () -> sendAudio(socket, false, true));
             return;
         }
         if (target.equals("/stream") && method.equals("GET") && videoEnabled) {
-            stream(socket);
+            serveStream(socket, () -> stream(socket));
             return;
         }
         if (target.equals("/audio") && method.equals("GET")
                 && header.toLowerCase(Locale.ROOT).contains("upgrade: websocket")) {
-            websocket(socket, header);
+            serveStream(socket, () -> websocket(socket, header));
             return;
         }
         if (target.equals("/control") && method.equals("POST")) {
@@ -356,6 +357,17 @@ final class LocalControlServer implements AutoCloseable {
             return;
         }
         response(socket, "404 Not Found", "text/plain", "Not found");
+    }
+
+    private interface StreamAction { void run() throws IOException; }
+
+    private void serveStream(Socket socket, StreamAction action) throws IOException {
+        if (!streams.enter(socket)) {
+            response(socket, "503 Service Unavailable", "text/plain", "Stream limit reached");
+            return;
+        }
+        try { action.run(); }
+        finally { streams.leave(socket); }
     }
 
     private static int readBefore(BufferedInputStream in, Socket socket, long deadline) throws IOException {
@@ -470,7 +482,7 @@ final class LocalControlServer implements AutoCloseable {
 
     private void sendAudio(Socket socket, boolean websocket, boolean mixed) throws IOException {
         var queue = new java.util.concurrent.ArrayBlockingQueue<byte[]>(6);
-        OutputStream out = new BufferedOutputStream(socket.getOutputStream());
+        OutputStream out = new BufferedOutputStream(streams.output(socket));
         LiveMatroska mux = null;
         if (mixed) {
             byte[] first = latest.get();
@@ -547,7 +559,7 @@ final class LocalControlServer implements AutoCloseable {
     }
 
     private void stream(Socket socket) throws IOException {
-        BufferedOutputStream out = new BufferedOutputStream(socket.getOutputStream());
+        BufferedOutputStream out = new BufferedOutputStream(streams.output(socket));
         out.write(("HTTP/1.1 200 OK\r\nContent-Type: multipart/x-mixed-replace; boundary=zcframe\r\nCache-Control: no-store, private\r\nReferrer-Policy: no-referrer\r\nCross-Origin-Resource-Policy: same-origin\r\nX-Content-Type-Options: nosniff\r\nConnection: close\r\n\r\n")
                 .getBytes(StandardCharsets.US_ASCII));
         out.flush();
@@ -616,6 +628,7 @@ final class LocalControlServer implements AutoCloseable {
         }
         closeAudioClients();
         closeSockets();
+        streams.close();
         allowedHosts.clear();
         workers.shutdownNow();
         status.changed("Browserserver gestoppt");
