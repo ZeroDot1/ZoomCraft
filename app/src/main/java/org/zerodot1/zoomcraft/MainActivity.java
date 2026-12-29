@@ -1232,12 +1232,43 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
             container.addView(link);
         }
 
+        Button diagnostics = pillButton(getString(R.string.diagnostics), Color.BLACK, Color.WHITE);
+        diagnostics.setOnClickListener(v -> showDiagnostics());
+        container.addView(diagnostics);
+
         Button license = pillButton(getString(R.string.license_button), 0xff18181b, Color.WHITE);
         license.setOnClickListener(v -> showLicense());
         container.addView(license);
 
         scroll.addView(container);
         return scroll;
+    }
+
+    private String diagnosticsText() {
+        if (service == null || service.metrics() == null) return getString(R.string.diagnostics_unavailable);
+        RenderMetrics.Snapshot sample = service.metrics();
+        android.os.PowerManager power = getSystemService(android.os.PowerManager.class);
+        int thermal = power == null ? -1 : power.getCurrentThermalStatus();
+        int[] thermalLabels = {R.string.thermal_none, R.string.thermal_light, R.string.thermal_moderate,
+                R.string.thermal_severe, R.string.thermal_critical, R.string.thermal_emergency, R.string.thermal_shutdown};
+        String thermalText = thermal >= 0 && thermal < thermalLabels.length
+                ? getString(thermalLabels[thermal]) : getString(R.string.diagnostics_unavailable);
+        String stream = sample.streamWidth() > 0
+                ? getString(R.string.diagnostics_size, sample.streamWidth(), sample.streamHeight())
+                : getString(R.string.diagnostics_unavailable);
+        return getString(R.string.diagnostics_report,
+                getString(R.string.diagnostics_size, sample.cameraWidth(), sample.cameraHeight()),
+                sample.fps(), stream, thermalText,
+                getString(service.isServerRunning() ? R.string.diagnostics_on : R.string.diagnostics_off));
+    }
+
+    private void showDiagnostics() {
+        AlertDialog dialog = new AlertDialog.Builder(this).setTitle(R.string.diagnostics)
+                .setMessage(diagnosticsText()).setPositiveButton(android.R.string.ok, null)
+                .setNeutralButton(R.string.diagnostics_refresh, null).create();
+        dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_NEUTRAL)
+                .setOnClickListener(v -> dialog.setMessage(diagnosticsText())));
+        dialog.show();
     }
 
     private void selectTab(int index) {

@@ -256,6 +256,7 @@ public final class ZoomCraftService extends Service {
         }
     }
 
+    RenderMetrics.Snapshot metrics() { return engine == null ? null : engine.metrics(); }
     String getSelectedCamera() { return selectedCamera; }
     String[] getCameraIds() { return cameraIds; }
     float getZoom() { return zoom; }

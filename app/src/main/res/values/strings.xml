@@ -102,4 +102,18 @@
     <string name="zoom_haptics">Haptic feedback while zooming</string>
     <string name="camera_select">Camera</string>
     <string name="torch_label">Torch</string>
+    <string name="diagnostics">Device diagnostics</string>
+    <string name="diagnostics_unavailable">Unavailable</string>
+    <string name="diagnostics_refresh">Refresh</string>
+    <string name="diagnostics_size">%1$d × %2$d pixels</string>
+    <string name="diagnostics_report">Camera output target: %1$s\nRendered frames/s: %2$.1f\nLast network frame: %3$s\nThermal status: %4$s\nLAN server: %5$s</string>
+    <string name="diagnostics_on">On</string>
+    <string name="diagnostics_off">Off</string>
+    <string name="thermal_none">None</string>
+    <string name="thermal_light">Light</string>
+    <string name="thermal_moderate">Moderate</string>
+    <string name="thermal_severe">Severe</string>
+    <string name="thermal_critical">Critical</string>
+    <string name="thermal_emergency">Emergency</string>
+    <string name="thermal_shutdown">Shutdown</string>
 </resources>

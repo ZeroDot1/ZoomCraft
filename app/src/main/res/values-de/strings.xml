@@ -102,4 +102,18 @@
     <string name="zoom_haptics">Vibration beim Vergrößern</string>
     <string name="camera_select">Kamera</string>
     <string name="torch_label">Licht</string>
+    <string name="diagnostics">Gerätediagnose</string>
+    <string name="diagnostics_unavailable">Nicht verfügbar</string>
+    <string name="diagnostics_refresh">Aktualisieren</string>
+    <string name="diagnostics_size">%1$d × %2$d Pixel</string>
+    <string name="diagnostics_report">Kamera-Zielauflösung: %1$s\nGerenderte Bilder/s: %2$.1f\nLetztes Netzwerkbild: %3$s\nTemperaturstatus: %4$s\nLAN-Server: %5$s</string>
+    <string name="diagnostics_on">An</string>
+    <string name="diagnostics_off">Aus</string>
+    <string name="thermal_none">Keine Einschränkung</string>
+    <string name="thermal_light">Leicht</string>
+    <string name="thermal_moderate">Mäßig</string>
+    <string name="thermal_severe">Stark</string>
+    <string name="thermal_critical">Kritisch</string>
+    <string name="thermal_emergency">Notfall</string>
+    <string name="thermal_shutdown">Abschaltung</string>
 </resources>

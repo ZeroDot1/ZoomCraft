@@ -180,6 +180,7 @@ final class MagnifierEngine implements AutoCloseable {
         gpu.setJpegEnabled(enabled);
     }
 
+    RenderMetrics.Snapshot metrics() { return gpu.metrics(); }
     void setLayoutMode(int mode) { gpu.setLayoutMode(mode); }
     void setDeviceAngle(int angle) { gpu.setDeviceAngle(angle); }
 

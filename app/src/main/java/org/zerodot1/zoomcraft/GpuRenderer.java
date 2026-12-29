@@ -212,6 +212,8 @@ final class GpuRenderer implements AutoCloseable {
     private volatile int cameraW = PBUFFER_W;
     private volatile int cameraH = PBUFFER_H;
 
+    private final RenderMetrics metrics = new RenderMetrics();
+    RenderMetrics.Snapshot metrics() { return metrics.snapshot(); }
     private ByteBuffer pixelBuf;
     private Bitmap readbackBitmap;
     private int framebuffer, colorTexture, framebufferW, framebufferH;
@@ -314,6 +316,7 @@ final class GpuRenderer implements AutoCloseable {
         if (w > 0 && h > 0) {
             cameraW = w;
             cameraH = h;
+            glHandler.post(() -> metrics.cameraSize(w, h));
             reducedStreamSize = false;
             SurfaceTexture texture = cameraTexture;
             if (texture != null) texture.setDefaultBufferSize(w, h);
@@ -385,6 +388,7 @@ final class GpuRenderer implements AutoCloseable {
 
     void setJpegEnabled(boolean enabled) {
         jpegEnabled = enabled;
+        if (!enabled && !closed) glHandler.post(() -> metrics.streamSize(0, 0));
         if (enabled && !closed) {
             lastJpegMs = 0;
             glHandler.post(this::renderFrame);
@@ -552,6 +556,7 @@ final class GpuRenderer implements AutoCloseable {
         if (closed || cameraTexture == null) return;
         if (!frozen) {
             cameraTexture.updateTexImage();
+            metrics.frame();
         }
         cameraTexture.getTransformMatrix(texMatrix);
         long analysisTime = android.os.SystemClock.elapsedRealtime();
@@ -603,6 +608,7 @@ final class GpuRenderer implements AutoCloseable {
                 if (readbackBitmap != null) readbackBitmap.recycle();
                 readbackBitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
             }
+            metrics.streamSize(width, height);
             drawQuad(width, height, true, rot);
             pixelBuf.position(0);
             GLES20.glReadPixels(0, 0, width, height, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, pixelBuf);
