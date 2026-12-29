@@ -10,3 +10,14 @@ if (menu) {
     if (menu.open && !menu.contains(event.target)) menu.open = false;
   });
 }
+
+function updateCopyrightYear() {
+  const year = String(new Date().getFullYear());
+  document.querySelectorAll('[data-current-year]').forEach(element => {
+    element.textContent = year;
+    element.dateTime = year;
+  });
+}
+updateCopyrightYear();
+window.addEventListener('pageshow', updateCopyrightYear);
+document.addEventListener('visibilitychange', updateCopyrightYear);
