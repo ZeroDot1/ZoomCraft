@@ -1,4 +1,8 @@
 # ZoomCraft
+## Real supermarket use
+
+ZoomCraft was used in a real supermarket to read labels and price signs. The [field image](docs/screens/supermarket.jpg) shows an offer label at 6.4× magnification. Android’s accessibility shortcut provides quick access to the magnifier. Button placement depends on the device. Read the [use case](docs/supermarket.html).
+
 
 [Website](https://zerodot1.github.io/ZoomCraft/) · [APK](https://github.com/ZeroDot1/ZoomCraft/releases/latest/download/ZoomCraft.apk)
 

@@ -1,0 +1,43 @@
+"""Synchronise shared navigation and structured data across the static pages."""
+from pathlib import Path
+import json
+import re
+import sys
+
+root = Path(__file__).resolve().parents[2] / 'docs'
+pages = {
+    'en': [('index.html','Home'),('supermarket.html','Supermarket'),('guide.html','Guide'),('install.html','Installation'),('lan.html','Large screen'),('technical.html','Technical details'),('build.html','Build'),('project.html','Project')],
+    'de': [('de.html','Start'),('supermarkt.html','Supermarkt'),('anleitung.html','Anleitung'),('installation.html','Installation'),('grossbild.html','Großbild'),('technik.html','Technik'),('bauen.html','Bauen'),('projekt.html','Projekt')],
+}
+base = 'https://zerodot1.github.io/ZoomCraft/'
+check = '--check' in sys.argv
+for lang, entries in pages.items():
+    for index, (filename, label) in enumerate(entries):
+        path = root / filename
+        source = path.read_text()
+        menu = 'Menü' if lang == 'de' else 'Menu'
+        def links():
+            return ''.join(f'<a href="{name}"' + (' aria-current="page"' if n == index else '') + f'>{title}</a>' for n, (name,title) in enumerate(entries))
+        other = 'en' if lang == 'de' else 'de'
+        home = entries[0][0]
+        language = 'English' if lang == 'de' else 'Deutsch'
+        header = f'''<header class="site-header"><div class="header-inner">
+<a class="brand" href="{home}"><img src="icon.svg" width="40" height="40" alt="">ZoomCraft</a>
+<nav class="desktop-nav" aria-label="{menu}">{links()}</nav>
+<a class="language" href="{pages[other][index][0]}" lang="{other}" hreflang="{other}">{language}</a>
+<details class="mobile-nav"><summary>{menu}</summary><nav aria-label="{menu}">{links()}</nav></details>
+</div></header>'''
+        updated = re.sub(r'<header class="site-header">.*?</header>', lambda _: header, source, flags=re.S)
+        data = {'@context':'https://schema.org','@type':'MobileApplication' if index == 0 else 'WebPage',
+                'name':'ZoomCraft' if index == 0 else label, 'url':base + ('' if filename == 'index.html' else filename),
+                'inLanguage':lang}
+        if index == 0:
+            data.update({'operatingSystem':'Android 17 or newer','applicationCategory':'UtilitiesApplication',
+                         'isAccessibleForFree':True,'author':{'@type':'Person','name':'ZeroDot1','url':'https://github.com/ZeroDot1'},
+                         'downloadUrl':'https://github.com/ZeroDot1/ZoomCraft/releases/latest/download/ZoomCraft.apk'})
+        updated = re.sub(r'<script type="application/ld\+json">.*?</script>\n?', '', updated, flags=re.S)
+        updated = updated.replace('</head>', '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False) + '</script>\n</head>')
+        if updated != source:
+            if check:
+                raise SystemExit(f'Outdated shared navigation or metadata in {filename}')
+            path.write_text(updated)

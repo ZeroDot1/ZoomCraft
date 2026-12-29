@@ -66,3 +66,29 @@ h3{margin:2rem 0 .4rem;line-height:1.35}
 #specs dt{font-weight:700;margin-top:1.15rem}
 #specs dd{margin:.25rem 0 0;color:#e1e1e1}
 @media(max-width:35rem){header nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Shared navigation and reading layout */
+body{max-width:none;padding:0}
+.site-header{position:sticky;top:0;z-index:20;background:#000;border-bottom:1px solid #666;padding:0}
+.header-inner,.page-content,.site-footer{max-width:76rem;margin:auto;padding-inline:clamp(1rem,5vw,5rem)}
+.header-inner{display:flex;align-items:center;gap:1rem;min-height:4.5rem;position:relative}
+.brand{display:inline-flex;align-items:center;gap:.5rem;text-decoration:none;white-space:nowrap}
+.desktop-nav{display:flex;flex-wrap:wrap;gap:.2rem .8rem;margin-left:auto}
+.desktop-nav a,.mobile-nav a,.language{font-size:.92rem;text-decoration:none;font-weight:650}
+[aria-current="page"]{color:var(--green);text-decoration:underline}
+.mobile-nav{display:none;border:0;padding:0}
+.mobile-nav summary{list-style:none;border:1px solid #888;border-radius:.5rem;padding:.5rem .75rem;min-height:44px}
+.mobile-nav summary::before{content:"☰";margin-right:.5rem}
+.mobile-nav nav{position:absolute;top:100%;right:1rem;left:1rem;background:black;border:1px solid #888;border-radius:.6rem;padding:.6rem;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.3rem;max-height:70vh;overflow:auto}
+.page-content{min-height:65vh;padding-block:2rem 4rem}
+.page-content>h1,.page-content>h2,.page-content>p,.page-content>ol,.page-content>figure{margin-block:1.5rem}
+.practice-image{display:block;width:min(100%,32rem);height:auto;margin:auto;border-radius:.7rem}
+.site-footer{border-top:1px solid #666;display:flex;justify-content:space-between;padding-block:1.5rem}
+[id]{scroll-margin-top:6rem}
+@media(max-width:70rem){
+ .desktop-nav{display:none}
+ .mobile-nav{display:block}
+ .language{margin-left:auto}
+}
+@media(max-width:25rem){.header-inner{gap:.5rem}.brand{font-size:1.05rem}.brand img{width:32px;height:32px}}
+.mobile-nav:not([open]) nav{display:none}

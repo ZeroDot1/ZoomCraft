@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZoomCraft installieren · ZoomCraft</title>
+<meta name="description" content="ZoomCraft installieren · ZoomCraft — Kostenlose Android-Lupe für Menschen mit Sehbehinderung. Anleitungen, Praxisbeispiele und technische Informationen.">
+<link rel="canonical" href="https://zerodot1.github.io/ZoomCraft/installation.html">
+<link rel="alternate" hreflang="de" href="https://zerodot1.github.io/ZoomCraft/installation.html">
+<link rel="alternate" hreflang="en" href="https://zerodot1.github.io/ZoomCraft/install.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ZoomCraft installieren · ZoomCraft">
+<meta property="og:description" content="ZoomCraft installieren · ZoomCraft — Kostenlose Android-Lupe für Menschen mit Sehbehinderung. Anleitungen, Praxisbeispiele und technische Informationen.">
+<meta property="og:url" content="https://zerodot1.github.io/ZoomCraft/installation.html">
+<meta property="og:image" content="https://zerodot1.github.io/ZoomCraft/social/de-landscape.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg"><link rel="stylesheet" href="site.css">
+<script defer src="navigation.js"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Installation", "url": "https://zerodot1.github.io/ZoomCraft/installation.html", "inLanguage": "de"}</script>
+</head>
+<body class="bg-black font-sans text-white">
+<a class="skip" href="#main">Zum Inhalt</a>
+<header class="site-header"><div class="header-inner">
+<a class="brand" href="de.html"><img src="icon.svg" width="40" height="40" alt="">ZoomCraft</a>
+<nav class="desktop-nav" aria-label="Menü"><a href="de.html">Start</a><a href="supermarkt.html">Supermarkt</a><a href="anleitung.html">Anleitung</a><a href="installation.html" aria-current="page">Installation</a><a href="grossbild.html">Großbild</a><a href="technik.html">Technik</a><a href="bauen.html">Bauen</a><a href="projekt.html">Projekt</a></nav>
+<a class="language" href="install.html" lang="en" hreflang="en">English</a>
+<details class="mobile-nav"><summary>Menü</summary><nav aria-label="Menü"><a href="de.html">Start</a><a href="supermarkt.html">Supermarkt</a><a href="anleitung.html">Anleitung</a><a href="installation.html" aria-current="page">Installation</a><a href="grossbild.html">Großbild</a><a href="technik.html">Technik</a><a href="bauen.html">Bauen</a><a href="projekt.html">Projekt</a></nav></details>
+</div></header>
+<main id="main" class="page-content">
+<section class="split grid grid-cols-1 lg:grid-cols-[2fr_3fr]" id="install"><h2>ZoomCraft installieren</h2><div>
+<p>Du brauchst Android 17 oder neuer und für die Lupe eine Kamera. ZoomCraft ist für F-Droid in Vorbereitung. Wenn die Versionsnummer in <code>VERSION</code> auf dem Hauptzweig steigt, baut GitHub Actions nach erfolgreichen Prüfungen ein Release.</p>
+<p><a class="cta" href="https://github.com/ZeroDot1/ZoomCraft/releases/latest/download/ZoomCraft.apk">Signierte APK herunterladen</a></p>
+<p>ZoomCraft.apk ist identisch mit der signierten Datei mit Versionsnummer. Beide Prüfsummen stehen in SHA256SUMS.txt.</p>
+<p><a href="https://github.com/ZeroDot1/ZoomCraft/releases">GitHub-Releases ansehen</a></p>
+<ol><li>Suche im neuesten Release unter „Assets“ nach <code>ZoomCraft-&lt;Version&gt;.apk</code>. Fehlt das Release oder gibt es nur eine Datei mit <code>-unsigned.apk</code>, steht noch keine direkt installierbare Ausgabe bereit. Die Quellcodearchive sind keine Apps.</li>
+<li>Lade die signierte APK und <code>SHA256SUMS.txt</code> aus demselben Release. Prüfe am Rechner mit <code>sha256sum ZoomCraft-*.apk</code> die passende Zeile. Bei Abweichungen die Datei verwerfen.</li>
+<li>Öffne die geprüfte APK auf dem Smartphone. Falls Android um Erlaubnis bittet, erlaube die Installation nur der verwendeten vertrauenswürdigen App. Entziehe die Berechtigung danach wieder. Umgehe keine Sicherheitswarnungen.</li></ol>
+<details><summary>Signatur prüfen</summary>
+<p>Mit den Android Build Tools die signierte APK prüfen. Vergleiche den SHA-256-Fingerabdruck des Zertifikats mit diesem Wert.</p>
+<pre tabindex="0"><code>apksigner verify --print-certs ZoomCraft-&lt;Version&gt;.apk</code></pre>
+<p><code>3ef2515babadc6c650e303e415d1760f906c67b0a4041b811b6153349fb3d4c1</code></p></details>
+<details><summary>Die Installation schlägt fehl</summary>
+<p>Prüfe Android-Version, freien Speicher und vollständigen Download. Ältere Versionscodes oder eine andere Signatur können Updates verhindern. GitHub, F-Droid, lokale Builds und Debug-APKs können unterschiedliche Schlüssel nutzen.</p>
+<p>Bleibe möglichst bei derselben Quelle. Vor einem notwendigen Wechsel die Einstellungen notieren. Bei einer Deinstallation gehen lokale Einstellungen verloren. Verwaltete Geräte können Installationen einschränken.</p>
+</details><p><a href="bauen.html#build">Selbst bauen und installieren</a></p></div></section></main>
+<footer class="site-footer"><span>© 2026 <a href="https://github.com/ZeroDot1">ZeroDot1</a></span><a href="LICENSE.txt">AGPL-3.0-or-later</a></footer>
+</body></html>

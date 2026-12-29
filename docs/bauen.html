@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aus dem Quellcode bauen · ZoomCraft</title>
+<meta name="description" content="Aus dem Quellcode bauen · ZoomCraft — Kostenlose Android-Lupe für Menschen mit Sehbehinderung. Anleitungen, Praxisbeispiele und technische Informationen.">
+<link rel="canonical" href="https://zerodot1.github.io/ZoomCraft/bauen.html">
+<link rel="alternate" hreflang="de" href="https://zerodot1.github.io/ZoomCraft/bauen.html">
+<link rel="alternate" hreflang="en" href="https://zerodot1.github.io/ZoomCraft/build.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Aus dem Quellcode bauen · ZoomCraft">
+<meta property="og:description" content="Aus dem Quellcode bauen · ZoomCraft — Kostenlose Android-Lupe für Menschen mit Sehbehinderung. Anleitungen, Praxisbeispiele und technische Informationen.">
+<meta property="og:url" content="https://zerodot1.github.io/ZoomCraft/bauen.html">
+<meta property="og:image" content="https://zerodot1.github.io/ZoomCraft/social/de-landscape.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg"><link rel="stylesheet" href="site.css">
+<script defer src="navigation.js"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Bauen", "url": "https://zerodot1.github.io/ZoomCraft/bauen.html", "inLanguage": "de"}</script>
+</head>
+<body class="bg-black font-sans text-white">
+<a class="skip" href="#main">Zum Inhalt</a>
+<header class="site-header"><div class="header-inner">
+<a class="brand" href="de.html"><img src="icon.svg" width="40" height="40" alt="">ZoomCraft</a>
+<nav class="desktop-nav" aria-label="Menü"><a href="de.html">Start</a><a href="supermarkt.html">Supermarkt</a><a href="anleitung.html">Anleitung</a><a href="installation.html">Installation</a><a href="grossbild.html">Großbild</a><a href="technik.html">Technik</a><a href="bauen.html" aria-current="page">Bauen</a><a href="projekt.html">Projekt</a></nav>
+<a class="language" href="build.html" lang="en" hreflang="en">English</a>
+<details class="mobile-nav"><summary>Menü</summary><nav aria-label="Menü"><a href="de.html">Start</a><a href="supermarkt.html">Supermarkt</a><a href="anleitung.html">Anleitung</a><a href="installation.html">Installation</a><a href="grossbild.html">Großbild</a><a href="technik.html">Technik</a><a href="bauen.html" aria-current="page">Bauen</a><a href="projekt.html">Projekt</a></nav></details>
+</div></header>
+<main id="main" class="page-content">
+<section class="split grid grid-cols-1 lg:grid-cols-[2fr_3fr]" id="build">
+<h2>Aus dem Quellcode bauen</h2><div>
+<p>Die Befehle sind für eine Linux- oder macOS-Shell gedacht. Beim ersten Build brauchst du Internet für die Werkzeuge. Die installierte Lupe läuft offline.</p>
+<h3>1. Android Studio vorbereiten</h3>
+<p>Installiere Git, JDK 17 und Android Studio. Wähle im SDK Manager Android SDK Platform 37.2, Build Tools 37.0.0, Platform Tools und Command-line Tools. Setze JAVA_HOME auf das JDK und ANDROID_HOME auf den im SDK Manager angezeigten SDK-Pfad. Nimm das Verzeichnis platform-tools in PATH auf.</p>
+<h3>2. Projekt holen</h3>
+<pre tabindex="0"><code>git clone https://github.com/ZeroDot1/ZoomCraft.git
+cd ZoomCraft
+cat VERSION
+java -version</code></pre>
+<p>Für eine bestimmte Ausgabe zuerst das zugehörige Git-Tag auschecken. Öffne das Hauptverzeichnis in Android Studio, wähle für Gradle JDK 17 und warte auf die Synchronisierung. Verwende den enthaltenen Gradle-Wrapper.</p>
+<h3>3. Bauen und prüfen</h3>
+<pre tabindex="0"><code>./gradlew assembleDebug
+./gradlew lintDebug
+./gradlew assembleRelease</code></pre>
+<p>Die installierbare Testversion liegt unter <code>app/build/outputs/apk/debug/app-debug.apk</code>. Das unsignierte Release zum eigenen Signieren liegt unter <code>app/build/outputs/apk/release/app-release-unsigned.apk</code>.</p>
+<h3>4. Auf einem Testgerät starten</h3>
+<p>Wähle im Device Manager einen Android-17-Emulator oder verbinde dein eigenes Testtelefon per USB. Aktiviere am Telefon vorübergehend USB-Debugging und bestätige nur deinen eigenen Rechner. Wähle in Android Studio „Run“ oder verwende die folgenden Befehle.</p>
+<pre tabindex="0"><code>adb devices
+adb install -r app/build/outputs/apk/debug/app-debug.apk</code></pre>
+<p>Öffne ZoomCraft und erteile die Kameraberechtigung. Schalte USB-Debugging danach aus. Verteile Debug-Builds nicht als reguläre Updates.</p>
+<p><a href="https://github.com/ZeroDot1/ZoomCraft">Projektquellcode</a> · <a href="https://github.com/ZeroDot1/ZoomCraft/blob/main/HANDBUCH.md">Technisches Handbuch</a></p>
+</div></section></main>
+<footer class="site-footer"><span>© 2026 <a href="https://github.com/ZeroDot1">ZeroDot1</a></span><a href="LICENSE.txt">AGPL-3.0-or-later</a></footer>
+</body></html>

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Technische Daten · ZoomCraft</title>
+<meta name="description" content="Technische Daten · ZoomCraft — Kostenlose Android-Lupe für Menschen mit Sehbehinderung. Anleitungen, Praxisbeispiele und technische Informationen.">
+<link rel="canonical" href="https://zerodot1.github.io/ZoomCraft/technik.html">
+<link rel="alternate" hreflang="de" href="https://zerodot1.github.io/ZoomCraft/technik.html">
+<link rel="alternate" hreflang="en" href="https://zerodot1.github.io/ZoomCraft/technical.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Technische Daten · ZoomCraft">
+<meta property="og:description" content="Technische Daten · ZoomCraft — Kostenlose Android-Lupe für Menschen mit Sehbehinderung. Anleitungen, Praxisbeispiele und technische Informationen.">
+<meta property="og:url" content="https://zerodot1.github.io/ZoomCraft/technik.html">
+<meta property="og:image" content="https://zerodot1.github.io/ZoomCraft/social/de-landscape.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg"><link rel="stylesheet" href="site.css">
+<script defer src="navigation.js"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Technik", "url": "https://zerodot1.github.io/ZoomCraft/technik.html", "inLanguage": "de"}</script>
+</head>
+<body class="bg-black font-sans text-white">
+<a class="skip" href="#main">Zum Inhalt</a>
+<header class="site-header"><div class="header-inner">
+<a class="brand" href="de.html"><img src="icon.svg" width="40" height="40" alt="">ZoomCraft</a>
+<nav class="desktop-nav" aria-label="Menü"><a href="de.html">Start</a><a href="supermarkt.html">Supermarkt</a><a href="anleitung.html">Anleitung</a><a href="installation.html">Installation</a><a href="grossbild.html">Großbild</a><a href="technik.html" aria-current="page">Technik</a><a href="bauen.html">Bauen</a><a href="projekt.html">Projekt</a></nav>
+<a class="language" href="technical.html" lang="en" hreflang="en">English</a>
+<details class="mobile-nav"><summary>Menü</summary><nav aria-label="Menü"><a href="de.html">Start</a><a href="supermarkt.html">Supermarkt</a><a href="anleitung.html">Anleitung</a><a href="installation.html">Installation</a><a href="grossbild.html">Großbild</a><a href="technik.html" aria-current="page">Technik</a><a href="bauen.html">Bauen</a><a href="projekt.html">Projekt</a></nav></details>
+</div></header>
+<main id="main" class="page-content">
+<section id="specs" class="split grid grid-cols-1 lg:grid-cols-[2fr_3fr]">
+<div><h2>Technische Daten</h2>
+<p>Welche Kamerafunktionen verfügbar sind, hängt vom Smartphone ab. Auflösung und Bildrate sind Zielwerte und können je nach Gerät niedriger ausfallen.</p>
+<a href="bauen.html#build">Zur Bauanleitung</a></div><div>
+<details open><summary>Kamera und Vergrößerung</summary><dl>
+<dt>Kameraauswahl</dt><dd>Android Camera2 mit logischen Kameras und zugänglichen physischen Objektiven. Die IDs sind geräteabhängig.</dd>
+<dt>Vorschauauflösung</dt><dd>Das größte angebotene Format bis 2.073.600 Pixel mit maximal 1.920 Pixeln an der langen Seite. Typisch sind 1920 × 1080 oder 1080 × 1920. Passt kein Format, versucht die App das erste angebotene.</dd>
+<dt>Live-Zoom</dt><dd>1- bis 16-fach, am Regler in Schritten von 0,1. Zunächst Kamerazoom, danach digitale Vergrößerung. Die digitale Vergrößerung erzeugt keine zusätzlichen Bilddetails.</dd>
+<dt>Fokus und Licht</dt><dd>In der Mitte oder durch Antippen eines Bildpunkts fokussieren. Bei geeigneten Objektiven kehrt der kontinuierliche Autofokus nach drei Sekunden zurück. Fixfokus-Kameras können nicht nachfokussieren. Das Licht setzt einen Blitz voraus.</dd>
+<dt>Standbild</dt><dd>Zusätzliche 1- bis 10-fache Vergrößerung für die Ansicht. Das Telefon kann das Standbild vor der JPEG-Kompression verlustfrei als PNG speichern. Filter, Drehung und Spiegelung bleiben erhalten, der Ausschnitt der Ansicht wird weggelassen. Die Auflösung entspricht der Vorschau. Die Kamera nimmt dafür kein neues Foto auf.</dd>
+</dl></details>
+<details><summary>Bildverarbeitung und alle 18 Ansichten</summary><dl>
+<dt>Bildverarbeitung</dt><dd>Camera2 → SurfaceTexture → OpenGL ES 2.0. Je nach Modus verwenden GLSL-Shader gewichtete Helligkeit, geglättete Kontrastübergänge, einen 3 × 3-Sobel-Operator zur Kantenerkennung oder vier Nachbarpixel zum Schärfen.</dd>
+<dt>Ansichten</dt><dd>Original, Invertiert, Gelb auf Schwarz, Schwarz auf Gelb, Blau auf Gelb, Gelb auf Blau, Grün auf Schwarz, Rot auf Schwarz, Hoher Kontrast, Warmton, Kantenverstärkung, Graustufen, Farbkanten, Weiß auf Schwarz, Cyan auf Schwarz, Gold auf Dunkelblau, Scharfe Schrift, Weiches Negativ.</dd>
+<dt>Ausrichtung</dt><dd>Für das Netzwerk stehen automatische Ausrichtung, Hoch- und Querformat zur Wahl. Drehung in 90°-Schritten und horizontale Spiegelung. Die 180°-Korrektur im Browser gilt nur für den aktuellen Tab.</dd>
+</dl></details>
+<details><summary>Streamformate und Datenrate</summary><dl>
+<dt><code>/stream</code></dt><dd>Nur Bild. HTTP-Multipart-MJPEG, JPEG-Qualität 95 von 100, mindestens 33 ms zwischen Kodierversuchen. Bis etwa 30 Bilder/s. Bei Auslastung überspringt der Encoder Bilder.</dd>
+<dt><code>/audio.wav</code></dt><dd>Nur Ton. Live-WAV ohne feste Länge. Lineares PCM mit Vorzeichen, Little Endian, 16.000 Hz, mono, 16 Bit. Nutzdaten pro Hörer 32.000 Byte/s oder 256 kbit/s.</dd>
+<dt><code>/live.mkv</code></dt><dd>Matroska mit Motion JPEG und PCM, Zeitbasis eine Millisekunde. Beide Quellen erforderlich. Ausschalten des Mikrofons beendet diesen Stream. Nach dem Wiedereinschalten erneut öffnen.</dd>
+<dt><code>/audio</code></dt><dd>Binäres PCM per WebSocket für den Browser. AudioRecord liest bis zu 640 Byte je Block (20 ms). Pro Hörer werden maximal sechs Blöcke gepuffert. Bei vollem Puffer entfällt der älteste Block.</dd>
+<dt>Beispiel für die Videodatenrate</dt><dd>Bei 100 kB pro Bild und 20 Bildern/s ergeben sich rechnerisch 16 Mbit/s pro Betrachter zuzüglich Protokolldaten. Die tatsächliche JPEG-Größe hängt von Bildinhalt und Filter ab.</dd>
+</dl></details>
+<details><summary>LAN-Steuerung und Grenzen</summary><dl>
+<dt>Verbindung</dt><dd>TCP-Port 8765 auf privaten IPv4-Schnittstellen, darunter gegebenenfalls VPNs. HTTP und WebSocket ohne Verschlüsselung oder Anmeldung. Den Port nicht ins Internet weiterleiten.</dd>
+<dt>Steuerschnittstelle</dt><dd>GET /state liefert JSON. GET /cameras listet bei Videofreigabe die IDs. POST /control akzeptiert pro Anfrage einen URL-kodierten Befehl vom selben HTTP-Ursprung.</dd>
+<dt>Grenzen</dt><dd>12 gleichzeitige TCP-Verbindungen für alle Teilnehmer zusammen. Ein Tab kann mehrere belegen. 8 KiB pro Anfragekopf, 512 Byte pro Steueranfragekörper und 40 akzeptierte Befehle je Einsekundenfenster für den gesamten Server.</dd>
+</dl></details>
+<details><summary>Android, Berechtigungen und Build</summary><dl>
+<dt>Paket</dt><dd><code>org.zerodot1.zoomcraft</code> · AGPL-3.0-or-later · ZeroDot1</dd>
+<dt>Plattform</dt><dd>Ab Android 17. Mindest- und Ziel-API 37. Compile SDK 37.2, Build Tools 37.0.0, Java 17, Android Gradle Plugin 9.4.1. Keine externen Laufzeitbibliotheken.</dd>
+<dt>Bedienungshilfen</dt><dd>Android-Bedienungshilfen-Taste und Kachel in den Schnelleinstellungen. Bediengröße von 100 % bis 250 %. Die App liest keine anderen Apps aus.</dd>
+<dt>Berechtigungen</dt><dd>Kamera für die Lupe, Mikrofon für Tonfreigabe, lokales Netzwerk und Socket-Zugriff für die LAN-Funktion. Der Vordergrunddienst hält Verbindung und Quellen aktiv. Die Benachrichtigung enthält eine Stopp-Taste. PNG-Export über MediaStore ohne allgemeine Speicherberechtigung.</dd>
+<dt>Prüfstand</dt><dd>Android-17-Emulator mit x86_64. Vorschau und Netzwerkbild wurden im Hochformat und in beiden Querformatrichtungen verglichen. Reale Kameras, Mikrofonwahl, TalkBack und Wärmeentwicklung müssen am jeweiligen Gerät geprüft werden.</dd>
+</dl></details>
+</div></section></main>
+<footer class="site-footer"><span>© 2026 <a href="https://github.com/ZeroDot1">ZeroDot1</a></span><a href="LICENSE.txt">AGPL-3.0-or-later</a></footer>
+</body></html>

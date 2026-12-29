@@ -1,4 +1,8 @@
 # ZoomCraft
+## Praxiseinsatz im Supermarkt
+
+ZoomCraft wurde im echten Supermarkt zum Lesen von Etiketten und Preisschildern eingesetzt. Die [Praxisaufnahme](docs/screens/supermarket.jpg) zeigt ein Angebotsschild bei 6,4-facher Vergrößerung. Über Androids Bedienungshilfe-Kurzbefehl lässt sich die Lupe schnell öffnen. Die Position der Schaltfläche hängt vom Gerät ab. Mehr dazu steht im [Praxisbericht](docs/supermarkt.html).
+
 
 [Webseite](https://zerodot1.github.io/ZoomCraft/de.html) · [APK](https://github.com/ZeroDot1/ZoomCraft/releases/latest/download/ZoomCraft.apk)
 

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Technical specifications · ZoomCraft</title>
+<meta name="description" content="Technical specifications · ZoomCraft — Free Android magnifier for people with low vision. Guides, real use cases and technical information.">
+<link rel="canonical" href="https://zerodot1.github.io/ZoomCraft/technical.html">
+<link rel="alternate" hreflang="en" href="https://zerodot1.github.io/ZoomCraft/technical.html">
+<link rel="alternate" hreflang="de" href="https://zerodot1.github.io/ZoomCraft/technik.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Technical specifications · ZoomCraft">
+<meta property="og:description" content="Technical specifications · ZoomCraft — Free Android magnifier for people with low vision. Guides, real use cases and technical information.">
+<meta property="og:url" content="https://zerodot1.github.io/ZoomCraft/technical.html">
+<meta property="og:image" content="https://zerodot1.github.io/ZoomCraft/social/en-landscape.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg"><link rel="stylesheet" href="site.css">
+<script defer src="navigation.js"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Technical details", "url": "https://zerodot1.github.io/ZoomCraft/technical.html", "inLanguage": "en"}</script>
+</head>
+<body class="bg-black font-sans text-white">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="header-inner">
+<a class="brand" href="index.html"><img src="icon.svg" width="40" height="40" alt="">ZoomCraft</a>
+<nav class="desktop-nav" aria-label="Menu"><a href="index.html">Home</a><a href="supermarket.html">Supermarket</a><a href="guide.html">Guide</a><a href="install.html">Installation</a><a href="lan.html">Large screen</a><a href="technical.html" aria-current="page">Technical details</a><a href="build.html">Build</a><a href="project.html">Project</a></nav>
+<a class="language" href="technik.html" lang="de" hreflang="de">Deutsch</a>
+<details class="mobile-nav"><summary>Menu</summary><nav aria-label="Menu"><a href="index.html">Home</a><a href="supermarket.html">Supermarket</a><a href="guide.html">Guide</a><a href="install.html">Installation</a><a href="lan.html">Large screen</a><a href="technical.html" aria-current="page">Technical details</a><a href="build.html">Build</a><a href="project.html">Project</a></nav></details>
+</div></header>
+<main id="main" class="page-content">
+<section id="specs" class="split grid grid-cols-1 lg:grid-cols-[2fr_3fr]">
+<div><h2>Technical specifications</h2>
+<p>Camera modes depend on the phone. Resolution and frame rate are targets, not guaranteed measurements.</p>
+<a href="build.html#build">Build instructions</a></div><div>
+<details open><summary>Camera and magnification</summary><dl>
+<dt>Camera selection</dt><dd>Android Camera2 with logical cameras and exposed physical lenses. IDs vary by phone.</dd>
+<dt>Preview resolution</dt><dd>The largest advertised format within 2,073,600 pixels and a 1,920-pixel long edge. Typically 1920 × 1080 or 1080 × 1920. If none fits, the first advertised format is tried.</dd>
+<dt>Live zoom</dt><dd>1× to 16× in 0.1× slider steps. Camera zoom first, then digital scaling. Digital scaling adds no new image detail.</dd>
+<dt>Focus and light</dt><dd>Focus on the centre or tap a point. Continuous autofocus resumes after three seconds on supported lenses. Fixed-focus cameras cannot refocus. Torch requires a flash.</dd>
+<dt>Frozen frame</dt><dd>Additional 1× to 10× viewing zoom. The phone can export a lossless PNG from the frozen texture before JPEG compression. It keeps the filter, rotation and mirroring, without the viewing crop. This uses the preview resolution, not a new full-resolution photo.</dd>
+</dl></details>
+<details><summary>Image processing and all 18 views</summary><dl>
+<dt>Graphics pipeline</dt><dd>Camera2 → SurfaceTexture → OpenGL ES 2.0. GLSL shaders use weighted brightness, smooth contrast transitions, 3 × 3 Sobel edge detection and four-neighbour sharpening depending on the selected mode.</dd>
+<dt>Views</dt><dd>Original, Invert, Yellow on black, Black on yellow, Blue on yellow, Yellow on blue, Green on black, Red on black, High contrast, Warm amber, Edge enhancement, Grayscale, Colored edges, White on black, Cyan on black, Gold on navy, Sharp text, Soft negative.</dd>
+<dt>Orientation</dt><dd>Follow phone, portrait or landscape for network video. Rotate in 90° steps or mirror horizontally. The 180° browser correction affects only that tab.</dd>
+</dl></details>
+<details><summary>Stream formats and bandwidth</summary><dl>
+<dt><code>/stream</code></dt><dd>Video only. HTTP multipart MJPEG, JPEG quality 95/100, minimum 33 ms between encoding attempts. Up to about 30 frames/s. When busy, the encoder skips frames.</dd>
+<dt><code>/audio.wav</code></dt><dd>Audio only. Live WAV with no fixed duration. Signed linear PCM, little-endian, 16,000 Hz, mono, 16 bit. Raw payload 32,000 bytes/s or 256 kbit/s per listener.</dd>
+<dt><code>/live.mkv</code></dt><dd>Matroska with Motion JPEG and PCM, millisecond time base. Requires both sources. Turning off the microphone ends this stream. Reopen it after restarting audio.</dd>
+<dt><code>/audio</code></dt><dd>Binary PCM via WebSocket for the browser. AudioRecord reads up to 640 bytes per block (20 ms). Each listener has a six-block queue. A full queue discards the oldest block.</dd>
+<dt>Video bandwidth example</dt><dd>A frame of 100 kB at 20 frames/s requires 16 Mbit/s per viewer before protocol overhead. This is a calculation. Actual JPEG sizes vary with the image and filter.</dd>
+</dl></details>
+<details><summary>LAN control and limits</summary><dl>
+<dt>Connection</dt><dd>TCP port 8765 on private IPv4 interfaces, including eligible VPNs. HTTP and WebSocket traffic has no encryption or authentication. Never forward the port to the internet.</dd>
+<dt>Control API</dt><dd>GET /state returns JSON. GET /cameras lists IDs when video is enabled. POST /control accepts one URL-encoded command per request from the same HTTP origin.</dd>
+<dt>Limits</dt><dd>12 simultaneous TCP connections shared across all clients. One tab may use several. 8 KiB request headers, 512 bytes per control body, 40 accepted commands per one-second window across the server.</dd>
+</dl></details>
+<details><summary>Android, permissions and build</summary><dl>
+<dt>Package</dt><dd><code>org.zerodot1.zoomcraft</code> · AGPL-3.0-or-later · ZeroDot1</dd>
+<dt>Platform</dt><dd>Android 17 or newer. Minimum and target API 37. Compile SDK 37.2, Build Tools 37.0.0, Java 17, Android Gradle Plugin 9.4.1. No external runtime libraries.</dd>
+<dt>Accessibility</dt><dd>Android accessibility shortcut and Quick Settings tile. Adjustable controls from 100% to 250%. The app does not read other apps.</dd>
+<dt>Permissions</dt><dd>Camera for magnification, microphone for shared sound, local network and socket access for LAN use. Foreground service permissions keep the connection and shared sources active. Notifications provide a stop action. PNG export uses MediaStore without broad storage access.</dd>
+<dt>Verification</dt><dd>A real supermarket price-label reading session is documented in the <a href="supermarket.html">field example</a>. Android 17 x86_64 emulator. Preview and network image compared in portrait and both landscape directions. Real cameras, microphone routing, TalkBack and thermal behaviour require tests on the intended device.</dd>
+</dl></details>
+</div></section></main>
+<footer class="site-footer"><span>© 2026 <a href="https://github.com/ZeroDot1">ZeroDot1</a></span><a href="LICENSE.txt">AGPL-3.0-or-later</a></footer>
+</body></html>

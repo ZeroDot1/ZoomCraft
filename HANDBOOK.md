@@ -113,3 +113,9 @@ The PKCS12 key with alias `zoomcraft` and its password are supplied through the 
 Open [index.html](docs/index.html) or serve locally with `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs`. Keep both languages aligned. For CSS changes use `npm --prefix tools/site ci --ignore-scripts` followed by `npm --prefix tools/site run build`. Commit the generated docs/site.css. Tailwind is a development tool with its [MIT notice](docs/Tailwind-LICENSE.txt). The static site loads local assets and system fonts only. Named external links are intentional. The LAN interface is packaged separately in app/src/main/assets.
 
 The Pages workflow skips private repositories. After making the repository public, choose **Settings → Pages → GitHub Actions** and run **Publish ZoomCraft website** on main. Subsequent changes to docs on main trigger publication. Only docs is uploaded. Expected URL after deployment is [zeroDot1.github.io/ZoomCraft](https://zerodot1.github.io/ZoomCraft/). Review hosting disclosures and contact details before publishing. [GitHub Pages documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+
+## Real supermarket use
+
+ZoomCraft was used to read a supermarket price label. docs/screens/supermarket.jpg documents 6.4× magnification. The Android accessibility shortcut provides quick access. Other devices and functions require separate testing.
+
+Update shared navigation with `python3 tools/site/navigation.py`. The Pages workflow checks navigation and local links.

@@ -7,3 +7,5 @@ Die Lupe arbeitet offline ohne Konto, Werbung oder Tracking. Zum Vergrößern br
 Nutze nur ein vertrauenswürdiges LAN. Die Übertragung ist unverschlüsselt und ohne Passwort. Alle im LAN können das freigegebene Bild steuern und das freigegebene Mikrofon einschalten oder mithören. Stoppe den Server am Smartphone, um den Zugriff zu beenden.
 
 Entwickelt von ZeroDot1. Beiträge und Rückmeldungen sind willkommen.
+
+ZoomCraft wurde im echten Supermarkt zum Lesen eines Preisschilds bei 6,4-facher Vergrößerung eingesetzt. Der Android-Kurzbefehl für Bedienungshilfen ermöglicht schnellen Zugriff beim Einkauf.
