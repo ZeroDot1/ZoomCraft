@@ -6,6 +6,6 @@ Optional local sharing lets you use a larger screen. Choose camera, microphone, 
 
 Use only on a trusted LAN. Traffic is unencrypted and there is no password. Anyone on the LAN can control shared video and activate or hear the permitted microphone. Stop the server on the phone to end access.
 
-Developed by ZeroDot1. Contributions and feedback are welcome.
+I am ZeroDot1, the developer of ZoomCraft. I welcome contributions and feedback.
 
 ZoomCraft was used in a real supermarket to read a price label at 6.4× magnification. Assign the Android accessibility shortcut for quick access while shopping.

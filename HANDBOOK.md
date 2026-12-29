@@ -2,6 +2,8 @@
 
 [User guide](README.md) · [Deutsch](HANDBUCH.md) · [Source tree](app/src/main/java/org/zerodot1/zoomcraft)
 
+I am ZeroDot1. This handbook documents the architecture, checks and operation of ZoomCraft. The [README](README.md) covers everyday use.
+
 ## Architecture
 
 | Component | Responsibility |

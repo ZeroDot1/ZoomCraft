@@ -2,6 +2,8 @@
 
 [Anleitung](README.de.md) · [English](HANDBOOK.md) · [Quellcode](app/src/main/java/org/zerodot1/zoomcraft)
 
+Ich bin ZeroDot1 und dokumentiere hier den Aufbau, die Prüfungen und den Betrieb von ZoomCraft. Die Bedienung erkläre ich in der [README](README.de.md).
+
 ## Aufbau
 
 | Komponente | Aufgabe |
@@ -15,7 +17,7 @@
 | LocalControlServer | Begrenzter HTTP-Server, Browsersteuerung, WebSocket-Ton und Streams für Player |
 | LiveMatroska | Verpackt JPEG und PCM ohne Zwischendatei und ohne erneute Kodierung in einen Matroska-Stream |
 
-Die App nutzt Android und Java. Die Projektseite hat einen separaten Build. Die Reihenfolge der Filter im Java-Enum bestimmt die Indizes im Shader. Enum, Shader, Farbproben, Übersetzungen und Browserauswahl müssen zusammenpassen. Die bisherigen Filter behalten ihre Indizes. Schmale Übergänge an den Schwellenwerten glätten die Kanten. Neu sind Cyan auf Schwarz, Gold auf Dunkelblau, scharfe Schrift und weiches Negativ.
+Die App nutzt Android und Java. Die Projektseite hat einen separaten Build. Die Reihenfolge der Filter im Java-Enum bestimmt die Indizes im Shader. Enum, Shader, Farbproben, Übersetzungen und Browserauswahl müssen zusammenpassen. Die bisherigen Filter behalten ihre Indizes. Schmale Übergänge an den Schwellenwerten glätten die Kanten. Die Ansichten umfassen auch Limettengrün auf Schwarz sowie experimentelle Farbkontrast-Hilfen für Rot-Grün und Blau-Gelb. Siehe das [Filterhandbuch](https://zerodot1.github.io/ZoomCraft/filter.html).
 
 Die Kamera nutzt möglichst viele Pixel innerhalb von 1.920 Pixeln an der langen Seite und insgesamt 1.920 × 1.080 Pixeln. Passt kein angebotenes Format, versucht die App das erste gemeldete Format. Für das Netzwerk nutzt sie JPEG-Qualität 95 mit ungefähr 30 Bildern pro Sekunde als Obergrenze. Bei ausgelastetem Encoder überspringt sie Bilder. Zuerst wird der Kamerazoom genutzt, danach digitale Vergrößerung. Diese kann keine fehlenden Details herstellen. Der Fokus kehrt nach Möglichkeit zur kontinuierlichen Scharfstellung zurück. Fixfokus-Objektive lassen sich nicht nachfokussieren. Ausrichtung, Mindestabstand, verfügbare Kameras, Licht, Geschwindigkeit und Wärmeentwicklung hängen vom Gerät ab.
 
@@ -81,7 +83,7 @@ PLAYERS=yes tests/streams.sh
 | Synthetische Streams | ffprobe erkannte getrennte und gemeinsame Spuren. mpv und VLC mit virtueller Ausgabe getestet. VLC nutzte bei Matroska avformat als Rückfall |
 | Browser | Chrome mit 320, 375, 430, 768 und 1280 CSS-Pixeln. Beide Sprachen der Projektseite, Browsersteuerung, Mikrofon und lokale Wiedergabe. Keine Drittanbieteranfragen beobachtet |
 
-Vor der Veröffentlichung echte Geräte mit Front-, Rück- und Fixfokuskameras prüfen. Mikrofon abziehen, Drehung sperren, Berechtigungen entziehen und alle vier Freigabemodi testen. TalkBack, reine Tastaturbedienung, große Systemschrift, Screenreader in verschiedenen Browsern, Bedienungshilfen-Taste am Gerät und Dauerbetrieb prüfen. Ton, Verzögerung und Lesbarkeit mit sehbehinderten Menschen beurteilen. Emulator und automatisierte Tests belegen keine vollständige Barrierefreiheit oder Funktion auf jedem Gerät.
+Für weitere Geräteprüfungen echte Geräte mit Front-, Rück- und Fixfokuskameras prüfen. Mikrofon abziehen, Drehung sperren, Berechtigungen entziehen und alle vier Freigabemodi testen. TalkBack, reine Tastaturbedienung, große Systemschrift, Screenreader in verschiedenen Browsern, Bedienungshilfen-Taste am Gerät und Dauerbetrieb prüfen. Ton, Verzögerung und Lesbarkeit mit sehbehinderten Menschen beurteilen. Emulator und automatisierte Tests belegen keine vollständige Barrierefreiheit oder Funktion auf jedem Gerät.
 
 ## Freigabe
 

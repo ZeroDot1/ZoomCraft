@@ -1,65 +1,60 @@
 # ZoomCraft
-## Real supermarket use
 
-ZoomCraft was used in a real supermarket to read labels and price signs. The [field image](docs/screens/supermarket.jpg) shows an offer label at 6.4× magnification. Android’s accessibility shortcut provides quick access to the magnifier. Button placement depends on the device. Read the [use case](docs/supermarket.html).
+**My free Android magnifier for people with low vision.** I am [ZeroDot1](https://github.com/ZeroDot1), a security researcher and the developer of ZoomCraft. I want to make letters, packaging and price labels easier to read with a phone. The app works offline without an account or advertising.
 
+[Website](https://zerodot1.github.io/ZoomCraft/) · [Download the latest signed APK](https://github.com/ZeroDot1/ZoomCraft/releases/latest/download/ZoomCraft.apk) · [Deutsch](README.de.md)
 
-[Website](https://zerodot1.github.io/ZoomCraft/) · [APK](https://github.com/ZeroDot1/ZoomCraft/releases/latest/download/ZoomCraft.apk)
+## Requirements and installation
 
-[Deutsch](README.de.md) · [User guide](docs/index.html) · [Engineering and verification](HANDBOOK.md) · [License](LICENSE)
+You need Android 17 or newer and a camera. I deliberately set this platform minimum because optional network sharing exposes camera and microphone controls. A recent Android baseline reduces risks associated with older platforms. Keep your device’s security updates current too.
 
-**A free Android magnifier for people with low vision, developed by [ZeroDot1](https://github.com/ZeroDot1).** Read a label with your phone, freeze a letter to move closer, or use a stand and a large monitor as a reading station.
+Download the signed `ZoomCraft.apk` from the latest GitHub release. The file ending in `-unsigned` cannot be installed directly. You can check `SHA256SUMS.txt` and the certificate with `apksigner verify --print-certs ZoomCraft.apk`. My GitHub certificate SHA-256 fingerprint is `3ef2515babadc6c650e303e415d1760f906c67b0a4041b811b6153349fb3d4c1`. Updates require the same signing source. The [installation guide](https://zerodot1.github.io/ZoomCraft/install.html) covers permissions and failures. F-Droid inclusion has been requested.
 
-Android 17 or newer · English and German · AGPL-3.0-or-later · Preparing for F-Droid
+## Using the magnifier
 
-<p>
-<img src="docs/screens/en-filters.png" width="230" alt="Contrast filter list with colour samples">
-<img src="docs/screens/en-menu.png" width="230" alt="Navigation, control size and accessibility settings">
-<img src="docs/screens/en-server.png" width="230" alt="Server off with separate camera and microphone choices">
-</p>
+1. Allow camera access and hold the phone above the text. Use **Focus centre** or tap the text.
+2. Adjust zoom and choose a comfortable view under **Filters**. The [filter guide](https://zerodot1.github.io/ZoomCraft/filters.html) explains all 22 views.
+3. Use **Freeze frame** to read at your own pace. **Save PNG** stores the filtered preview in Pictures/ZoomCraft.
+4. Enlarge controls in the menu. TalkBack supports labelled controls. Assign ZoomCraft an Android accessibility shortcut for quick access.
 
-## Security and the Android 17 minimum
+![Filter selection](docs/screens/en-filters.png)
 
-ZoomCraft deliberately requires Android 17 or newer. As a security researcher, project author ZeroDot1 chose a recent platform baseline to reduce exposure to older Android versions and their security limitations. This is especially relevant because the optional LAN server exposes camera and microphone controls to other devices.
+See the [user guide](https://zerodot1.github.io/ZoomCraft/guide.html) for more detail.
 
-The minimum API does not guarantee a secure device. Install current security updates and use a trusted private network. The LAN service uses unencrypted HTTP and WebSocket without authentication. Anyone on the same network can access enabled sources and controls. Stop the server after use and never forward its port to the internet.
+## Reading on a larger screen
 
-## Start reading
+Place the phone on a stand for longer documents and open the web interface on your LAN. Choose camera, microphone, both or neither on the phone. The default microphone is preselected and remains off until enabled.
 
-1. Allow camera access. Hold the phone above the page and use **Focus centre** or tap a word. Move back slightly if the camera cannot focus.
-2. Use **Zoom** or pinch. Choose **Filters** to try one of 22 views. The original, negative, contrast pairs, edges and new reading filters suit different documents.
-3. Choose **Freeze frame** and use the slider to enlarge the image. Drag to pan or use the slider’s TalkBack actions. **Save PNG** writes the complete filtered frame to **Pictures/ZoomCraft** without lossy compression. Choose **Live view** to resume.
-4. In the navigation menu, adjust **Control size** from compact to 250%. The Android font scale also applies. With TalkBack, move between labelled controls and double-tap to activate.
+**Security boundary:** The LAN service uses HTTP and WebSocket without encryption or authentication. Other network participants can view and control shared sources and activate a permitted microphone. Use a trusted network, never forward port 8765 to the internet and stop the server on the phone afterwards.
 
-To launch directly, open **Accessibility settings** from the menu and assign ZoomCraft to the Android accessibility button. Navigation mode and device software determine where it appears. You can also add the ZoomCraft tile to Quick Settings. ZoomCraft does not request access to the contents of other apps.
-
-## Read on a larger screen
-
-**Use only a trusted LAN.** The server has no password and no encryption. Anyone on the LAN can view and control shared video and turn on or hear a permitted microphone. Recipients can record streams. Closing a tab or leaving the app does not stop sharing.
-
-Open **Server**, choose camera, microphone, both or neither. Android’s default microphone is preselected. You can choose a different input before starting. Select automatic, portrait or landscape output. Start the server and open the copied address on another device. No internet access is required. In the browser, **Microphone** affects everyone. **Listen here** only changes playback in that tab. To revoke access, stop the server on the phone or in its notification.
-
-| Player address suffix | Content | Required |
+| Path | Content | Requirement |
 |---|---|---|
 | `/stream` | Motion JPEG | Camera |
-| `/audio.wav` | Mono PCM, 16 kHz, 16 bit | Active microphone |
-| `/live.mkv` | Motion JPEG and PCM | Both active |
+| `/audio.wav` | Mono PCM, 16 kHz, 16 bit | Microphone active |
+| `/live.mkv` | JPEG and PCM | Both active |
 
-Copy the complete address from the web controls into VLC’s **Open Network Stream** or run `mpv "URL"`. Reopen the mixed stream after switching the microphone back on. See the [technical notes](HANDBOOK.md) for compatibility limits.
+Copy the full address from the web interface into VLC or use `mpv "URL"`. See the [large-screen guide](https://zerodot1.github.io/ZoomCraft/lan.html).
 
-## Build and participate
+## My motivation and field use
 
-When `VERSION` increases on main, GitHub Actions publishes a [signed APK](https://github.com/ZeroDot1/ZoomCraft/releases) and checksums after a successful build. Install the file without `-unsigned`. Updates require a matching signing certificate.
+I believe electronic magnifiers paid for by German health insurers are far too expensive. I want to offer people with low vision a free reading aid. I used ZoomCraft to read a supermarket price label in a real shopping session. The [field report](https://zerodot1.github.io/ZoomCraft/supermarket.html) shows the view at 6.4× magnification.
 
-There is no public F-Droid release yet. Open this directory in Android Studio or use Java 17 with SDK platform 37.2 and Build Tools 37.0.0.
+## Technology and development
+
+- [Technical details and security boundaries](https://zerodot1.github.io/ZoomCraft/technical.html)
+- [Development, verification and release handbook](HANDBOOK.md)
+- [AGPL-3.0-or-later license](LICENSE)
+
+Build with Java 17, Android SDK 37.2 and Build Tools 37.0.0. The Gradle wrapper is included.
 
 ```sh
 ./gradlew assembleDebug assembleRelease lintDebug
 python3 tests/check_assets.py
+python3 tests/check_site_links.py
 ```
 
-[Build and release instructions](HANDBOOK.md#release) · [Data handling](HANDBOOK.md#privacy) · [Test record](HANDBOOK.md#verification)
+The version lives in `VERSION`. Increasing it on main triggers a signed GitHub release after checks pass.
 
-[Issues](https://github.com/ZeroDot1/ZoomCraft/issues), [pull requests](https://github.com/ZeroDot1/ZoomCraft/pulls) and accessible design feedback are welcome. Include the phone model, Android version, screen reader and reproduction steps. Omit private images, recordings and addresses. [Donate](https://www.amazon.de/hz/wishlist/ls/WRMQJT0MKFEL/).
+## Contact and support
 
-The [filter guide](https://zerodot1.github.io/ZoomCraft/filters.html) explains all 22 views, including the experimental colour assistance modes.
+I welcome [issues](https://github.com/ZeroDot1/ZoomCraft/issues), [pull requests](https://github.com/ZeroDot1/ZoomCraft/pulls) and [donations](https://www.amazon.de/hz/wishlist/ls/WRMQJT0MKFEL/). For bug reports, include the device, Android version, screen reader and reproduction steps. Please keep private images and network addresses out of reports.

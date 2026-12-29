@@ -6,8 +6,8 @@ import sys
 
 root = Path(__file__).resolve().parents[2] / 'docs'
 pages = {
-    'en': [('index.html','Home'),('supermarket.html','Supermarket'),('guide.html','Guide'),('install.html','Installation'),('lan.html','Large screen'),('technical.html','Technical details'),('build.html','Build'),('project.html','Project'),('filters.html','Filters')],
-    'de': [('de.html','Start'),('supermarkt.html','Supermarkt'),('anleitung.html','Anleitung'),('installation.html','Installation'),('grossbild.html','Großbild'),('technik.html','Technik'),('bauen.html','Bauen'),('projekt.html','Projekt'),('filter.html','Filter')],
+    'en': [('index.html','Home'),('guide.html','Guide'),('install.html','Installation'),('filters.html','Filters'),('lan.html','Large screen'),('supermarket.html','Field report'),('technical.html','Technical details'),('build.html','Build'),('project.html','Project')],
+    'de': [('de.html','Start'),('anleitung.html','Anleitung'),('installation.html','Installation'),('filter.html','Filter'),('grossbild.html','Großbild'),('supermarkt.html','Praxisbericht'),('technik.html','Technik'),('bauen.html','Bauen'),('projekt.html','Projekt')],
 }
 base = 'https://zerodot1.github.io/ZoomCraft/'
 check = '--check' in sys.argv

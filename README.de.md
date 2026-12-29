@@ -1,65 +1,60 @@
 # ZoomCraft
-## Praxiseinsatz im Supermarkt
 
-ZoomCraft wurde im echten Supermarkt zum Lesen von Etiketten und Preisschildern eingesetzt. Die [Praxisaufnahme](docs/screens/supermarket.jpg) zeigt ein Angebotsschild bei 6,4-facher Vergrößerung. Über Androids Bedienungshilfe-Kurzbefehl lässt sich die Lupe schnell öffnen. Die Position der Schaltfläche hängt vom Gerät ab. Mehr dazu steht im [Praxisbericht](docs/supermarkt.html).
+**Meine kostenlose Android-Lupe für Menschen mit Sehbehinderung.** Ich bin [ZeroDot1](https://github.com/ZeroDot1), Sicherheitsforscher und Entwickler von ZoomCraft. Ich möchte das Lesen von Briefen, Verpackungen und Preisschildern mit dem Smartphone erleichtern. Die App funktioniert offline und benötigt weder Konto noch Werbung.
 
+[Webseite](https://zerodot1.github.io/ZoomCraft/de.html) · [Aktuelle signierte APK herunterladen](https://github.com/ZeroDot1/ZoomCraft/releases/latest/download/ZoomCraft.apk) · [English](README.md)
 
-[Webseite](https://zerodot1.github.io/ZoomCraft/de.html) · [APK](https://github.com/ZeroDot1/ZoomCraft/releases/latest/download/ZoomCraft.apk)
+## Voraussetzungen und Installation
 
-[English](README.md) · [Anleitung](docs/de.html) · [Technik und Prüfungen](HANDBUCH.md) · [Lizenz](LICENSE)
+Du benötigst Android 17 oder neuer und eine Kamera. Ich beschränke die App bewusst auf diese Plattform, weil die optionale Netzwerkfunktion Zugriff auf freigegebene Kamera- und Mikrofonsteuerungen ermöglicht. Ein aktueller Android-Stand reduziert Risiken älterer Plattformen. Halte auch dein Gerät mit Sicherheitsupdates aktuell.
 
-**Kostenlose Android-Lupe für Menschen mit Sehbehinderung, entwickelt von [ZeroDot1](https://github.com/ZeroDot1).** Lies unterwegs ein Etikett, halte einen Brief als Standbild fest oder nutze dein Smartphone mit Halterung und großem Monitor als Bildschirmlesegerät.
+Lade die signierte `ZoomCraft.apk` aus dem neuesten GitHub-Release herunter. Die Datei mit `-unsigned` lässt sich nicht direkt installieren. Prüfe bei Bedarf `SHA256SUMS.txt` und das Zertifikat mit `apksigner verify --print-certs ZoomCraft.apk`. Der SHA-256-Fingerabdruck meines GitHub-Zertifikats lautet `3ef2515babadc6c650e303e415d1760f906c67b0a4041b811b6153349fb3d4c1`. Updates benötigen dieselbe Signaturquelle. Die [Installationsanleitung](https://zerodot1.github.io/ZoomCraft/installation.html) erklärt Berechtigungen und mögliche Fehler. Die F-Droid-Aufnahme ist beantragt.
 
-Ab Android 17 · Deutsch und Englisch · AGPL-3.0-or-later · In Vorbereitung für F-Droid
+## Die Lupe bedienen
 
-<p>
-<img src="docs/screens/de-filters.png" width="230" alt="Kontrastfilter mit Farbproben">
-<img src="docs/screens/de-menu.png" width="230" alt="Navigation, Größenregler und Bedienungshilfen">
-<img src="docs/screens/de-server.png" width="230" alt="Ausgeschalteter Server mit getrennter Kamera- und Mikrofonfreigabe">
-</p>
+1. Erlaube den Kamerazugriff und halte das Telefon über den Text. Nutze **Mitte fokussieren** oder tippe auf den Text.
+2. Stelle den Zoom ein und wähle unter **Filter** eine angenehme Ansicht. Die [Filterübersicht](https://zerodot1.github.io/ZoomCraft/filter.html) erklärt alle 22 Ansichten.
+3. Mit **Standbild** kannst du in Ruhe lesen. **PNG speichern** legt das gefilterte Bild in Vorschauauflösung unter Pictures/ZoomCraft ab.
+4. Über das Menü kannst du die Bedienelemente stufenlos vergrößern. TalkBack unterstützt beschriftete Bedienelemente. Weise ZoomCraft in den Android-Bedienungshilfen einem Kurzbefehl zu, um die Lupe schnell zu öffnen.
 
-## Sicherheit und Mindestversion Android 17
+![Filterauswahl](docs/screens/de-filters.png)
 
-ZoomCraft setzt bewusst Android 17 oder neuer voraus. Der Entwickler ZeroDot1 ist Sicherheitsforscher und hat eine aktuelle Plattform als Mindestvoraussetzung gewählt, um Risiken älterer Android-Versionen und ihrer Sicherheitsgrenzen zu reduzieren. Das ist besonders wichtig, weil der optionale LAN-Server Kamera- und Mikrofonsteuerung für andere Geräte bereitstellt.
-
-Die Mindestversion garantiert keine Sicherheit. Installiere aktuelle Sicherheitsupdates und nutze ein vertrauenswürdiges privates Netz. Der LAN-Dienst verwendet unverschlüsseltes HTTP und WebSocket ohne Anmeldung. Alle im selben Netz können auf freigegebene Quellen und Steuerungen zugreifen. Stoppe den Server nach der Nutzung und leite den Port niemals ins Internet weiter.
-
-## Erste Schritte
-
-1. Erlaube den Kamerazugriff. Halte das Telefon über den Text und wähle **Mitte fokussieren** oder tippe auf ein Wort. Vergrößere den Abstand etwas, wenn die Schrift unscharf bleibt.
-2. Vergrößere mit dem **Zoomregler** oder mit zwei Fingern. Unter **Filter** findest du 22 Ansichten, darunter Original, Negativ, Farbkontraste und Kantendarstellungen.
-3. Wähle **Standbild** und vergrößere den Ausschnitt mit dem Regler. Verschiebe ihn durch Ziehen oder über die TalkBack-Aktionen des Zoomreglers. **PNG speichern** legt das vollständige Standbild mit aktivem Filter verlustfrei unter **Pictures/ZoomCraft** ab. **Livebild** setzt die Vorschau fort.
-4. Im Menü kannst du die **Größe der Bedienelemente** von kompakt bis 250 % einstellen. Auch die Android-Schriftgröße wirkt sich aus. Mit TalkBack wechselst du per Wischgeste zwischen beschrifteten Elementen und aktivierst sie per Doppeltipp.
-
-Öffne im Menü **Bedienungshilfen** und weise ZoomCraft der Android-Bedienungshilfen-Taste zu. Die Position hängt von Navigationsart und Gerät ab. Alternativ kannst du die ZoomCraft-Kachel zu den Schnelleinstellungen hinzufügen. ZoomCraft benötigt keinen Zugriff auf Inhalte anderer Apps.
+Mehr zur Bedienung steht in der [Anleitung](https://zerodot1.github.io/ZoomCraft/anleitung.html).
 
 ## Am großen Bildschirm lesen
 
-**Nur in einem vertrauenswürdigen LAN verwenden.** Der Server arbeitet ohne Passwort und Verschlüsselung. Alle im LAN können das freigegebene Bild sehen und steuern sowie ein freigegebenes Mikrofon einschalten und mithören. Empfänger können die Übertragung aufzeichnen. Das Schließen des Browsers oder Verlassen der App beendet die Freigabe nicht.
+Für längere Dokumente kannst du das Smartphone auf einen Ständer setzen und die Weboberfläche im lokalen Netz öffnen. Wähle am Telefon Kamera, Mikrofon, beide oder keine Quelle. Das Standardmikrofon ist vorausgewählt und bleibt bis zur Freigabe ausgeschaltet.
 
-Öffne **Server**, wähle Kamera, Mikrofon, beides oder keine Quelle. Das Android-Standardmikrofon ist vorausgewählt. Bei Bedarf kannst du vor dem Start einen anderen Eingang wählen. Wähle automatische Ausrichtung, Hoch- oder Querformat. Starte den Server und öffne die kopierte Adresse auf dem anderen Gerät. Dazu brauchst du kein Internet. **Mikrofon** gilt für alle. **Hier mithören** betrifft nur die Wiedergabe in diesem Browser-Tab. Zum Widerrufen stoppe den Server am Telefon oder über die Benachrichtigung.
+**Sicherheitsgrenze:** Der LAN-Dienst verwendet HTTP und WebSocket ohne Verschlüsselung oder Anmeldung. Andere Teilnehmer im selben Netz können freigegebene Quellen ansehen, steuern und ein erlaubtes Mikrofon einschalten. Nutze ein vertrauenswürdiges Netz, leite Port 8765 niemals ins Internet weiter und stoppe den Server am Telefon nach Gebrauch.
 
-| Adressende | Inhalt | Voraussetzung |
+| Pfad | Inhalt | Voraussetzung |
 |---|---|---|
 | `/stream` | Motion JPEG | Kamera |
-| `/audio.wav` | Mono-PCM, 16 kHz, 16 Bit | Aktives Mikrofon |
-| `/live.mkv` | Motion JPEG und PCM | Beide aktiv |
+| `/audio.wav` | Mono-PCM, 16 kHz, 16 Bit | Mikrofon aktiv |
+| `/live.mkv` | JPEG und PCM | Beide aktiv |
 
-Kopiere die vollständige Adresse aus der Weboberfläche in VLC unter **Netzwerkstream öffnen** oder nutze `mpv "URL"`. Öffne den gemeinsamen Stream nach dem Wiedereinschalten des Mikrofons erneut. Das [Handbuch](HANDBUCH.md) beschreibt bekannte Einschränkungen.
+Kopiere die vollständige Adresse aus der Weboberfläche in VLC oder nutze `mpv "URL"`. Einzelheiten stehen in der [Großbild-Anleitung](https://zerodot1.github.io/ZoomCraft/grossbild.html).
 
-## Bauen und mitmachen
+## Meine Motivation und Praxiseinsatz
 
-Bei einer höheren Nummer in `VERSION` auf main veröffentlicht GitHub Actions nach erfolgreichem Build eine [signierte APK](https://github.com/ZeroDot1/ZoomCraft/releases) und Prüfsummen. Installiere nur die Datei ohne `-unsigned`. Für Updates muss die Signatur zur vorhandenen Installation passen.
+Ich halte die Preise elektronischer Lupen, die deutsche Krankenkassen bezahlen, für viel zu hoch. Ich möchte Menschen mit Sehbehinderung eine kostenlose Möglichkeit geben, selbstständig zu lesen. Ich habe ZoomCraft auch im Supermarkt beim Lesen eines Preisschilds eingesetzt. Der [Praxisbericht](https://zerodot1.github.io/ZoomCraft/supermarkt.html) zeigt die Aufnahme bei 6,4-facher Vergrößerung.
 
-Es gibt noch keine öffentliche F-Droid-Version. Öffne das Verzeichnis in Android Studio oder verwende Java 17 mit SDK-Plattform 37.2 und Build Tools 37.0.0.
+## Technik und Entwicklung
+
+- [Technische Daten und Sicherheitsgrenzen](https://zerodot1.github.io/ZoomCraft/technik.html)
+- [Handbuch für Entwicklung, Prüfungen und Releases](HANDBUCH.md)
+- [Lizenz AGPL-3.0-or-later](LICENSE)
+
+Zum Bauen benötigst du Java 17, Android SDK 37.2 und Build Tools 37.0.0. Der Gradle-Wrapper ist enthalten.
 
 ```sh
 ./gradlew assembleDebug assembleRelease lintDebug
 python3 tests/check_assets.py
+python3 tests/check_site_links.py
 ```
 
-[Veröffentlichung](HANDBUCH.md#freigabe) · [Datenschutz](HANDBUCH.md#datenschutz) · [Prüfprotokoll](HANDBUCH.md#prüfungen)
+Die Versionsnummer steht in `VERSION`. Ein höherer Wert auf main löst nach erfolgreichen Prüfungen das signierte GitHub-Release aus.
 
-[Issues](https://github.com/ZeroDot1/ZoomCraft/issues), [Pull Requests](https://github.com/ZeroDot1/ZoomCraft/pulls) und Rückmeldungen zur Bedienbarkeit sind willkommen. Bitte nenne Gerät, Android-Version, Screenreader und Schritte zum Nachstellen. Lass private Bilder, Aufnahmen und Adressen weg. [Spenden](https://www.amazon.de/hz/wishlist/ls/WRMQJT0MKFEL/)
+## Kontakt und Unterstützung
 
-[Filterhandbuch](https://zerodot1.github.io/ZoomCraft/filter.html) erklärt alle 22 Ansichten einschließlich der experimentellen Farbkontrast-Hilfen.
+Ich freue mich über [Issues](https://github.com/ZeroDot1/ZoomCraft/issues), [Pull Requests](https://github.com/ZeroDot1/ZoomCraft/pulls) und [Spenden](https://www.amazon.de/hz/wishlist/ls/WRMQJT0MKFEL/). Bei Fehlerberichten helfen Gerät, Android-Version, Screenreader und Schritte zur Reproduktion. Bitte keine privaten Bilder oder Netzwerkadressen veröffentlichen.
