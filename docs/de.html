@@ -17,6 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg"><link rel="stylesheet" href="site.css">
 <script defer src="navigation.js"></script>
+<script defer src="demo-filters.js"></script>
 <script defer src="demo.js"></script>
 <meta property="og:title" content="ZoomCraft – Kostenlose Android-Lupe für Menschen mit Sehbehinderung">
 <meta property="og:description" content="Kostenlose Android-Lupe für Menschen mit Sehbehinderung. Vergrößere Texte, nutze Kontrastfilter und lies mit dem Smartphone offline oder am großen Bildschirm.">
@@ -42,15 +43,19 @@
 <p>Nutze dein Android-Smartphone als Lupe. Lies einen Brief, prüfe ein Etikett oder betrachte eine ganze Seite am großen Bildschirm. Kostenlos, ohne Werbung und ohne Konto.</p>
 <div class="actions flex flex-wrap items-center"><a class="cta download" href="https://github.com/ZeroDot1/ZoomCraft/releases/latest/download/ZoomCraft.apk">APK herunterladen</a><a class="cta hover:brightness-110" href="anleitung.html#guide">Erste Schritte</a>
 <a href="installation.html#install">Installation</a></div></div>
-<figure><figcaption>Leseprobe ohne Kamera ausprobieren</figcaption>
-<div id="sample">Aa</div>
-<label for="size">Schriftgröße</label><output for="size">4×</output>
-<input id="size" type="range" min="1" max="9" value="4" step=".1">
-<label for="palette">Kontrast</label>
-<select id="palette"><option value="#baff00/black">Warngrün auf Schwarz</option>
-<option value="white/black">Weiß auf Schwarz</option>
-<option value="cyan/black">Cyan auf Schwarz</option>
-<option value="#ffca44/#030826">Gold auf Dunkelblau</option></select></figure>
+<figure class="reading-demo" aria-labelledby="demo-title">
+<figcaption id="demo-title">Interaktive Leseprobe ohne Kamera</figcaption>
+<p>Probiere die Filter an einem Beispiel-Etikett aus. Die Vorschau verwendet ein künstliches Bild und zeigt keine Kameradaten.</p>
+<div class="demo-screen" tabindex="0" role="region" aria-label="Vergrößerte Vorschau, bei Bedarf scrollen"><canvas id="sample" width="760" height="460" role="img" aria-label="Haferflocken · 500 g · 1,79 € · Grundpreis 3,58 €/kg"></canvas></div>
+<p class="demo-transcript">Beispieltext · Haferflocken · 500 g · 1,79 € · Grundpreis 3,58 €/kg</p>
+<div class="demo-controls">
+<label for="palette">Bildfilter</label><select id="palette" aria-describedby="filter-description"><option value="0">Original</option></select>
+<p id="filter-description" aria-live="polite"></p>
+<label for="size">Vergrößerung <output for="size">1×</output></label>
+<input id="size" type="range" min="1" max="3" value="1" step=".1">
+</div>
+<noscript><p>Für die interaktive Vorschau ist JavaScript erforderlich.</p></noscript>
+</figure>
 </section>
 <section><h2>Mit dem Smartphone kleine Schrift lesen</h2>
 <p>Ein Brief liegt auf dem Tisch, die Schrift ist klein und das Licht fällt ungünstig. Mit ZoomCraft kannst du die Kamera deines Android-Smartphones als Lupe verwenden. Halte das Telefon über den Text und vergrößere das Bild, bis die Buchstaben für dich angenehm lesbar sind. Mit dem Zoomregler findest du schrittweise eine passende Größe.</p>
