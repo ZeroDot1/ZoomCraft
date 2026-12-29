@@ -276,7 +276,9 @@ function streamStatus(){
  const {video,mic}=state;
  for(const [id,active] of Object.entries({video,sound:mic,mixed:video&&mic})){
   const label=el(id+'State');
-  const message=!online?tr('Unknown','Unbekannt'):active?tr('Active','Aktiv'):tr('Off','Aus');
+  const message=!online?tr('Unknown','Unbekannt'):active && id!=='sound' && !state.cameraReady
+    ?tr('Camera unavailable or starting','Kamera startet oder ist nicht verfügbar')
+    :active?tr('Active','Aktiv'):tr('Off','Aus');
   if(label.textContent!==message)label.textContent=message;
  }
 }
@@ -353,8 +355,9 @@ function show(s){
  el('jump').hidden=!s.video;
  for(const id of ['picture','view'])el(id).hidden=!s.video;
  el('idle').hidden=s.video;
- if(s.video&&!el('view').hasAttribute('src'))el('view').src='/stream';
- if(!s.video&&el('view').hasAttribute('src'))el('view').removeAttribute('src');
+ if(s.video&&s.cameraReady&&!el('view').hasAttribute('src'))el('view').src='/stream';
+ if((!s.video||!s.cameraReady)&&el('view').hasAttribute('src'))el('view').removeAttribute('src');
+ el('view').hidden=!s.video||!s.cameraReady;
  el('permission').hidden=s.allowed;
  el('mic').disabled=!s.allowed;
  el('listen').disabled=!s.mic;

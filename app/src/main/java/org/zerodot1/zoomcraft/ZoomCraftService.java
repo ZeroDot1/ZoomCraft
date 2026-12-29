@@ -94,6 +94,7 @@ public final class ZoomCraftService extends Service {
     private volatile boolean mirrorX;
     private volatile boolean frozen;
     private volatile boolean torch;
+    private volatile boolean cameraReady;
     private String serverUrls = "";
     private volatile String lastStatus = "";
 
@@ -126,6 +127,13 @@ public final class ZoomCraftService extends Service {
         }
 
         engine = new MagnifierEngine(getApplicationContext(), new MagnifierEngine.Listener() {
+            @Override
+            public void onCameraReady(boolean ready) {
+                cameraReady = ready;
+                LocalControlServer current = server;
+                if (!ready && current != null) current.clearFrame();
+            }
+
             @Override
             public void onJpeg(byte[] jpeg) {
                 LocalControlServer s = server;
@@ -434,12 +442,12 @@ public final class ZoomCraftService extends Service {
                     current != null && current.hasAudio(), current != null && current.allowsMic());
         }
         return String.format(Locale.ROOT,
-                "{\"cameraId\":%s,\"zoom\":%.1f,\"filter\":%s,\"frozen\":%b,\"torch\":%b,\"video\":%b,\"mic\":%b,\"allowed\":%b,\"layout\":%d,\"mirror\":%b}",
+                "{\"cameraId\":%s,\"zoom\":%.1f,\"filter\":%s,\"frozen\":%b,\"torch\":%b,\"video\":%b,\"cameraReady\":%b,\"mic\":%b,\"allowed\":%b,\"layout\":%d,\"mirror\":%b}",
                 LocalControlServer.jsonString(selectedCamera == null ? "" : selectedCamera),
                 zoom,
                 LocalControlServer.jsonString(filter.name()),
                 frozen,
-                torch, current != null && current.isVideoEnabled(),
+                torch, current != null && current.isVideoEnabled(), cameraReady,
                 current != null && current.hasAudio(), current != null && current.allowsMic(), layoutMode, mirrorX);
     }
 

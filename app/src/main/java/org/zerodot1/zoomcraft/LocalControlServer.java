@@ -119,6 +119,11 @@ final class LocalControlServer implements AutoCloseable {
         }
     }
 
+    void clearFrame() {
+        latest.set(null);
+        synchronized (frameLock) { frameLock.notifyAll(); }
+    }
+
     synchronized String start() throws IOException {
         if (closed) throw new IOException("Server instance is already closed");
         if (running) return "Server läuft bereits";

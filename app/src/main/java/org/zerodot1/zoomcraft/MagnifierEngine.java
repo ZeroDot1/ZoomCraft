@@ -42,6 +42,7 @@ final class MagnifierEngine implements AutoCloseable {
         void onJpeg(byte[] jpeg);
         void onStatus(String text);
         void onCameraIds(String[] ids);
+        void onCameraReady(boolean ready);
     }
 
     private static final int TARGET_W = 1920;
@@ -199,6 +200,7 @@ final class MagnifierEngine implements AutoCloseable {
         }
         if (device != null && id.equals(currentPhysicalId == null ? currentId : currentId + "#" + currentPhysicalId)) return;
         int generation = ++cameraGeneration;
+        listener.onCameraReady(false);
         releaseCamera();
         try {
             int physicalSep = id.indexOf('#');
@@ -267,8 +269,10 @@ final class MagnifierEngine implements AutoCloseable {
                                         session = configured;
                                         try {
                                             updateRequest();
+                                            listener.onCameraReady(true);
                                             listener.onStatus("Kamera " + id + " aktiv (GPU)");
                                         } catch (CameraAccessException | RuntimeException e) {
+                                            listener.onCameraReady(false);
                                             listener.onStatus("Kamerastart fehlgeschlagen");
                                         }
                                     }
@@ -292,7 +296,10 @@ final class MagnifierEngine implements AutoCloseable {
                     camera.close();
                     finishFailedOpening(id, generation);
                     if (device == camera) device = null;
-                    if (generation == cameraGeneration) listener.onStatus("Kamera getrennt");
+                    if (generation == cameraGeneration) {
+                        listener.onCameraReady(false);
+                        listener.onStatus("Kamera getrennt");
+                    }
                 }
 
                 @Override
@@ -300,7 +307,10 @@ final class MagnifierEngine implements AutoCloseable {
                     camera.close();
                     finishFailedOpening(id, generation);
                     if (device == camera) device = null;
-                    if (generation == cameraGeneration) listener.onStatus("Kamerafehler " + error);
+                    if (generation == cameraGeneration) {
+                        listener.onCameraReady(false);
+                        listener.onStatus("Kamerafehler " + error);
+                    }
                 }
             }, cameraHandler);
         } catch (CameraAccessException | RuntimeException e) {
@@ -334,6 +344,7 @@ final class MagnifierEngine implements AutoCloseable {
         if (closed) return;
         cameraHandler.post(() -> {
             cameraGeneration++;
+            listener.onCameraReady(false);
             pendingCameraId = null;
             queuedCameraId = null;
             releaseCamera();
