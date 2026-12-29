@@ -35,15 +35,38 @@
 <details class="mobile-nav"><summary>Menü</summary><nav aria-label="Menü"><a href="de.html">Start</a><a href="anleitung.html">Anleitung</a><a href="installation.html">Installation</a><a href="filter.html">Filter</a><a href="grossbild.html" aria-current="page">Großbild</a><a href="supermarkt.html">Praxisbericht</a><a href="technik.html">Technik</a><a href="bauen.html">Bauen</a><a href="vergleich.html">Vergleich</a><a href="projekt.html">Projekt</a></nav></details>
 </div></header>
 <main id="main" class="page-content">
-<section class="split grid grid-cols-1 lg:grid-cols-[2fr_3fr]" id="lan"><h1>Am großen Bildschirm lesen</h1><div>
-<p class="warning">Nutze nur ein vertrauenswürdiges privates Netz. Es gibt kein Passwort und keine Verschlüsselung. Alle im LAN können das freigegebene Bild sehen und steuern sowie ein freigegebenes Mikrofon einschalten und mithören.</p>
-<ol><li>Stelle das Smartphone auf eine stabile Halterung über der Seite. Verbinde beide Geräte mit demselben Netzwerk.</li>
-<li>Wähle unter „Server“ die Kamera, das Mikrofon, beide oder keine Quelle. Das Standardmikrofon ist vorausgewählt. Du kannst einen anderen Eingang wählen. Stelle die Ausrichtung ein und starte den Server.</li>
-<li>Öffne die angezeigte Adresse samt Port im Browser. Der Mikrofon-Schalter gilt für alle. „Hier mithören“ betrifft nur deinen Browser. Über „Streams“ gelangst du zu den Kopiertasten für die Player-Adressen. Steht das Bild auf dem Kopf, wähle „Nur hier um 180° drehen“.</li>
-<li>Stoppe anschließend den Server am Telefon oder über die Benachrichtigung. Beim Schließen des Browsers läuft er weiter.</li></ol>
-<details><summary>mpv &amp; VLC</summary><p>Kopiere die vollständige Stream-Adresse aus der Weboberfläche. Öffne in VLC einen Netzwerkstream. Für mpv nutze <code>mpv "URL"</code>.</p>
-<ul><li><code>/live.mkv</code> · Bild und Ton</li><li><code>/audio.wav</code> · Nur Ton</li><li><code>/stream</code> · Nur Bild</li></ul></details>
-<details><summary>Datenschutz</summary><p>Die Lupe arbeitet offline. Einstellungen bleiben auf dem Telefon. Nur die Taste „PNG speichern“ am Smartphone speichert ein Standbild in der Galerie. Ton und Video werden nicht gespeichert. Empfangsgeräte können den Stream aufzeichnen. Externe Links öffnen sich nur auf Wunsch.</p></details></div></section><section class="reading-story"><h2>Einen Leseplatz einrichten</h2><p>Stelle das Smartphone für einen längeren Brief auf einen stabilen Ständer über dem Papier. Richte den Computer so aus, dass du bequem sitzt, und öffne die am Smartphone angezeigte Adresse. Schiebe das Papier langsam unter der Kamera weiter.</p><p>Im lokalen Netz können andere Personen auf freigegebene Quellen zugreifen. Nutze ein vertrauenswürdiges Netz, gib nur benötigte Quellen frei und stoppe den Server anschließend am Smartphone. Der Browser kann das erlaubte Mikrofon einschalten. Prüfe deshalb seinen Zustand vor der Freigabe.</p></section>
+<section class="reading-story" id="lan">
+<p class="eyebrow">ZoomCraft · Großbild-Anleitung</p>
+<h1>Das Smartphone als Bildschirmlesegerät nutzen</h1>
+<p>Ich habe die Netzwerkfunktion entwickelt, damit du längere Texte an einem großen Bildschirm lesen kannst. Das Smartphone steht über dem Papier und überträgt das Kamerabild an deinen Computer. Mit einer stabilen Halterung und einem Monitor kann ZoomCraft die Rolle eines Bildschirmlesegeräts übernehmen.</p>
+<p>Ob die Kombination ein separates Gerät für dich ersetzen kann, hängt von deinem Sehbedarf, der Kamera, dem Bildschirm und der Ergonomie ab. Probiere sie mit einem Brief oder einer Buchseite aus. Eine feste Halterung hilft, Abstand und Fokus beizubehalten.</p>
+</section>
+<section class="split grid grid-cols-1 lg:grid-cols-[2fr_3fr]">
+<h2>Den Leseplatz einrichten</h2><div>
+<ol>
+<li><strong>Halterung und Licht.</strong> Stelle das Telefon stabil mit der Rückkamera nach unten über eine ebene Fläche. Achte auf freie Sicht, ausreichend Platz für das Papier und möglichst gleichmäßiges Licht. Vermeide Spiegelungen auf glänzenden Seiten.</li>
+<li><strong>Bildschirm positionieren.</strong> Stelle den Monitor so auf, dass du bequem sitzt. Lege Maus oder Tastatur in Reichweite. Schiebe das Papier langsam unter der Kamera weiter, um der Zeile zu folgen.</li>
+<li><strong>Netzwerk verbinden.</strong> Verbinde Telefon und Computer mit demselben vertrauenswürdigen lokalen Netz. Ein Internetzugang ist für die Übertragung nicht nötig. Gastnetze können Verbindungen zwischen Geräten blockieren.</li>
+<li><strong>Quellen auswählen.</strong> Öffne am Telefon „Server“. Wähle Kamera, Mikrofon, beide oder keine Quelle. Für den Leseplatz reicht meist die Kamera. Das Standardmikrofon ist vorausgewählt, wird aber erst nach Freigabe und Aktivierung verwendet.</li>
+<li><strong>Ausrichtung und Start.</strong> Wähle Hochformat, Querformat oder die automatische Ausrichtung. Starte den Server und öffne am Computer die angezeigte vollständige Adresse einschließlich Port. Kopieren am Telefon erleichtert die Übernahme.</li>
+<li><strong>Lesen und einstellen.</strong> Wähle Zoom und Kontrastfilter für den Text. Nutze die Fokustaste, wenn die Schrift unscharf ist. Ein Standbild hilft beim Lesen einer einzelnen Stelle. Steht das Bild nur im Browser auf dem Kopf, wähle „Nur hier um 180° drehen“.</li>
+</ol></div></section>
+<section class="split grid grid-cols-1 lg:grid-cols-[2fr_3fr]">
+<h2>Beim längeren Lesen laden</h2><div>
+<p>Die Kamera und die laufende Übertragung benötigen Energie. Für einen längeren Leseplatz kannst du ein passendes Ladekabel angeschlossen lassen. Führe das Kabel so, dass es nicht am Smartphone zieht und du das Papier frei bewegen kannst.</p>
+<p>Nutze ein geeignetes Ladegerät und lass das Telefon belüftet. Wird es heiß oder meldet Android eine Temperaturwarnung, unterbrich die Nutzung und lass es abkühlen. Ladehinweise und Schutzfunktionen deines Geräts gelten weiterhin.</p></div></section>
+<section class="split grid grid-cols-1 lg:grid-cols-[2fr_3fr]">
+<h2>Bewusst einfacher Zugang</h2><div>
+<p>Ich habe auf ein Passwort verzichtet, damit insbesondere ältere Menschen den Leseplatz mit möglichst wenigen Schritten öffnen können. Die Adresse am Computer aufzurufen genügt innerhalb des erreichbaren lokalen Netzes.</p>
+<p class="warning">Diese Entscheidung hat eine wichtige Sicherheitsgrenze. HTTP und WebSocket sind unverschlüsselt. Jede Person im erreichbaren LAN kann freigegebene Quellen ansehen und steuern sowie ein am Telefon erlaubtes Mikrofon einschalten und mithören. Nutze nur ein vertrauenswürdiges Netz. Leite Port 8765 niemals ins Internet weiter.</p>
+<p>Schalte nur die benötigten Quellen frei. Der Mikrofon-Schalter in der Weboberfläche wirkt für alle Teilnehmer. „Hier mithören“ steuert nur die Wiedergabe im eigenen Browser. Stoppe den Server am Telefon oder über die Benachrichtigung, wenn du fertig bist. Das Schließen des Browser-Tabs beendet die Freigabe nicht.</p></div></section>
+<section><h2>Browser, mpv und VLC</h2>
+<p>Die Weboberfläche bietet die Bedienung und zeigt die vollständigen Stream-Adressen. Für einen externen Player kopierst du die passende Adresse aus „Streams“. Die folgenden Pfade werden an die am Telefon angezeigte Adresse angehängt.</p>
+<ul><li><code>/stream</code> · Nur Kamerabild als Motion JPEG.</li><li><code>/audio.wav</code> · Nur freigegebener Mikrofonton als Mono-PCM.</li><li><code>/live.mkv</code> · Bild und Ton gemeinsam, wenn beide Quellen aktiv sind.</li></ul>
+<p>Öffne in VLC einen Netzwerkstream oder nutze <code>mpv "URL"</code>. Nach dem erneuten Einschalten des Mikrofons kann es nötig sein, den gemeinsamen Stream neu zu öffnen.</p></section>
+<section class="reading-story"><h2>Wenn das Bild stockt</h2>
+<p>Prüfe, ob beide Geräte das lokale Netz erreichen und der Server noch läuft. Öffne die vollständige Adresse mit Port. Bei schwacher WLAN-Verbindung hilft es oft, den Abstand zum Zugangspunkt zu verkleinern. Prüfe bei unscharfer Schrift auch Licht, Abstand und Fokus.</p>
+<p>Der lokale Leseplatz funktioniert ohne Internet. Nur die ausdrücklich gewählte Funktion überträgt Medien. ZoomCraft speichert keinen laufenden Ton oder Videostream. Empfangende Geräte können die Übertragung dennoch aufzeichnen. <a href="technik.html">Technische Daten und Grenzen</a> erläutern Formate und Verbindungsgrenzen.</p></section>
 </main>
 <footer class="site-footer"><span>© <time data-current-year datetime="2026">2026</time> <a href="https://github.com/ZeroDot1">ZeroDot1</a></span><a href="LICENSE.txt">AGPL-3.0-or-later</a></footer>
 </body></html>

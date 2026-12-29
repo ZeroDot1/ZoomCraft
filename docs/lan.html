@@ -35,15 +35,38 @@
 <details class="mobile-nav"><summary>Menu</summary><nav aria-label="Menu"><a href="index.html">Home</a><a href="guide.html">Guide</a><a href="install.html">Installation</a><a href="filters.html">Filters</a><a href="lan.html" aria-current="page">Large screen</a><a href="supermarket.html">Field report</a><a href="technical.html">Technical details</a><a href="build.html">Build</a><a href="compare.html">Compare</a><a href="project.html">Project</a></nav></details>
 </div></header>
 <main id="main" class="page-content">
-<section class="split grid grid-cols-1 lg:grid-cols-[2fr_3fr]" id="lan"><h1>Read on a larger screen</h1><div>
-<p class="warning">Use a trusted private network only. There is no password or encryption. Anyone on the LAN can see and control shared video and turn on or hear a permitted microphone.</p>
-<ol><li>Place the phone on a stable stand above the page. Connect both devices to the same network.</li>
-<li>Under Server, choose camera, microphone, both or neither. The default microphone is preselected. You can choose a different input. Set image orientation and start the server.</li>
-<li>Open the displayed address including the port in your browser. The microphone switch affects everyone. Listen here controls only your browser. Select Streams to copy player addresses. If the image is upside down, use Rotate this view 180°.</li>
-<li>Stop the server on the phone or in the notification when finished. Closing the browser leaves the server running.</li></ol>
-<details><summary>mpv &amp; VLC</summary><p>Copy the full stream address from the web controls. In VLC open a network stream. For mpv use <code>mpv "URL"</code>.</p>
-<ul><li><code>/live.mkv</code> · Picture and sound</li><li><code>/audio.wav</code> · Audio only</li><li><code>/stream</code> · Video only</li></ul></details>
-<details><summary>Privacy</summary><p>The magnifier works offline. Settings stay on the phone. Only the Save PNG button on the phone saves a still image to the gallery. Audio and video are never saved. A receiving device can record the stream. External links open only when selected.</p></details></div></section><section class="reading-story"><h2>Setting up a reading station</h2><p>For a longer letter, put the phone on a stable stand above the paper. Place the computer where you can sit comfortably and open the address shown on the phone. Move the paper slowly beneath the camera to follow the lines.</p><p>The local connection gives other people on the same network access to enabled sources. Use a trusted network, share only the sources you need and stop the server on the phone when finished. The browser can control the permitted microphone, so check its state before sharing.</p></section>
+<section class="reading-story" id="lan">
+<p class="eyebrow">ZoomCraft · Large-screen guide</p>
+<h1>Use your phone as a desktop video magnifier</h1>
+<p>I developed network sharing so you can read longer documents on a large screen. The phone sits above the paper and sends its camera view to your computer. With a stable stand and monitor, ZoomCraft can serve as a desktop video magnifier.</p>
+<p>Whether this can replace a dedicated device for you depends on your vision, camera, screen and ergonomics. Try it with a letter or book page. A fixed stand helps keep the distance and focus steady.</p>
+</section>
+<section class="split grid grid-cols-1 lg:grid-cols-[2fr_3fr]">
+<h2>Set up your reading station</h2><div>
+<ol>
+<li><strong>Stand and lighting.</strong> Secure the phone with the rear camera facing down over a flat surface. Leave room to move the paper. Use even lighting and avoid glare on glossy pages.</li>
+<li><strong>Position the screen.</strong> Place the monitor where you can sit comfortably. Keep the keyboard or mouse within reach. Move the paper slowly beneath the camera to follow a line.</li>
+<li><strong>Connect the network.</strong> Connect the phone and computer to the same trusted local network. Internet access is unnecessary. Guest networks may block connections between devices.</li>
+<li><strong>Choose sources.</strong> Open Server on the phone. Select camera, microphone, both or neither. The camera is usually enough for reading. The default microphone is preselected and remains off until permitted and enabled.</li>
+<li><strong>Orientation and start.</strong> Choose portrait, landscape or automatic orientation. Start the server and open the full address shown on the phone, including the port. You can copy it on the phone.</li>
+<li><strong>Read and adjust.</strong> Choose zoom and a contrast filter. Use focus if the text is blurred. Freeze a frame to inspect a detail. If the browser image alone is upside down, use Rotate this view 180°.</li>
+</ol></div></section>
+<section class="split grid grid-cols-1 lg:grid-cols-[2fr_3fr]">
+<h2>Keep the phone charged</h2><div>
+<p>Camera capture and streaming use battery power. For a longer session, you can leave a suitable charging cable connected. Route it so it does not pull on the phone or obstruct the paper.</p>
+<p>Use a suitable charger and keep the phone ventilated. If it gets hot or Android shows a temperature warning, pause and let it cool. Follow the device’s charging guidance and protection features.</p></div></section>
+<section class="split grid grid-cols-1 lg:grid-cols-[2fr_3fr]">
+<h2>Why access has no password</h2><div>
+<p>I chose to leave out a password so older people in particular can open the reading station in as few steps as possible. On the reachable local network, open the address on the computer to connect.</p>
+<p class="warning">This choice has an important security boundary. HTTP and WebSocket traffic is unencrypted. Anyone on the reachable LAN can view and control enabled sources and turn on or hear a microphone permitted on the phone. Use a trusted network only. Never forward port 8765 to the internet.</p>
+<p>Enable only the sources you need. The microphone switch in the web interface affects everyone. Listen here controls playback in your own browser. Stop the server on the phone or in the notification when finished. Closing the browser tab leaves sharing active.</p></div></section>
+<section><h2>Browser, mpv and VLC</h2>
+<p>The web interface provides controls and full stream addresses. Copy the appropriate address from Streams for an external player. These paths follow the address displayed on the phone.</p>
+<ul><li><code>/stream</code> · Camera video only, Motion JPEG.</li><li><code>/audio.wav</code> · Permitted microphone audio only, mono PCM.</li><li><code>/live.mkv</code> · Combined video and audio when both sources are active.</li></ul>
+<p>Open a network stream in VLC or use <code>mpv "URL"</code>. After turning the microphone back on, you may need to reopen the combined stream.</p></section>
+<section class="reading-story"><h2>Troubleshooting</h2>
+<p>Check that both devices can reach the local network and that the server is running. Use the complete address including the port. If Wi-Fi is weak, moving closer to the access point may help. For blurred text, check lighting, distance and focus.</p>
+<p>The reading station works without internet. Media is shared only when you enable the feature. ZoomCraft does not store a continuous audio or video stream. Receiving devices can still record it. <a href="technical.html">Technical details and limits</a> explain formats and connection limits.</p></section>
 </main>
 <footer class="site-footer"><span>© <time data-current-year datetime="2026">2026</time> <a href="https://github.com/ZeroDot1">ZeroDot1</a></span><a href="LICENSE.txt">AGPL-3.0-or-later</a></footer>
 </body></html>
