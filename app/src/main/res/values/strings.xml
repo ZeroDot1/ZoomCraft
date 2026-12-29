@@ -90,4 +90,9 @@
     <string name="load_selected_profile">Load selected profile</string>
     <string name="save_selected_profile">Save current settings to profile</string>
     <string name="profile_saved">Profile saved</string>
+    <string name="auto_contrast">Automatic contrast</string>
+    <string name="sharpness">Sharp text filter strength</string>
+    <string name="lighting_warnings">Warn about poor lighting</string>
+    <string name="too_dark">Image is very dark. Try more light.</string>
+    <string name="too_bright">Image is very bright. Reduce glare or change the angle.</string>
 </resources>

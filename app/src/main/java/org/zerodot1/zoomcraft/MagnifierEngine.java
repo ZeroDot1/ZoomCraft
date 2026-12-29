@@ -45,6 +45,7 @@ final class MagnifierEngine implements AutoCloseable {
         void onCameraReady(boolean ready);
         void onMicrophoneReady(boolean ready);
         void onMicrophoneRate(int rate);
+        void onLighting(int condition);
     }
 
     private final int capturePixelBudget;
@@ -96,7 +97,7 @@ final class MagnifierEngine implements AutoCloseable {
         };
         cameraThread.start();
         cameraHandler = new Handler(cameraThread.getLooper());
-        this.gpu = new GpuRenderer(listener::onJpeg, listener::onStatus, this::onGpuReady);
+        this.gpu = new GpuRenderer(listener::onJpeg, listener::onStatus, this::onGpuReady, listener::onLighting);
         this.microphone = new MicrophoneCapture(appContext, new MicrophoneCapture.Listener() {
             @Override
             public void pcm(byte[] data) {
@@ -553,6 +554,10 @@ final class MagnifierEngine implements AutoCloseable {
     void setFilter(Filter value) {
         gpu.setFilter(value.ordinal());
     }
+
+    void setAutoContrast(boolean enabled) { gpu.setAutoContrast(enabled); }
+    void setSharpness(float value) { gpu.setSharpness(value); }
+    void setLightingWarnings(boolean enabled) { gpu.setLightingWarnings(enabled); }
 
     void freeze(boolean value) {
         gpu.setFrozen(value);

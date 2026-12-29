@@ -374,6 +374,36 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
             updateReadingGuide();
         });
         panel.addView(color);
+        android.widget.CheckBox contrast = new android.widget.CheckBox(this);
+        contrast.setText(R.string.auto_contrast);
+        contrast.setTextColor(Color.WHITE);
+        contrast.setChecked(service != null && service.autoContrast());
+        contrast.setOnCheckedChangeListener((button, checked) -> {
+            if (service != null) service.setAutoContrast(checked);
+        });
+        panel.addView(contrast);
+        android.widget.CheckBox lighting = new android.widget.CheckBox(this);
+        lighting.setText(R.string.lighting_warnings);
+        lighting.setTextColor(Color.WHITE);
+        lighting.setChecked(service != null && service.lightingWarnings());
+        lighting.setOnCheckedChangeListener((button, checked) -> {
+            if (service != null) service.setLightingWarnings(checked);
+        });
+        panel.addView(lighting);
+        TextView sharpnessTitle = text(getString(R.string.sharpness), 16);
+        panel.addView(sharpnessTitle);
+        SeekBar sharpnessSlider = new SeekBar(this);
+        sharpnessSlider.setContentDescription(getString(R.string.sharpness));
+        sharpnessSlider.setMax(30);
+        sharpnessSlider.setProgress(Math.round((service == null ? 1.5f : service.sharpness()) * 10));
+        sharpnessSlider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onStartTrackingTouch(SeekBar bar) { }
+            @Override public void onStopTrackingTouch(SeekBar bar) { }
+            @Override public void onProgressChanged(SeekBar bar, int progress, boolean user) {
+                if (user && service != null) service.setSharpness(progress / 10f);
+            }
+        });
+        panel.addView(sharpnessSlider);
         Spinner profiles = new Spinner(this);
         profiles.setContentDescription(getString(R.string.reading_profile));
         profiles.setAdapter(adapter(java.util.Arrays.asList(getString(R.string.profile_book),
@@ -1060,6 +1090,11 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
     @Override
     public void onStatus(String text) {
         showStatus(text);
+    }
+
+    @Override public void onLightingWarning(int condition) {
+        Toast.makeText(this, condition == 1 ? R.string.too_dark : R.string.too_bright,
+                Toast.LENGTH_SHORT).show();
     }
 
     @Override

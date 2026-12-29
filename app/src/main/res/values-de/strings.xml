@@ -90,4 +90,9 @@
     <string name="load_selected_profile">Ausgewähltes Profil laden</string>
     <string name="save_selected_profile">Aktuelle Einstellungen im Profil speichern</string>
     <string name="profile_saved">Profil gespeichert</string>
+    <string name="auto_contrast">Automatischer Kontrast</string>
+    <string name="sharpness">Stärke des Schärfefilters</string>
+    <string name="lighting_warnings">Bei ungünstigem Licht warnen</string>
+    <string name="too_dark">Das Bild ist sehr dunkel. Versuche mehr Licht.</string>
+    <string name="too_bright">Das Bild ist sehr hell. Vermeide Spiegelungen oder ändere den Winkel.</string>
 </resources>

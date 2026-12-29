@@ -41,6 +41,7 @@ public final class ZoomCraftService extends Service {
         void onCameraIds(String[] ids);
         void onServerStateChanged(boolean running, String urls);
         void onRemoteControl(String command, String value);
+        void onLightingWarning(int condition);
     }
 
     final class LocalBinder extends Binder {
@@ -96,6 +97,8 @@ public final class ZoomCraftService extends Service {
     private volatile boolean torch;
     private volatile boolean cameraReady;
     private volatile boolean microphoneReady;
+    private volatile boolean autoContrast;
+    private volatile float sharpness = 1.5f;
     private String serverUrls = "";
     private volatile String lastStatus = "";
 
@@ -130,6 +133,11 @@ public final class ZoomCraftService extends Service {
         engine = new MagnifierEngine(getApplicationContext(), new MagnifierEngine.Listener() {
             @Override
             public void onMicrophoneReady(boolean ready) { microphoneReady = ready; }
+            @Override
+            public void onLighting(int condition) {
+                UiCallback cb = uiCallback;
+                if (cb != null && condition != 0) ui.post(() -> cb.onLightingWarning(condition));
+            }
             @Override
             public void onMicrophoneRate(int rate) {
                 LocalControlServer current = server;
@@ -206,6 +214,11 @@ public final class ZoomCraftService extends Service {
         };
         engine.setZoom(zoom);
         engine.setFilter(filter);
+        autoContrast = prefs.getBoolean("auto_contrast", false);
+        sharpness = prefs.getFloat("sharpness", 1.5f);
+        engine.setAutoContrast(autoContrast);
+        engine.setSharpness(sharpness);
+        engine.setLightingWarnings(prefs.getBoolean("lighting_warnings", true));
         engine.setRotationOffset(rotationOffset);
         engine.setMirrorX(mirrorX);
         engine.setAudioSink(data -> {
@@ -307,6 +320,24 @@ public final class ZoomCraftService extends Service {
         filter = f;
         prefs.edit().putString(KEY_FILTER, f.name()).apply();
         if (engine != null) engine.setFilter(f);
+    }
+
+    boolean autoContrast() { return autoContrast; }
+    float sharpness() { return sharpness; }
+    void setAutoContrast(boolean enabled) {
+        autoContrast = enabled;
+        prefs.edit().putBoolean("auto_contrast", enabled).apply();
+        if (engine != null) engine.setAutoContrast(enabled);
+    }
+    void setSharpness(float value) {
+        sharpness = Math.max(0, Math.min(3, value));
+        prefs.edit().putFloat("sharpness", sharpness).apply();
+        if (engine != null) engine.setSharpness(sharpness);
+    }
+    boolean lightingWarnings() { return prefs.getBoolean("lighting_warnings", true); }
+    void setLightingWarnings(boolean enabled) {
+        prefs.edit().putBoolean("lighting_warnings", enabled).apply();
+        if (engine != null) engine.setLightingWarnings(enabled);
     }
 
     void loadProfile(String id) {
