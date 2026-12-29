@@ -97,4 +97,9 @@
     <string name="too_bright">Image is very bright. Reduce glare or change the angle.</string>
     <string name="focus_haptics">Haptic feedback for focus and freeze</string>
     <string name="remember_position">Remember frozen zoom and position</string>
+    <string name="app_settings">Settings</string>
+    <string name="back_to_magnifier">Back to magnifier</string>
+    <string name="zoom_haptics">Haptic feedback while zooming</string>
+    <string name="camera_select">Camera</string>
+    <string name="torch_label">Torch</string>
 </resources>

@@ -125,6 +125,11 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
     private LinearLayout bottomHud;
     private LinearLayout topControls, actionControls;
     private boolean scalePosted;
+    private FrameLayout settingsPage;
+    private View settingsBackground;
+    private int settingsBackgroundAccessibility;
+    private int lastZoomHapticStep = -1;
+    private long lastZoomHapticTime;
     private FrameLayout drawerBackdrop;
     private LinearLayout drawerPanel;
     private float controlScale;
@@ -297,30 +302,11 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
             drawerPanel.addView(b, blp);
         }
 
-        TextView sizeLabel = text(getString(R.string.control_size), 17);
-        drawerPanel.addView(sizeLabel);
-        SeekBar scale = new SeekBar(this);
-        scale.setContentDescription(sizeLabel.getText());
-        scale.setMax(1200);
-        scale.setMinimumHeight(dp(48));
-        scale.setProgress(Math.round((controlScale - 0.8f) * 1000));
-        scale.setStateDescription(Math.round(controlScale * 125) + "%");
-        scale.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override public void onStartTrackingTouch(SeekBar bar) {}
-            @Override public void onStopTrackingTouch(SeekBar bar) {}
-            @Override public void onProgressChanged(SeekBar bar, int progress, boolean user) {
-                if (!user) return;
-                controlScale = 0.8f + progress / 1000f;
-                bar.setStateDescription(Math.round(controlScale * 125) + "%");
-                scheduleScaleControls(root);
-                getPreferences(MODE_PRIVATE).edit().putFloat("controls", controlScale).apply();
-            }
-        });
-        scale.setProgressTintList(ColorStateList.valueOf(0xffbaff00));
-        scale.setThumbTintList(ColorStateList.valueOf(0xffbaff00));
-        drawerPanel.addView(scale, new LinearLayout.LayoutParams(-1, dp(48)));
+        Button appSettings = pillButton(getString(R.string.app_settings), Color.BLACK, Color.WHITE);
+        appSettings.setOnClickListener(v -> { closeDrawer(); showSettingsPage(false); });
+        drawerPanel.addView(appSettings);
         Button tools = pillButton(getString(R.string.reading_tools), Color.BLACK, Color.WHITE);
-        tools.setOnClickListener(v -> showReadingTools());
+        tools.setOnClickListener(v -> { closeDrawer(); showSettingsPage(true); });
         drawerPanel.addView(tools);
         Button close = pillButton(getString(R.string.close_menu), Color.BLACK, Color.WHITE);
         close.setOnClickListener(v -> closeDrawer());
@@ -344,7 +330,8 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         selectTab(0);
         getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                 android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, () -> {
-                    if (drawerBackdrop.getVisibility() == View.VISIBLE) closeDrawer();
+                    if (settingsPage != null) closeSettingsPage();
+                    else if (drawerBackdrop.getVisibility() == View.VISIBLE) closeDrawer();
                     else if (activeTab != 0) selectTab(0);
                     else if (!hudVisible) toggleHud();
                     else finish();
@@ -352,7 +339,168 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         return root;
     }
 
-    private void showReadingTools() {
+    private static int[] filterLabels() {
+        int[] labels = {R.string.filter_0, R.string.filter_1, R.string.filter_2, R.string.filter_3, R.string.filter_4, R.string.filter_5, R.string.filter_6, R.string.filter_7, R.string.filter_8, R.string.filter_9, R.string.filter_10, R.string.filter_11, R.string.filter_12, R.string.filter_13, R.string.filter_14, R.string.filter_15, R.string.filter_16, R.string.filter_17, R.string.filter_18, R.string.filter_19, R.string.filter_20, R.string.filter_21};
+        return labels;
+    }
+
+    private void closeSettingsPage() {
+        if (settingsPage == null) return;
+        ViewGroup parent = (ViewGroup) settingsPage.getParent();
+        if (parent != null) parent.removeView(settingsPage);
+        if (settingsBackground != null) {
+            settingsBackground.setImportantForAccessibility(settingsBackgroundAccessibility);
+            settingsBackground = null;
+        }
+        settingsPage = null;
+        if (service != null) syncUiFromService();
+    }
+
+    private void showSettingsPage(boolean readingOnly) {
+        closeSettingsPage();
+        settingsPage = new FrameLayout(this);
+        settingsPage.setBackgroundColor(Color.BLACK);
+        settingsPage.setClickable(true);
+        settingsPage.setFocusableInTouchMode(true);
+        settingsPage.setAccessibilityPaneTitle(getString(readingOnly ? R.string.reading_tools : R.string.app_settings));
+        LinearLayout page = new LinearLayout(this);
+        page.setOrientation(LinearLayout.VERTICAL);
+        page.setPadding(dp(16), dp(12), dp(16), dp(16));
+        Button back = pillButton(getString(R.string.back_to_magnifier), Color.BLACK, Color.WHITE);
+        back.setOnClickListener(v -> closeSettingsPage());
+        page.addView(back);
+        TextView heading = text(getString(readingOnly ? R.string.reading_tools : R.string.app_settings), 24);
+        heading.setAccessibilityHeading(true);
+        heading.setTextColor(0xffbaff00);
+        page.addView(heading);
+        if (!readingOnly) {
+            TextView cameraHeading = text(getString(R.string.tab_magnifier), 20);
+            cameraHeading.setAccessibilityHeading(true);
+            page.addView(cameraHeading);
+            if (service != null) {
+                Spinner cameras = new Spinner(this);
+                cameras.setContentDescription(getString(R.string.camera_select));
+                String[] ids = service.getCameraIds();
+                List<String> names = new ArrayList<>();
+                for (String id : ids) names.add(getString(id.contains("#") ? R.string.multi_camera_id : R.string.camera_id, id));
+                cameras.setAdapter(adapter(names));
+                int selected = Arrays.asList(ids).indexOf(service.getSelectedCamera());
+                if (selected >= 0) cameras.setSelection(selected);
+                cameras.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                    @Override public void onNothingSelected(AdapterView<?> parent) {}
+                    @Override public void onItemSelected(AdapterView<?> parent, View view, int pos, long id) {
+                        if (service != null && pos >= 0 && pos < ids.length && !service.isFrozen()) service.selectCamera(ids[pos]);
+                    }
+                });
+                page.addView(cameras);
+                TextView zoomTitle = text(getString(R.string.zoom), 17);
+                page.addView(zoomTitle);
+                SeekBar zoom = new SeekBar(this);
+                zoom.setContentDescription(getString(R.string.zoom));
+                zoom.setMax(150);
+                zoom.setProgress(Math.round((service.getZoom() - 1) * 10));
+                zoom.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                    @Override public void onStartTrackingTouch(SeekBar bar) {}
+                    @Override public void onStopTrackingTouch(SeekBar bar) {}
+                    @Override public void onProgressChanged(SeekBar bar, int progress, boolean user) {
+                        if (!user || service == null || service.isFrozen()) return;
+                        float value = 1 + progress / 10f;
+                        service.setZoom(value);
+                        bar.setStateDescription(getString(R.string.zoom_value, value));
+                        zoomHaptic(bar, value);
+                    }
+                });
+                page.addView(zoom);
+                Spinner filters = new Spinner(this);
+                filters.setContentDescription(getString(R.string.filter_label));
+                List<String> namesOfFilters = new ArrayList<>();
+                for (int label : filterLabels()) namesOfFilters.add(getString(label));
+                filters.setAdapter(adapter(namesOfFilters));
+                filters.setSelection(service.getFilter().ordinal());
+                filters.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                    @Override public void onNothingSelected(AdapterView<?> parent) {}
+                    @Override public void onItemSelected(AdapterView<?> parent, View view, int pos, long id) {
+                        if (service != null && !service.isFrozen() && pos >= 0 && pos < MagnifierEngine.Filter.values().length)
+                            service.setFilter(MagnifierEngine.Filter.values()[pos]);
+                    }
+                });
+                page.addView(filters);
+                android.widget.CheckBox mirror = new android.widget.CheckBox(this);
+                mirror.setText(R.string.mirror);
+                mirror.setTextColor(Color.WHITE);
+                mirror.setChecked(service.isMirrored());
+                mirror.setOnCheckedChangeListener((button, checked) -> {
+                    if (service != null && service.isMirrored() != checked) service.toggleMirrorX();
+                });
+                page.addView(mirror);
+                Button rotate = pillButton(getString(R.string.rotate_clockwise), Color.BLACK, Color.WHITE);
+                rotate.setOnClickListener(v -> { if (service != null) service.cycleRotationOffset(); });
+                page.addView(rotate);
+                android.widget.CheckBox torch = new android.widget.CheckBox(this);
+                torch.setText(R.string.torch_label);
+                torch.setTextColor(Color.WHITE);
+                torch.setChecked(service.isTorch());
+                torch.setOnCheckedChangeListener((button, checked) -> { if (service != null) service.setTorch(checked); });
+                page.addView(torch);
+                TextView networkHeading = text(getString(R.string.tab_server), 20);
+                networkHeading.setAccessibilityHeading(true);
+                page.addView(networkHeading);
+                Spinner layout = new Spinner(this);
+                layout.setContentDescription(getString(R.string.layout));
+                layout.setAdapter(adapter(Arrays.asList(getString(R.string.auto_mode), getString(R.string.portrait), getString(R.string.landscape))));
+                layout.setSelection(service.layoutMode());
+                layout.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                    @Override public void onNothingSelected(AdapterView<?> parent) {}
+                    @Override public void onItemSelected(AdapterView<?> parent, View view, int pos, long id) {
+                        if (service != null && service.layoutMode() != pos) service.setLayoutMode(pos);
+                    }
+                });
+                page.addView(layout);
+            }
+            TextView sizeLabel = text(getString(R.string.control_size), 17);
+            page.addView(sizeLabel);
+            SeekBar scale = new SeekBar(this);
+            scale.setContentDescription(sizeLabel.getText());
+            scale.setMax(1200);
+            scale.setProgress(Math.round((controlScale - 0.8f) * 1000));
+            scale.setStateDescription(Math.round(controlScale * 125) + "%");
+            scale.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                @Override public void onStartTrackingTouch(SeekBar bar) {}
+                @Override public void onStopTrackingTouch(SeekBar bar) {}
+                @Override public void onProgressChanged(SeekBar bar, int progress, boolean user) {
+                    if (!user) return;
+                    controlScale = 0.8f + progress / 1000f;
+                    bar.setStateDescription(Math.round(controlScale * 125) + "%");
+                    View root = findViewById(android.R.id.content);
+                    scheduleScaleControls(root);
+                    getPreferences(MODE_PRIVATE).edit().putFloat("controls", controlScale).apply();
+                }
+            });
+            page.addView(scale, new LinearLayout.LayoutParams(-1, dp(52)));
+            android.widget.CheckBox zoomHaptics = new android.widget.CheckBox(this);
+            zoomHaptics.setText(R.string.zoom_haptics);
+            zoomHaptics.setTextColor(Color.WHITE);
+            zoomHaptics.setChecked(getPreferences(MODE_PRIVATE).getBoolean("zoom_haptics", true));
+            zoomHaptics.setOnCheckedChangeListener((button, checked) ->
+                    getPreferences(MODE_PRIVATE).edit().putBoolean("zoom_haptics", checked).apply());
+            page.addView(zoomHaptics);
+            for (int index : new int[]{1, 2}) {
+                Button link = pillButton(getString(index == 1 ? R.string.tab_filters : R.string.tab_server), Color.BLACK, Color.WHITE);
+                link.setOnClickListener(v -> { closeSettingsPage(); selectTab(index); });
+                page.addView(link);
+            }
+            Button accessibility = pillButton(getString(R.string.shortcut_button), Color.BLACK, Color.WHITE);
+            accessibility.setOnClickListener(v -> {
+                try { startActivity(new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)); }
+                catch (android.content.ActivityNotFoundException e) {
+                    Toast.makeText(this, R.string.shortcut_description, Toast.LENGTH_LONG).show();
+                }
+            });
+            page.addView(accessibility);
+            TextView reading = text(getString(R.string.reading_tools), 20);
+            reading.setAccessibilityHeading(true);
+            page.addView(reading);
+        }
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setPadding(dp(18), dp(12), dp(18), dp(12));
@@ -427,17 +575,13 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         Button save = pillButton(getString(R.string.save_selected_profile), Color.BLACK, Color.WHITE);
         panel.addView(load);
         panel.addView(save);
-        ScrollView scroll = new ScrollView(this);
-        scroll.addView(panel);
-        android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(this)
-                .setTitle(R.string.reading_tools).setView(scroll)
-                .setPositiveButton(android.R.string.ok, null).create();
+        page.addView(panel);
         load.setOnClickListener(v -> {
             int index = profiles.getSelectedItemPosition();
             if (service != null && !service.isFrozen() && index >= 0) {
                 service.loadProfile(ReadingProfiles.IDS[index]);
                 syncUiFromService();
-                dialog.dismiss();
+                closeSettingsPage();
                 closeDrawer();
             }
         });
@@ -448,7 +592,29 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
                 Toast.makeText(this, R.string.profile_saved, Toast.LENGTH_SHORT).show();
             }
         });
-        dialog.show();
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(page);
+        settingsPage.addView(scroll, new FrameLayout.LayoutParams(-1, -1));
+        ViewGroup content = findViewById(android.R.id.content);
+        if (content.getChildCount() > 0) {
+            settingsBackground = content.getChildAt(0);
+            settingsBackgroundAccessibility = settingsBackground.getImportantForAccessibility();
+            settingsBackground.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        }
+        content.addView(settingsPage, new ViewGroup.LayoutParams(-1, -1));
+        settingsPage.requestFocus();
+    }
+
+    private void zoomHaptic(View target, float zoom) {
+        if (!getPreferences(MODE_PRIVATE).getBoolean("zoom_haptics", true)) return;
+        int step = (int) Math.floor((zoom - 1f) * 2f + 0.001f);
+        if (step == lastZoomHapticStep) return;
+        lastZoomHapticStep = step;
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (now - lastZoomHapticTime >= 80) {
+            lastZoomHapticTime = now;
+            target.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK);
+        }
     }
 
     private void updateReadingGuide() {
@@ -552,9 +718,11 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
                     frozenPanY = Math.max(-limit, Math.min(limit, frozenPanY));
                     zoomBar.setProgress(Math.round((frozenZoom - 1f) * 10));
                     service.setFrozenTransform(frozenZoom, frozenPanX, frozenPanY);
+                    zoomHaptic(preview, frozenZoom);
                 } else {
                     float nextZoom = Math.max(1f, Math.min(16f, service.getZoom() * detector.getScaleFactor()));
                     service.setZoom(nextZoom);
+                    zoomHaptic(preview, nextZoom);
                     zoomBar.setProgress(Math.round((nextZoom - 1f) * 10f));
                     zoomLabel.setText(getString(R.string.zoom_value, nextZoom));
                 }
@@ -715,6 +883,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
                 zoomLabel.setText(getString(R.string.zoom_value, z));
                 s.setStateDescription(zoomLabel.getText());
                 if (user && service != null) {
+                    zoomHaptic(s, z);
                     if (service.isFrozen()) {
                         frozenZoom = Math.min(10, z);
                         float limit = frozenZoom - 1;
@@ -892,7 +1061,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         swatch.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         card.addView(swatch, swLp);
 
-        int[] labels = {R.string.filter_0, R.string.filter_1, R.string.filter_2, R.string.filter_3, R.string.filter_4, R.string.filter_5, R.string.filter_6, R.string.filter_7, R.string.filter_8, R.string.filter_9, R.string.filter_10, R.string.filter_11, R.string.filter_12, R.string.filter_13, R.string.filter_14, R.string.filter_15, R.string.filter_16, R.string.filter_17, R.string.filter_18, R.string.filter_19, R.string.filter_20, R.string.filter_21};
+        int[] labels = filterLabels();
         TextView label = text(getString(labels[index]), 14);
         card.setFocusable(true);
         card.setContentDescription(label.getText());
