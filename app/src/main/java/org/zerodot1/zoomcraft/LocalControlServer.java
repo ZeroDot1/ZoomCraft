@@ -442,7 +442,10 @@ final class LocalControlServer implements AutoCloseable {
             response(socket, "403 Forbidden", "text/plain", "Cross-origin request rejected");
             return;
         }
-        if (key.isEmpty() || key.length() > 128) {
+        boolean validKey;
+        try { validKey = Base64.getDecoder().decode(key).length == 16; }
+        catch (IllegalArgumentException invalid) { validKey = false; }
+        if (!validKey || !header.toLowerCase(Locale.ROOT).contains("sec-websocket-version: 13")) {
             response(socket, "400 Bad Request", "text/plain", "Bad websocket handshake");
             return;
         }
@@ -512,6 +515,8 @@ final class LocalControlServer implements AutoCloseable {
         long start = System.nanoTime();
         try {
             while (running && audioEnabled && !socket.isClosed()) {
+                if (websocket && socket.getInputStream().available() > 0
+                        && !handleWebSocketControl(socket, out)) break;
                 byte[] block = queue.poll(3, java.util.concurrent.TimeUnit.SECONDS);
                 if (block == null) break;
                 if (websocket) {
@@ -540,6 +545,28 @@ final class LocalControlServer implements AutoCloseable {
             listeners.remove(queue);
             audioClients.remove(socket);
         }
+    }
+
+    /** The browser sends masked control frames. Audio is server-to-client only. */
+    private static boolean handleWebSocketControl(Socket socket, OutputStream out) throws IOException {
+        var in = new java.io.DataInputStream(socket.getInputStream());
+        int first = in.readUnsignedByte(), second = in.readUnsignedByte();
+        int opcode = first & 15, length = second & 127;
+        if ((first & 0xf0) != 0x80 || (second & 0x80) == 0 || length > 125
+                || (opcode != 8 && opcode != 9 && opcode != 10)) {
+            throw new IOException("Invalid WebSocket control frame");
+        }
+        byte[] mask = new byte[4], payload = new byte[length];
+        in.readFully(mask);
+        in.readFully(payload);
+        for (int i = 0; i < length; i++) payload[i] ^= mask[i & 3];
+        if (opcode == 8 || opcode == 9) {
+            out.write(opcode == 8 ? 0x88 : 0x8a);
+            out.write(length);
+            out.write(payload);
+            out.flush();
+        }
+        return opcode != 8;
     }
 
     private static int[] jpegSize(byte[] frame) throws IOException {
