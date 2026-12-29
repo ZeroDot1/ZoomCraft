@@ -96,4 +96,5 @@
     <string name="too_dark">Image is very dark. Try more light.</string>
     <string name="too_bright">Image is very bright. Reduce glare or change the angle.</string>
     <string name="focus_haptics">Haptic feedback for focus and freeze</string>
+    <string name="remember_position">Remember frozen zoom and position</string>
 </resources>

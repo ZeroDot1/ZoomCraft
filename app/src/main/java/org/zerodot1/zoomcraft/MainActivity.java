@@ -397,6 +397,13 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         haptics.setOnCheckedChangeListener((button, checked) ->
                 getPreferences(MODE_PRIVATE).edit().putBoolean("focus_haptics", checked).apply());
         panel.addView(haptics);
+        android.widget.CheckBox remember = new android.widget.CheckBox(this);
+        remember.setText(R.string.remember_position);
+        remember.setTextColor(Color.WHITE);
+        remember.setChecked(getPreferences(MODE_PRIVATE).getBoolean("remember_position", false));
+        remember.setOnCheckedChangeListener((button, checked) ->
+                getPreferences(MODE_PRIVATE).edit().putBoolean("remember_position", checked).apply());
+        panel.addView(remember);
         TextView sharpnessTitle = text(getString(R.string.sharpness), 16);
         panel.addView(sharpnessTitle);
         SeekBar sharpnessSlider = new SeekBar(this);
@@ -728,11 +735,22 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
             if (service != null) {
                 boolean next = !service.isFrozen();
                 if (!next) {
+                    if (getPreferences(MODE_PRIVATE).getBoolean("remember_position", false)) {
+                        getPreferences(MODE_PRIVATE).edit().putFloat("still_zoom", frozenZoom)
+                                .putFloat("still_x", frozenPanX).putFloat("still_y", frozenPanY).apply();
+                    }
                     frozenZoom = 1f;
                     frozenPanX = 0f;
                     frozenPanY = 0f;
+                } else if (getPreferences(MODE_PRIVATE).getBoolean("remember_position", false)) {
+                    var local = getPreferences(MODE_PRIVATE);
+                    frozenZoom = Math.max(1, Math.min(10, local.getFloat("still_zoom", 1)));
+                    float limit = frozenZoom - 1;
+                    frozenPanX = Math.max(-limit, Math.min(limit, local.getFloat("still_x", 0)));
+                    frozenPanY = Math.max(-limit, Math.min(limit, local.getFloat("still_y", 0)));
                 }
                 service.setFrozen(next);
+                if (next) service.setFrozenTransform(frozenZoom, frozenPanX, frozenPanY);
                 if (getPreferences(MODE_PRIVATE).getBoolean("focus_haptics", true))
                     v.performHapticFeedback(android.view.HapticFeedbackConstants.CONFIRM);
                 freezeButton.setText(next ? getString(R.string.live) : getString(R.string.freeze));

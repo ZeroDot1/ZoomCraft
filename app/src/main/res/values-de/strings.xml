@@ -96,4 +96,5 @@
     <string name="too_dark">Das Bild ist sehr dunkel. Versuche mehr Licht.</string>
     <string name="too_bright">Das Bild ist sehr hell. Vermeide Spiegelungen oder ändere den Winkel.</string>
     <string name="focus_haptics">Vibration bei Fokus und Standbild</string>
+    <string name="remember_position">Vergrößerung und Position des Standbilds merken</string>
 </resources>
