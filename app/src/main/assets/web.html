@@ -378,9 +378,12 @@ async function poll(){
   const result=await fetch('/state',{signal:AbortSignal.timeout(4000)});
   if(!result.ok)throw Error();
   const s=await result.json();
-  if(s.video&&(!online||!el('cameraId').options.length)){
+  if(s.video&&(!online||!el('cameraId').options.length||Date.now()-lastCameraRefresh>10000)){
    const ids=await (await fetch('/cameras')).json();
-   el('cameraId').replaceChildren(...ids.map(id=>new Option(id,id)));
+   if(JSON.stringify(ids)!==JSON.stringify([...el('cameraId').options].map(option=>option.value))){
+    el('cameraId').replaceChildren(...ids.map(id=>new Option(id,id)));
+   }
+   lastCameraRefresh=Date.now();
   }
   connection(true);show(s);
  }catch{connection(false);show({video:false,mic:false,allowed:false})}
@@ -411,6 +414,7 @@ el('view').onerror=()=>setTimeout(()=>el('view').removeAttribute('src'),1500);
 el('full').onclick=async()=>{try{await el('stage').requestFullscreen()}catch{error()}};
 el('exit').onclick=()=>document.exitFullscreen();
 window.addEventListener('pagehide',stopListening);
+let lastCameraRefresh=0;
 poll();
 </script>
 </html>

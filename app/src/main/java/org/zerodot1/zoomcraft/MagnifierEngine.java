@@ -73,6 +73,11 @@ final class MagnifierEngine implements AutoCloseable {
     private final Runnable requestUpdate;
     private volatile boolean closed;
     private volatile Consumer<byte[]> audioSink;
+    private String[] listedCameras = new String[0];
+    private final CameraManager.AvailabilityCallback availability = new CameraManager.AvailabilityCallback() {
+        @Override public void onCameraAvailable(String cameraId) { refreshCameraList(); }
+        @Override public void onCameraUnavailable(String cameraId) { refreshCameraList(); }
+    };
 
     MagnifierEngine(Context context, Listener listener) {
         this.appContext = context.getApplicationContext();
@@ -104,24 +109,33 @@ final class MagnifierEngine implements AutoCloseable {
             public void active(boolean active) { listener.onMicrophoneReady(active); }
         });
         cameraHandler.post(() -> {
-            try {
-                ArrayList<String> ids = new ArrayList<>();
-                for (String id : cameras.getCameraIdList()) {
-                    ids.add(id);
-                    try {
-                        for (String physical : cameras.getCameraCharacteristics(id).getPhysicalCameraIds()) {
-                            ids.add(id + "#" + physical);
-                        }
-                    } catch (CameraAccessException | RuntimeException ignored) {
-                    }
-                }
-                listener.onCameraIds(ids.toArray(new String[0]));
-            } catch (CameraAccessException | RuntimeException e) {
-                listener.onStatus("Kameras konnten nicht gelesen werden");
-            }
+            try { cameras.registerAvailabilityCallback(availability, cameraHandler); }
+            catch (RuntimeException e) { listener.onStatus("Kameras konnten nicht überwacht werden"); }
+            refreshCameraList();
         });
         // The GL callback can finish before this constructor assigns gpu; queue a second check.
         cameraHandler.post(this::onGpuReady);
+    }
+
+    private void refreshCameraList() {
+        if (closed) return;
+        try {
+            ArrayList<String> ids = new ArrayList<>();
+            for (String id : cameras.getCameraIdList()) {
+                ids.add(id);
+                try {
+                    for (String physical : cameras.getCameraCharacteristics(id).getPhysicalCameraIds())
+                        ids.add(id + "#" + physical);
+                } catch (CameraAccessException | RuntimeException ignored) { }
+            }
+            String[] updated = ids.toArray(new String[0]);
+            if (!java.util.Arrays.equals(listedCameras, updated)) {
+                listedCameras = updated;
+                listener.onCameraIds(updated);
+            }
+        } catch (CameraAccessException | RuntimeException e) {
+            listener.onStatus("Kameras konnten nicht gelesen werden");
+        }
     }
 
     private void onGpuReady() {
@@ -571,6 +585,7 @@ final class MagnifierEngine implements AutoCloseable {
         closed = true;
         microphone.close();
         cameraHandler.post(() -> {
+            cameras.unregisterAvailabilityCallback(availability);
             releaseCamera();
             gpu.close();
             cameraThread.quitSafely();
