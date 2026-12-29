@@ -491,12 +491,12 @@ public final class ZoomCraftService extends Service {
                 break;
             case "focus":
                 if ("center".equals(value)) {
-                    triggerFocus(0.5f, 0.5f);
+                    engine.triggerStreamFocus(0.5f, 0.5f);
                 } else {
                     String[] parts = value.split(",", 2);
                     if (parts.length == 2) {
                         try {
-                            triggerFocus(Float.parseFloat(parts[0]), Float.parseFloat(parts[1]));
+                            engine.triggerStreamFocus(Float.parseFloat(parts[0]), Float.parseFloat(parts[1]));
                         } catch (NumberFormatException ignored) {
                         }
                     }

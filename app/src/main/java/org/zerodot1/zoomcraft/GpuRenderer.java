@@ -226,6 +226,24 @@ final class GpuRenderer implements AutoCloseable {
         }
         return position;
     }
+
+    private final float[] inverseStream = new float[16];
+    private final float[] streamTexture = new float[16];
+    private boolean hasStreamTransform;
+
+    float[] streamFocusPoint(float x, float y) {
+        synchronized (inverseStream) {
+            if (!hasStreamTransform) return new float[]{x, y};
+            // Readback rows are flipped relative to the preview window.
+            float[] position = {2 * x - 1, 2 * y - 1, 0, 1};
+            float[] quad = new float[4], result = new float[4];
+            Matrix.multiplyMV(quad, 0, inverseStream, 0, position, 0);
+            quad[0] = (quad[0] + 1) / 2;
+            quad[1] = (quad[1] + 1) / 2;
+            Matrix.multiplyMV(result, 0, streamTexture, 0, quad, 0);
+            return result;
+        }
+    }
     private final Runnable redrawFrozen = () -> { if (frozen && jpegEnabled) renderFrame(); };
 
     void setExtraZoom(float ratio) { extraZoom = Math.max(1f, ratio); }
@@ -566,6 +584,12 @@ final class GpuRenderer implements AutoCloseable {
             synchronized (inversePreview) {
                 hasPreviewTransform = Matrix.invertM(inversePreview, 0, modelMatrix, 0);
                 System.arraycopy(texMatrix, 0, previewTexture, 0, 16);
+            }
+        }
+        if (flipY && viewing) {
+            synchronized (inverseStream) {
+                hasStreamTransform = Matrix.invertM(inverseStream, 0, modelMatrix, 0);
+                System.arraycopy(texMatrix, 0, streamTexture, 0, 16);
             }
         }
         GLES20.glUseProgram(program);

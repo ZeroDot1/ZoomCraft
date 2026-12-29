@@ -479,6 +479,14 @@ final class MagnifierEngine implements AutoCloseable {
     private int focusSequence;
 
     void triggerFocus(float normX, float normY) {
+        triggerFocus(normX, normY, false);
+    }
+
+    void triggerStreamFocus(float normX, float normY) {
+        triggerFocus(normX, normY, true);
+    }
+
+    private void triggerFocus(float normX, float normY, boolean stream) {
         if (closed) return;
         cameraHandler.post(() -> {
             if (device == null || session == null || request == null || currentId == null) return;
@@ -487,7 +495,7 @@ final class MagnifierEngine implements AutoCloseable {
                 Rect active = c.get(CameraCharacteristics.SENSOR_INFO_ACTIVE_ARRAY_SIZE);
                 Rect crop = request.get(CaptureRequest.SCALER_CROP_REGION);
                 if (crop != null && !crop.isEmpty()) active = crop;
-                float[] point = gpu.focusPoint(normX, normY);
+                float[] point = stream ? gpu.streamFocusPoint(normX, normY) : gpu.focusPoint(normX, normY);
                 Integer maxRegions = c.get(CameraCharacteristics.CONTROL_MAX_REGIONS_AF);
                 if (active != null && maxRegions != null && maxRegions > 0) {
                     float nx = Math.max(0.05f, Math.min(0.95f, point[0]));
