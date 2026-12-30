@@ -4,68 +4,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ZoomCraft · LAN</title>
 <link rel="icon" href="/icon.svg">
-<style>
-*{box-sizing:border-box}
-:root{color-scheme:dark;--accent:#b8b8b8;font:100%/1.45 system-ui,sans-serif;background:black;color:white}
-body{margin:0;padding:clamp(.5rem,1vw,1rem);overflow-wrap:anywhere}
-header,footer,.row,nav{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
-header{margin-bottom:.65rem;position:sticky;top:0;background:#000;z-index:5}
-.menu{position:relative;padding:0;border:0}
-.menu>summary{list-style:none;border:1px solid #999;border-radius:.65rem;padding:.4rem .8rem;cursor:pointer}
-.menu>summary::-webkit-details-marker{display:none}
-.menu nav{position:absolute;top:100%;left:0;min-width:12rem;background:#000;border:1px solid #777;
- padding:.5rem;border-radius:.65rem;display:grid;z-index:6}
-h1,h2,p{margin:0}h1{font-size:1.28rem;margin-right:auto}h2{font-size:1.1rem}
-main{display:grid;grid-template-columns:minmax(0,1fr) clamp(20rem,24vw,29rem);gap:1rem;min-height:0}
-aside,section,details{display:grid;align-content:start;gap:.5rem;min-width:0}
-aside{padding:0 .45rem .45rem;scroll-padding:.5rem}
-section,details,footer{border-top:1px solid #666;padding:.7rem 0}
-#stage{display:grid;place-items:center;position:relative;background:black;border:1px solid #666;border-radius:1rem;overflow:hidden;min-height:0}
-#stage:fullscreen{height:100%;border:0}
-#readingWindow{position:absolute;left:0;right:0;top:50%;height:16%;transform:translateY(-50%);
- border-block:2px solid var(--guide-color,#ffffff);box-shadow:0 0 0 200vmax #0009;pointer-events:none}
-#view{width:100%;height:100%;object-fit:contain;position:absolute;transform-origin:center}
-#exit{position:absolute;bottom:.6rem;right:.6rem}
-#stage:not(:fullscreen) #exit,[hidden],#feedback:empty{display:none!important}
-button,input,select,summary,nav a{font:inherit;min-height:max(44px,2.7rem);max-width:100%;accent-color:var(--accent);cursor:pointer}
-button,select,nav a{background:black;color:white;border:1px solid #999;border-radius:.65rem;padding:.4rem .7rem;white-space:normal}
-nav a{display:flex;align-items:center;font-weight:600;text-decoration:none}
-.row>*{flex:1 1 auto;min-width:0}button:hover,select:hover,nav a:hover{border-color:var(--accent)}
-button:disabled{color:#aaa;border-color:#555;cursor:default}
-button[aria-pressed=true],#focus:enabled{color:white;background:black;border-color:var(--accent)}
-a,output,summary,#status{color:var(--accent)}a{text-underline-offset:.2em}
-:focus-visible{outline:3px solid #b8b8b8;outline-offset:2px}
-input,select{width:100%;min-width:0}input{margin:0}output{float:right}
-#warning{padding:.75rem 0;color:#ffdf80}details p{margin-block:.45rem}
-footer{gap:1rem}#idle{padding:1rem;text-align:center}
-#streams a{display:block;user-select:all}
-#streams button{min-height:44px;margin-top:.3rem}
-#pan{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
-#pan button{min-width:0}
-@media(min-width:55rem) and (min-height:30rem){
- body{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr)}
- aside{overflow:auto;scrollbar-color:#888 #222}
-}
-@media(max-width:54.999rem),(max-height:29.999rem){
- main{grid-template-columns:100%;gap:.6rem}
- #stage{height:clamp(10rem,46dvh,36rem)}
- #stage:has(#view[hidden]){height:auto}
- aside{padding:.3rem}
-}
-@media(max-width:36rem){
- header{gap:.4rem}header img{width:32px;height:32px}
- nav{order:1;width:100%}nav a{flex:auto;justify-content:center}
- #status{font-size:.92rem}
-}
-@media(orientation:landscape) and (max-height:30rem) and (min-width:40rem){
- main{grid-template-columns:minmax(0,1fr) min(42%,22rem)}
- #stage{height:calc(100dvh - 1rem);position:sticky;top:.5rem}
-}
-html.large main{grid-template-columns:100%}
-html.large body{display:block;height:auto}
-html.large #stage:not(:fullscreen){height:45dvh;position:relative}
-html.large aside{overflow:visible}
-</style>
+<!-- LAN_STYLE_START -->
+<style>/*! tailwindcss v4.3.5 | MIT License | https://tailwindcss.com */
+@layer properties{@supports (((-webkit-hyphens:none)) and (not (margin-trim:block))) or ((-moz-orient:inline) and (not (color:rgb(from red r g b)))){*,:before,:after,::backdrop{--tw-blur:initial;--tw-brightness:initial;--tw-contrast:initial;--tw-grayscale:initial;--tw-hue-rotate:initial;--tw-invert:initial;--tw-opacity:initial;--tw-saturate:initial;--tw-sepia:initial;--tw-drop-shadow:initial;--tw-drop-shadow-color:initial;--tw-drop-shadow-alpha:100%;--tw-drop-shadow-size:initial}}}@layer utilities{.flex{display:flex}.hidden{display:none}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.filter{filter:var(--tw-blur, ) var(--tw-brightness, ) var(--tw-contrast, ) var(--tw-grayscale, ) var(--tw-hue-rotate, ) var(--tw-invert, ) var(--tw-saturate, ) var(--tw-sepia, ) var(--tw-drop-shadow, )}}:root{color-scheme:dark;--bg:#000;--surface:#101407;--text:#b6d66b;--accent:#baff00;--line:#526d20;--focus:#baff00;--radius:.65rem;background:var(--bg);color:var(--text);font:100%/1.45 system-ui,sans-serif}*,:before,:after{box-sizing:border-box}body{overflow-wrap:anywhere;margin:0;padding:clamp(.5rem,1vw,1rem)}header,footer,.row,nav{flex-wrap:wrap;align-items:center;gap:.5rem;display:flex}header{background:var(--bg);z-index:5;margin-bottom:.65rem;position:sticky;top:0}h1,h2,p{margin:0}h1{margin-right:auto;font-size:1.28rem}h2{font-size:1.1rem}a,output,summary,#status,h1,h2{color:var(--accent)}a{text-underline-offset:.2em}button,input,select,summary,nav a{font:inherit;max-width:100%;min-height:max(44px,2.7rem);accent-color:var(--accent);cursor:pointer}button,select,nav a,.menu>summary{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:var(--radius);white-space:normal;padding:.4rem .7rem}nav a{align-items:center;font-weight:600;text-decoration:none;display:flex}button:hover:not(:disabled),select:hover,nav a:hover,.menu>summary:hover,button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}button:disabled{color:#82974d;cursor:default;border-color:#394913}:focus-visible{outline:2px solid var(--focus);outline-offset:3px}input,select{width:100%;min-width:0}input{margin:0}input.check{width:auto;min-height:auto}output{float:right}.menu{border:0;padding:0;position:relative}.menu>summary{padding:.4rem .8rem;list-style:none}.menu>summary::-webkit-details-marker{display:none}.menu nav{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);z-index:6;min-width:12rem;padding:.5rem;display:grid;position:absolute;top:100%;left:0}main{grid-template-columns:minmax(0,1fr) clamp(20rem,24vw,29rem);gap:1rem;min-height:0;display:grid}aside,section,details{align-content:start;gap:.5rem;min-width:0;display:grid}aside{padding:0 .45rem .45rem;scroll-padding:.5rem}section,details,footer{border-top:1px solid var(--line);padding:.7rem 0}details p{margin-block:.45rem}#stage{background:var(--bg);border:1px solid var(--line);border-radius:1rem;place-items:center;min-height:0;display:grid;position:relative;overflow:hidden}#stage:fullscreen{border:0;height:100%}#readingWindow{border-block:2px solid var(--guide-color,#baff00);pointer-events:none;height:16%;position:absolute;top:50%;left:0;right:0;transform:translateY(-50%);box-shadow:0 0 0 200vmax #0009}#view{object-fit:contain;transform-origin:50%;width:100%;height:100%;position:absolute}#exit{position:absolute;bottom:.6rem;right:.6rem}[hidden],#feedback:empty{display:none!important}#stage:not(:fullscreen) #exit{display:none!important}.row>*{flex:auto;min-width:0}#warning{color:var(--text);padding:.75rem 0}footer{gap:1rem}#idle{text-align:center;padding:1rem}#streams a{-webkit-user-select:all;user-select:all;display:block}#streams button{min-height:44px;margin-top:.3rem}#pan{grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;display:grid}#pan button{min-width:0}@media (min-width:55rem) and (min-height:30rem){body{grid-template-rows:auto minmax(0,1fr);height:100dvh;display:grid}aside{scrollbar-color:var(--line) var(--bg);overflow:auto}}@media (max-width:54.999rem),(max-height:29.999rem){main{grid-template-columns:100%;gap:.6rem}#stage{height:clamp(10rem,46dvh,36rem)}#stage:has(#view[hidden]){height:auto}aside{padding:.3rem}}@media (max-width:36rem){header{gap:.4rem}header img{width:32px;height:32px}nav{order:1;width:100%}nav a{flex:auto;justify-content:center}#status{font-size:.92rem}}@media (orientation:landscape) and (max-height:30rem) and (min-width:40rem){main{grid-template-columns:minmax(0,1fr) min(42%,22rem)}#stage{height:calc(100dvh - 1rem);position:sticky;top:.5rem}}html.large main{grid-template-columns:100%}html.large body{height:auto;display:block}html.large #stage:not(:fullscreen){height:45dvh;position:relative}html.large aside{overflow:visible}@media (prefers-reduced-motion:reduce){*,:before,:after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}@property --tw-blur{syntax:"*";inherits:false}@property --tw-brightness{syntax:"*";inherits:false}@property --tw-contrast{syntax:"*";inherits:false}@property --tw-grayscale{syntax:"*";inherits:false}@property --tw-hue-rotate{syntax:"*";inherits:false}@property --tw-invert{syntax:"*";inherits:false}@property --tw-opacity{syntax:"*";inherits:false}@property --tw-saturate{syntax:"*";inherits:false}@property --tw-sepia{syntax:"*";inherits:false}@property --tw-drop-shadow{syntax:"*";inherits:false}@property --tw-drop-shadow-color{syntax:"*";inherits:false}@property --tw-drop-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-drop-shadow-size{syntax:"*";inherits:false}</style>
+<!-- LAN_STYLE_END -->
 <header><img src="/icon.svg" width="44" height="44" alt=""><h1>ZoomCraft</h1>
 <details class="menu" id="menu"><summary data-de="☰ Menü">☰ Menu</summary>
 <nav><a id="jump" href="#picture" data-de="Lupe">Magnifier</a><a href="#audio" data-de="Ton">Audio</a>
@@ -84,15 +26,15 @@ html.large aside{overflow:visible}
 <button id="left" data-de="← Links">← Left</button><button id="right" data-de="Rechts →">Right →</button>
 <button id="up" data-de="↑ Oben">↑ Up</button><button id="down" data-de="↓ Unten">↓ Down</button>
 </div>
-<div class="row"><button id="focus" data-de="Mitte fokussieren">Focus centre</button><button id="freeze" data-de="Standbild">Freeze</button>
+<div class="row flex flex-wrap items-center"><button id="focus" data-de="Mitte fokussieren">Focus centre</button><button id="freeze" data-de="Standbild">Freeze</button>
 <button id="torch" data-de="Licht">Torch</button></div>
 <label for="filter">Filter</label><select id="filter"></select>
 <details><summary data-de="Leseprofile">Reading profiles</summary>
 <label for="profile" data-de="Leseprofil">Reading profile</label>
-<div class="row"><select id="profile"><option value="book" data-de="Buch">Book</option>
+<div class="row flex flex-wrap items-center"><select id="profile"><option value="book" data-de="Buch">Book</option>
 <option value="invoice" data-de="Rechnung">Invoice</option><option value="label" data-de="Preisschild">Price label</option></select>
 <button id="loadProfile" data-de="Profil laden">Load profile</button></div></details>
-<div class="row"><button id="rotate" data-de="90° drehen">Rotate 90°</button><button id="mirror" data-de="Spiegeln">Mirror</button>
+<div class="row flex flex-wrap items-center"><button id="rotate" data-de="90° drehen">Rotate 90°</button><button id="mirror" data-de="Spiegeln">Mirror</button>
 <button id="full" data-de="Vollbild">Full screen</button></div>
 <button id="invertView" aria-pressed="false" data-de="Nur hier um 180° drehen">Rotate this view 180°</button>
 <label for="layout" data-de="Bildausrichtung im Netzwerk">Network video orientation</label>
@@ -102,7 +44,7 @@ html.large aside{overflow:visible}
 <section id="audio" tabindex="-1">
 <h2 data-de="Ton">Audio</h2>
 <p id="permission" data-de="Mikrofon am Smartphone freigeben.">Allow microphone access on your phone.</p>
-<div class="row"><button disabled id="mic" aria-pressed="false" data-de="Mikrofon">Microphone</button>
+<div class="row flex flex-wrap items-center"><button disabled id="mic" aria-pressed="false" data-de="Mikrofon">Microphone</button>
 <button disabled id="listen" aria-pressed="false" data-de="Hier mithören">Listen here</button></div>
 <p role="status" id="feedback"></p>
 </section>
@@ -116,10 +58,10 @@ html.large aside{overflow:visible}
 <section id="settings" tabindex="-1"><label for="size"><span data-de="Größe der Bedienelemente">Control size</span> <output id="percent" for="size"></output></label>
 <input id="size" type="range" min="100" max="250" step="any" value="100"></section>
 <details id="readingTools" tabindex="-1"><summary data-de="Lesewerkzeuge">Reading tools</summary>
-<label><input id="contrast" type="checkbox" style="width:auto"> <span data-de="Automatischer Kontrast">Automatic contrast</span></label>
+<label><input id="contrast" type="checkbox" class="check"> <span data-de="Automatischer Kontrast">Automatic contrast</span></label>
 <label for="sharpness" data-de="Stärke des Schärfefilters">Sharp text filter strength</label>
 <input id="sharpness" type="range" min="0" max="3" step=".1" value="1.5">
-<label><input id="guideEnabled" type="checkbox" style="width:auto"> <span data-de="Lesefenster">Reading window</span></label>
+<label><input id="guideEnabled" type="checkbox" class="check"> <span data-de="Lesefenster">Reading window</span></label>
 <label for="guidePosition" data-de="Position des Lesefensters">Reading window position</label>
 <input id="guidePosition" type="range" min="0" max="100" value="50">
 <label for="guideHeight" data-de="Höhe des Lesefensters">Reading window height</label>

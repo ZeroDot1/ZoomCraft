@@ -7,11 +7,11 @@
   --bg: #000;
   --surface: #111;
   --raised: #191919;
-  --text: #f5f5f5;
-  --muted: #c7c7c7;
-  --accent: #b8b8b8;
-  --line: #666;
-  --focus: #b8b8b8;
+  --text: #b6d66b;
+  --muted: #a5be65;
+  --accent: #baff00;
+  --line: #526d20;
+  --focus: #baff00;
   --radius: 1rem;
   --measure: 68ch;
   --gutter: clamp(1rem, 4vw, 4rem);
@@ -32,10 +32,11 @@ a:hover { text-decoration-thickness: .16em }
 .header-inner, .page-content, .site-footer { width: min(100%, 88rem); margin-inline: auto; padding-inline: var(--gutter) }
 .header-inner { min-height: 4.5rem; display: flex; align-items: center; gap: clamp(.5rem, 1.2vw, 1.25rem); position: relative }
 .brand { display: inline-flex; align-items: center; gap: .55rem; font-size: 1.3rem; font-weight: 750; color: var(--text); text-decoration: none; white-space: nowrap }
+.brand { color: var(--accent) }
 .brand img { flex: none; border-radius: .6rem }
 .desktop-nav { display: flex; align-items: center; flex-wrap: wrap; gap: .1rem .75rem; margin-left: auto }
 .desktop-nav a, .mobile-nav a, .language, .donate-link { display: inline-flex; align-items: center; min-height: 44px; font-size: .95rem; font-weight: 650; text-decoration: none }
-.desktop-nav a, .mobile-nav a, .language { color: var(--text) }
+.desktop-nav a, .mobile-nav a, .language { color: var(--accent) }
 [aria-current="page"] { color: var(--accent) !important; text-decoration: underline !important }
 .donate-link { padding: .45rem .85rem; border: 1px solid var(--accent); border-radius: .65rem; color: var(--accent) }
 .donate-link:hover { background: var(--bg); color: var(--text); border-color: var(--text) }
@@ -61,7 +62,7 @@ strong, dt { color: var(--text) }
 .eyebrow { color: var(--accent); font-weight: 700; font-size: .9rem; letter-spacing: .06em; text-transform: uppercase }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.3rem; margin-top: 1.5rem }
 .actions a, .cta { min-height: 44px; display: inline-flex; align-items: center }
-.cta { background: var(--bg); color: var(--text); border: 1px solid var(--accent); padding: .65rem 1.15rem; border-radius: .7rem; font-weight: 750; text-decoration: none }
+.cta { background: var(--bg); color: var(--accent); border: 1px solid var(--accent); padding: .65rem 1.15rem; border-radius: .7rem; font-weight: 750; text-decoration: none }
 .cta:hover { outline: 2px solid var(--accent); outline-offset: 3px }
 figure { margin: 0; min-width: 0; padding: clamp(.8rem, 2vw, 1.5rem); border: 1px solid var(--line); background: var(--surface); border-radius: var(--radius) }
 figcaption { font-size: .95rem; color: var(--muted); margin-block: .6rem }
@@ -95,7 +96,8 @@ summary { cursor: pointer; font-weight: 700 }
   :root { --gutter: .65rem }
   .header-inner { gap: .4rem; min-height: 4rem }
   .brand { font-size: 1rem; gap: .3rem }
-  .brand img { width: 28px; height: 28px }
+  .brand { color: var(--accent) }
+.brand img { width: 28px; height: 28px }
   .language, .donate-link, .mobile-nav summary { font-size: .85rem }
   .donate-link, .mobile-nav summary { padding-inline: .4rem }
 }
@@ -116,9 +118,9 @@ summary { cursor: pointer; font-weight: 700 }
 .filter-guide dd { margin: .35rem 0 0 }
 .hero h1 { font-size: clamp(2rem, 4.6vw, 4.4rem); hyphens: auto }
 /* Reading preview */
-.reading-demo { min-width: 0; background: #111; border-color: #666; box-shadow: 0 .75rem 2rem #0009 }
+.reading-demo { min-width: 0; background: #111; border-color: var(--line); box-shadow: 0 .75rem 2rem #0009 }
 .reading-demo figcaption { color: var(--text); font-size: 1.3rem; font-weight: 750; margin: 0 }
-.demo-screen { margin-block: 1rem; padding: .5rem; border: 1px solid #71815c; border-radius: .8rem; background: #050705; box-shadow: inset 0 0 1rem #000 }
+.demo-screen { margin-block: 1rem; padding: .5rem; border: 1px solid var(--line); border-radius: .8rem; background: #050705; box-shadow: inset 0 0 1rem #000 }
 canvas#sample { display: block; width: 100%; height: auto; min-height: 0; margin: 0; border-radius: .4rem; overflow: hidden }
 .demo-transcript { font-size: .9rem; color: var(--muted) }
 .demo-controls { display: grid; gap: .45rem; margin-top: 1rem }
@@ -126,5 +128,5 @@ canvas#sample { display: block; width: 100%; height: auto; min-height: 0; margin
 .demo-controls select { min-height: 48px; font-size: 1rem }
 #filter-description { min-height: 3.3em; margin: .2rem 0 .6rem; color: var(--muted) }
 .demo-controls output { color: var(--accent) }
-.demo-screen { max-height: 24rem; overflow: auto; scrollbar-color: #83965e #101210 }
+.demo-screen { max-height: 24rem; overflow: auto; scrollbar-color: var(--line) var(--bg) }
 canvas#sample { max-width: none }

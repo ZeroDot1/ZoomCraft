@@ -2,7 +2,7 @@
   "name": "zoomcraft-site",
   "private": true,
   "scripts": {
-    "build": "tailwindcss -i input.css -o ../../docs/site.css --minify"
+    "build": "tailwindcss -i input.css -o ../../docs/site.css --minify && python3 build-lan.py"
   },
   "devDependencies": {
     "@tailwindcss/cli": "4.3.5",

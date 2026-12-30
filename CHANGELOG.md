@@ -9,6 +9,19 @@ Historical entries include the original English commit titles.
 
 ## [Unreleased]
 
+## [0.0.2.9] - 2026-12-30
+
+### Changed
+
+- Restore green text, links and thin green outlines on black surfaces in the Android app, LAN interface and project website.
+- Rebuild the LAN stylesheet with locally compiled Tailwind CSS and organize shared colour tokens and responsive styles.
+- Keep filter swatches and reading-guide colours independent of the interface palette.
+- Refresh English and German emulator screenshots for the website and F-Droid metadata.
+
+### Added
+
+- Add a local stylesheet build script and checks for offline CSS and the green theme.
+
 ## [0.0.2.8] - 2026-12-29
 
 ### Changed
@@ -103,7 +116,8 @@ Historical entries include the original English commit titles.
 
 - Align LAN video with the preview, restore local PNG export and document technical specifications (e7a2f5e)
 
-[Unreleased]: https://github.com/ZeroDot1/ZoomCraft/compare/v0.0.2.8...HEAD
+[Unreleased]: https://github.com/ZeroDot1/ZoomCraft/compare/v0.0.2.9...HEAD
+[0.0.2.9]: https://github.com/ZeroDot1/ZoomCraft/compare/v0.0.2.8...v0.0.2.9
 [0.0.2.8]: https://github.com/ZeroDot1/ZoomCraft/compare/v0.0.2.7...v0.0.2.8
 [0.0.2.7]: https://github.com/ZeroDot1/ZoomCraft/compare/v0.0.2.6...v0.0.2.7
 [0.0.2.6]: https://github.com/ZeroDot1/ZoomCraft/compare/v0.0.2.5...v0.0.2.6

@@ -73,6 +73,10 @@ The camera controls use black backgrounds and neutral outlines. Freeze, focus, l
 
 The Info page groups version, accessibility, device diagnostics, project links and privacy into separate sections. Navigation uses consistent, scalable buttons.
 
+## Local stylesheet build
+
+The website and LAN page use Tailwind CSS compiled locally. Run `npm ci --prefix tools/site` and `npm run build --prefix tools/site` after editing `tools/site/input.css` or `tools/site/lan.css`. The generated website stylesheet and embedded LAN stylesheet are committed. Neither interface loads a CSS CDN or remote fonts. Run `python3 tests/check_styles.py` to check the palette and offline assets.
+
 ## Verification
 
 Run the following at the project root. Host tests use synthetic data over loopback. FFmpeg tools are test dependencies only.

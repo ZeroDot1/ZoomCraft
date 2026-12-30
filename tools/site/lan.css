@@ -1,0 +1,124 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "../../app/src/main/assets/web.html";
+
+:root {
+  color-scheme: dark;
+  --bg: #000;
+  --surface: #101407;
+  --text: #b6d66b;
+  --accent: #baff00;
+  --line: #526d20;
+  --focus: #baff00;
+  --radius: .65rem;
+  font: 100%/1.45 system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+*, *::before, *::after { box-sizing: border-box }
+body { margin: 0; padding: clamp(.5rem, 1vw, 1rem); overflow-wrap: anywhere }
+header, footer, .row, nav { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap }
+header { margin-bottom: .65rem; position: sticky; top: 0; background: var(--bg); z-index: 5 }
+h1, h2, p { margin: 0 }
+h1 { font-size: 1.28rem; margin-right: auto }
+h2 { font-size: 1.1rem }
+a, output, summary, #status, h1, h2 { color: var(--accent) }
+a { text-underline-offset: .2em }
+button, input, select, summary, nav a {
+  font: inherit;
+  min-height: max(44px, 2.7rem);
+  max-width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+button, select, nav a, .menu > summary {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: .4rem .7rem;
+  white-space: normal;
+}
+nav a { display: flex; align-items: center; font-weight: 600; text-decoration: none }
+button:hover:not(:disabled), select:hover, nav a:hover, .menu > summary:hover,
+button[aria-pressed=true] { border-color: var(--accent); color: var(--accent) }
+button:disabled { color: #82974d; border-color: #394913; cursor: default }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px }
+input, select { width: 100%; min-width: 0 }
+input { margin: 0 }
+input.check { width: auto; min-height: auto }
+output { float: right }
+
+.menu { position: relative; padding: 0; border: 0 }
+.menu > summary { list-style: none; padding: .4rem .8rem }
+.menu > summary::-webkit-details-marker { display: none }
+.menu nav {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 12rem;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: .5rem;
+  border-radius: var(--radius);
+  display: grid;
+  z-index: 6;
+}
+main { display: grid; grid-template-columns: minmax(0, 1fr) clamp(20rem, 24vw, 29rem); gap: 1rem; min-height: 0 }
+aside, section, details { display: grid; align-content: start; gap: .5rem; min-width: 0 }
+aside { padding: 0 .45rem .45rem; scroll-padding: .5rem }
+section, details, footer { border-top: 1px solid var(--line); padding: .7rem 0 }
+details p { margin-block: .45rem }
+#stage { display: grid; place-items: center; position: relative; background: var(--bg); border: 1px solid var(--line); border-radius: 1rem; overflow: hidden; min-height: 0 }
+#stage:fullscreen { height: 100%; border: 0 }
+#readingWindow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 16%;
+  transform: translateY(-50%);
+  border-block: 2px solid var(--guide-color, #baff00);
+  box-shadow: 0 0 0 200vmax #0009;
+  pointer-events: none;
+}
+#view { width: 100%; height: 100%; object-fit: contain; position: absolute; transform-origin: center }
+#exit { position: absolute; bottom: .6rem; right: .6rem }
+#stage:not(:fullscreen) #exit, [hidden], #feedback:empty { display: none !important }
+.row > * { flex: 1 1 auto; min-width: 0 }
+#warning { padding: .75rem 0; color: var(--text) }
+footer { gap: 1rem }
+#idle { padding: 1rem; text-align: center }
+#streams a { display: block; user-select: all }
+#streams button { min-height: 44px; margin-top: .3rem }
+#pan { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem }
+#pan button { min-width: 0 }
+
+@media (min-width: 55rem) and (min-height: 30rem) {
+  body { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) }
+  aside { overflow: auto; scrollbar-color: var(--line) var(--bg) }
+}
+@media (max-width: 54.999rem), (max-height: 29.999rem) {
+  main { grid-template-columns: 100%; gap: .6rem }
+  #stage { height: clamp(10rem, 46dvh, 36rem) }
+  #stage:has(#view[hidden]) { height: auto }
+  aside { padding: .3rem }
+}
+@media (max-width: 36rem) {
+  header { gap: .4rem }
+  header img { width: 32px; height: 32px }
+  nav { order: 1; width: 100% }
+  nav a { flex: auto; justify-content: center }
+  #status { font-size: .92rem }
+}
+@media (orientation: landscape) and (max-height: 30rem) and (min-width: 40rem) {
+  main { grid-template-columns: minmax(0, 1fr) min(42%, 22rem) }
+  #stage { height: calc(100dvh - 1rem); position: sticky; top: .5rem }
+}
+html.large main { grid-template-columns: 100% }
+html.large body { display: block; height: auto }
+html.large #stage:not(:fullscreen) { height: 45dvh; position: relative }
+html.large aside { overflow: visible }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important }
+}

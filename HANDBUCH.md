@@ -73,6 +73,10 @@ Die Kamerabedienung nutzt schwarze Flächen und neutrale Umrandungen. Standbild,
 
 Die Info-Seite gliedert Version, Bedienungshilfen, Gerätediagnose, Projektlinks und Datenschutz in eigene Bereiche. Die Navigation verwendet einheitliche, skalierbare Schaltflächen.
 
+## Lokaler CSS-Build
+
+Website und LAN-Seite verwenden lokal kompiliertes Tailwind CSS. Nach Änderungen an `tools/site/input.css` oder `tools/site/lan.css` führen `npm ci --prefix tools/site` und `npm run build --prefix tools/site` den Build aus. Das erzeugte Website-CSS und das eingebettete LAN-CSS werden eingecheckt. Beide Oberflächen laden weder ein CSS-CDN noch externe Schriftarten. `python3 tests/check_styles.py` prüft Farbpalette und Offline-Dateien.
+
 ## Prüfungen
 
 Im Projektverzeichnis ausführen. Die lokalen Streamtests nutzen synthetische Daten über Loopback. FFmpeg-Werkzeuge werden nur zum Testen gebraucht.
