@@ -603,16 +603,17 @@ final class MagnifierEngine implements AutoCloseable {
     }
 
     private void releaseCamera() {
-        try {
-            if (session != null) {
-                session.stopRepeating();
-                session.close();
-            }
-        } catch (Exception ignored) {
-        }
+        CameraCaptureSession oldSession = session;
+        CameraDevice oldDevice = device;
         session = null;
-        if (device != null) device.close();
         device = null;
+        request = null;
+        if (oldSession != null) {
+            try { oldSession.stopRepeating(); }
+            catch (RuntimeException | CameraAccessException ignored) { }
+            finally { oldSession.close(); }
+        }
+        if (oldDevice != null) oldDevice.close();
     }
 
     @Override
