@@ -9,6 +9,11 @@ Historical entries include the original English commit titles.
 
 ## [Unreleased]
 
+### Documentation
+
+- Document local regression checks, security boundaries and official technical references in both handbooks.
+
+
 ### Fixed
 
 - Coalesce rapid GPU redraw requests from frozen-image controls to avoid redundant renders.

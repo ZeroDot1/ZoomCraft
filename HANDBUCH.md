@@ -84,9 +84,14 @@ Website und LAN-Seite verwenden lokal kompiliertes Tailwind CSS. Nach Änderunge
 Im Projektverzeichnis ausführen. Die lokalen Streamtests nutzen synthetische Daten über Loopback. FFmpeg-Werkzeuge werden nur zum Testen gebraucht.
 
 ```sh
-./gradlew clean assembleDebug assembleRelease lintDebug
+./gradlew clean assembleDebug assembleRelease lintDebug lintRelease
 ./gradlew :app:dependencies --configuration releaseRuntimeClasspath
 python3 tests/check_assets.py
+python3 tests/check_seo.py
+python3 tests/check_site_links.py
+python3 tests/check_styles.py
+node tests/site-demo.mjs
+bash tests/browser.sh
 tests/streams.sh
 PLAYERS=yes tests/streams.sh
 ```
@@ -100,6 +105,14 @@ PLAYERS=yes tests/streams.sh
 | Browser | Chrome mit 320, 375, 430, 768 und 1280 CSS-Pixeln. Weboberfläche, Fensterbreiten, Lesemenü, Sprache und Mikrofontaste mit synthetischen lokalen Daten |
 
 Für weitere Geräteprüfungen echte Geräte mit Front-, Rück- und Fixfokuskameras prüfen. Mikrofon abziehen, Drehung sperren, Berechtigungen entziehen und alle vier Freigabemodi testen. TalkBack, reine Tastaturbedienung, große Systemschrift, Screenreader in verschiedenen Browsern, Bedienungshilfen-Taste am Gerät und Dauerbetrieb prüfen. Ton, Verzögerung und Lesbarkeit mit sehbehinderten Menschen beurteilen. Emulator und automatisierte Tests belegen keine vollständige Barrierefreiheit oder Funktion auf jedem Gerät.
+
+## Prüfung der Sicherheitsgrenzen
+
+Die LAN-Freigabe bleibt standardmäßig aus. Ohne Anmeldung und Verschlüsselung können andere Geräte im erreichbaren Netz freigegebene Quellen steuern und lesen. Host- und Origin-Prüfungen, begrenzte Verbindungen und Zeitlimits reduzieren einzelne Risiken. Sie schützen nicht vor Personen im selben Netz oder vor dem Mitschneiden des Verkehrs. Keine Portweiterleitung einrichten. Nach der Nutzung die Freigabe stoppen.
+
+Die lokalen Tests prüfen unter anderem HTTP-Framing, WebSocket-Kontrollframes, Stream-Header, blockierte Schreibvorgänge, Browsernavigation und Filter-Vorschau. Die GPU- und Mikrofonänderungen benötigen zusätzlich Tests auf realer Hardware. Die Testergebnisse belegen keine vollständige Sicherheitsprüfung.
+
+Technische Grundlagen finden sich in der [Android-Dokumentation zur LAN-Berechtigung](https://developer.android.com/privacy-and-security/local-network-permission), der [Camera2-Referenz](https://developer.android.com/reference/android/hardware/camera2/CameraCaptureSession) und den RFCs zu [HTTP/1.1](https://www.rfc-editor.org/rfc/rfc9112) und [WebSocket](https://www.rfc-editor.org/rfc/rfc6455).
 
 ## Freigabe
 

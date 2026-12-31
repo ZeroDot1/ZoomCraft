@@ -84,9 +84,14 @@ The website and LAN page use Tailwind CSS compiled locally. Run `npm ci --prefix
 Run the following at the project root. Host tests use synthetic data over loopback. FFmpeg tools are test dependencies only.
 
 ```sh
-./gradlew clean assembleDebug assembleRelease lintDebug
+./gradlew clean assembleDebug assembleRelease lintDebug lintRelease
 ./gradlew :app:dependencies --configuration releaseRuntimeClasspath
 python3 tests/check_assets.py
+python3 tests/check_seo.py
+python3 tests/check_site_links.py
+python3 tests/check_styles.py
+node tests/site-demo.mjs
+bash tests/browser.sh
 tests/streams.sh
 PLAYERS=yes tests/streams.sh
 ```
@@ -100,6 +105,14 @@ PLAYERS=yes tests/streams.sh
 | Browser | Chrome at 320, 375, 430, 768 and 1280 CSS pixels. Viewer initialization, responsive widths, reading menu, language and microphone toggle with synthetic loopback media |
 
 Before release, test real devices with front, back and fixed-focus lenses, a disconnected microphone, rotation lock, revoked permissions and all four sharing modes. Test TalkBack, keyboard-only navigation, large system fonts, screen readers in multiple browsers, physical accessibility buttons and prolonged use. Check actual sound, latency and legibility with people with low vision. Emulator and automated tests do not establish accessibility conformance or universal device compatibility.
+
+## Security boundary verification
+
+LAN sharing is off by default. Without authentication or encryption, other devices on the reachable network can read and control shared sources. Host and origin checks, connection limits and timeouts mitigate individual risks. They do not protect against other network participants or traffic interception. Do not forward the port. Stop sharing after use.
+
+Local tests cover HTTP framing, WebSocket control frames, stream headers, blocked writes, browser navigation and the filter preview. GPU and microphone changes also need testing on physical hardware. Test results do not establish that the app is free of vulnerabilities.
+
+Technical references include the [Android local network permission guide](https://developer.android.com/privacy-and-security/local-network-permission), the [Camera2 reference](https://developer.android.com/reference/android/hardware/camera2/CameraCaptureSession), and the [HTTP/1.1](https://www.rfc-editor.org/rfc/rfc9112) and [WebSocket](https://www.rfc-editor.org/rfc/rfc6455) RFCs.
 
 ## Release
 
