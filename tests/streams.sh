@@ -13,6 +13,7 @@ trap 'kill "$pid" 2>/dev/null || true; rm -rf "$dir"' EXIT
 for i in {1..50}; do [ -s "$dir/url" ] && break; sleep .1; done
 url=$(cat "$dir/url")
 echo "$url"
+python3 tests/http_validation.py "$url"
 for path in audio.wav stream live.mkv; do
   result=$(timeout 10 ffprobe -v error -analyzeduration 500000 -probesize 65536 -show_entries stream=codec_name -of csv=p=0 "$url/$path")
   echo "$path $result"

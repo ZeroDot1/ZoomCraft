@@ -11,6 +11,8 @@ Historical entries include the original English commit titles.
 
 ### Fixed
 
+- Reject duplicate Host/Origin headers, malformed header names and ambiguous HTTP request framing.
+
 - Reject LAN zoom commands above the supported 16× limit and reuse the validation pattern.
 
 - Retry bounded camera recovery when capture session creation or the initial repeating request fails.

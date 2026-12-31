@@ -251,14 +251,37 @@ final class LocalControlServer implements AutoCloseable {
         String origin = "";
         int content = 0;
         boolean hasLength = false;
+        boolean hasHost = false, hasOrigin = false;
         boolean transferEncoding = false;
         for (int i = 1; i < lines.length; i++) {
             int colon = lines[i].indexOf(':');
-            if (colon < 1) continue;
-            String name = lines[i].substring(0, colon).trim().toLowerCase(Locale.ROOT);
-            String value = lines[i].substring(colon + 1).trim();
-            if (name.equals("host")) host = value;
-            if (name.equals("origin")) origin = value;
+            if (colon < 1 || !validHeaderName(lines[i].substring(0, colon))) {
+                response(socket, "400 Bad Request", "text/plain", "Invalid header");
+                return;
+            }
+            String name = lines[i].substring(0, colon).toLowerCase(Locale.ROOT);
+            String rawValue = lines[i].substring(colon + 1);
+            if (rawValue.chars().anyMatch(c -> (c < 32 && c != '\t') || c == 127)) {
+                response(socket, "400 Bad Request", "text/plain", "Invalid header value");
+                return;
+            }
+            String value = rawValue.trim();
+            if (name.equals("host")) {
+                if (hasHost) {
+                    response(socket, "400 Bad Request", "text/plain", "Duplicate host");
+                    return;
+                }
+                hasHost = true;
+                host = value;
+            }
+            if (name.equals("origin")) {
+                if (hasOrigin) {
+                    response(socket, "400 Bad Request", "text/plain", "Duplicate origin");
+                    return;
+                }
+                hasOrigin = true;
+                origin = value;
+            }
             if (name.equals("transfer-encoding")) transferEncoding = true;
             if (name.equals("content-length")) {
                 if (hasLength) {
@@ -272,6 +295,11 @@ final class LocalControlServer implements AutoCloseable {
                     content = -1;
                 }
             }
+        }
+        // This server accepts only fixed-length request bodies. Reject ambiguous framing.
+        if (transferEncoding || (hasLength && content < 0)) {
+            response(socket, "400 Bad Request", "text/plain", "Invalid request framing");
+            return;
         }
         if (!allowedHosts.contains(host) || (!origin.isEmpty() && !origin.equals("http://" + host))) {
             response(socket, "403 Forbidden", "text/plain", "Forbidden");
@@ -375,6 +403,16 @@ final class LocalControlServer implements AutoCloseable {
             return;
         }
         response(socket, "404 Not Found", "text/plain", "Not found");
+    }
+
+    private static boolean validHeaderName(String name) {
+        for (int i = 0; i < name.length(); i++) {
+            char c = name.charAt(i);
+            boolean alphaNumeric = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
+                    || (c >= '0' && c <= '9');
+            if (!alphaNumeric && "!#$%&'*+-.^_|~".indexOf(c) < 0 && c != 96) return false;
+        }
+        return !name.isEmpty();
     }
 
     private interface StreamAction { void run() throws IOException; }
