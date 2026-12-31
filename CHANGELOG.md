@@ -29,6 +29,10 @@ Historical entries include the original English commit titles.
 
 ### Fixed
 
+- Encode LAN video only while at least one video or mixed-stream client is connected.
+- Release the idle JPEG readback bitmap after encoding finishes, and wait for the first frame when a mixed stream starts.
+
+
 - Make LAN audio playback resilient to overlapping starts, closed sockets and malformed PCM frames.
 - Preserve the LAN viewer language and expose initial toggle and navigation states to assistive technology.
 - Keep the LAN navigation within narrow viewports and reduce generated utility CSS.

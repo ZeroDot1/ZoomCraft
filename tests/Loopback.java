@@ -23,6 +23,8 @@ public class Loopback {
         var dimensions = new java.util.concurrent.atomic.AtomicReference<>(new int[]{320, 180});
         var rate = new java.util.concurrent.atomic.AtomicInteger(16000);
         var noisy = new java.util.concurrent.atomic.AtomicBoolean();
+        var videoDemand = new java.util.concurrent.atomic.AtomicBoolean();
+        var frozenFrameNeeded = new java.util.concurrent.atomic.AtomicBoolean();
         var server = new LocalControlServer(new LocalControlServer.Controls() {
             public void command(String key, String value) {
                 if (key.equals("freeze")) frozen.set(Boolean.parseBoolean(value));
@@ -33,6 +35,10 @@ public class Loopback {
                 + ",\"frozen\":" + frozen.get()
                 + ",\"filter\":\"NONE\",\"cameraId\":\"0\",\"zoom\":1}", "", new String[]{"0"});
         instance = server;
+        server.setVideoDemandListener(needed -> {
+            videoDemand.set(needed);
+            if (needed) frozenFrameNeeded.set(true);
+        });
         server.configure(Files.readString(assets.resolve("web.html")), Files.readString(assets.resolve("icon.svg")), Files.readString(assets.resolve("web.js")), video, audio);
         var type = server.getClass();
         var hosts = type.getDeclaredField("allowedHosts");
@@ -77,7 +83,8 @@ public class Loopback {
                     image = new BufferedImage(size[0], size[1], BufferedImage.TYPE_INT_RGB);
                     previous = size;
                 }
-                if (video && !frozen.get() && count % 2 == 0) {
+                if (video && videoDemand.get() && count % 2 == 0
+                        && (!frozen.get() || frozenFrameNeeded.getAndSet(false))) {
                     if (noisy.get()) {
                         if (noisyFrame == null) {
                             var random = new java.util.Random(1);

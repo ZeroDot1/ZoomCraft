@@ -114,6 +114,12 @@ Der LAN-Browser wiederholt fehlgeschlagene Statusabfragen mit steigenden Abstän
 
 `tests/streams.sh` prüft mit synthetischen Daten alle vier Freigabemodi, Neuverbindungen, Formatwechsel, getrennte Standbild-Zuschauer und das Herunterfahren. `tests/browser.sh` prüft zusätzlich die Wiederholungslogik, Abbruch beim Seitenwechsel und die Speicherung der Lesefenster-Einstellungen. Für TalkBack und die Bedienung auf echten Geräten bleiben manuelle Prüfungen erforderlich.
 
+### Verarbeitung und Energiebedarf
+
+Kamera, GL-Renderer, JPEG-Kodierung, Mikrofon und LAN-Anfragen verwenden getrennte Hintergrund-Threads. Android verteilt CPU-Threads auf verfügbare Kerne. Die GPU verarbeitet GL-Befehle über den Kontext des Render-Threads. Die App erzwingt keine dauerhafte Auslastung aller Kerne.
+
+Der LAN-Server fordert JPEG-Kodierung nur an, solange ein Video- oder Mischstream-Client verbunden ist. Mehrere Clients teilen sich das kodierte Bild. Beim letzten Verbindungsende wird das gepufferte Bild verworfen und die JPEG-Bitmap nach Abschluss laufender Kodierung freigegeben. Ein Mischstream kann bis zu fünf Sekunden auf das erste Bild warten. Kameraauflösung, JPEG-Qualität und Bildratenwahl bleiben unverändert. Die tatsächliche Auswirkung auf Energiebedarf und Temperatur hängt vom Gerät ab und erfordert Messungen am Gerät.
+
 ## Prüfung der Sicherheitsgrenzen
 
 Die LAN-Freigabe bleibt standardmäßig aus. Ohne Anmeldung und Verschlüsselung können andere Geräte im erreichbaren Netz freigegebene Quellen steuern und lesen. Host- und Origin-Prüfungen, begrenzte Verbindungen und Zeitlimits reduzieren einzelne Risiken. Sie schützen nicht vor Personen im selben Netz oder vor dem Mitschneiden des Verkehrs. Keine Portweiterleitung einrichten. Nach der Nutzung die Freigabe stoppen.

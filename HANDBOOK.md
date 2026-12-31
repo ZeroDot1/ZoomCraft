@@ -114,6 +114,12 @@ The LAN viewer retries failed status requests at increasing intervals up to 15 s
 
 `tests/streams.sh` exercises all four sharing modes, reconnects, format changes, disconnected frozen viewers and shutdown with synthetic data. `tests/browser.sh` also checks retry cancellation and reading-window preference persistence. TalkBack and physical-device operation still require manual testing.
 
+### Processing and power use
+
+The camera, GL renderer, JPEG encoder, microphone and LAN requests use separate workers. Android schedules CPU threads across available cores. GL work runs on the GPU through its context, which is owned by the render thread. The app does not force every core to run continuously.
+
+The LAN server requests JPEG encoding only while a video or mixed-stream client is connected. Multiple clients share the encoded frame. The final disconnect clears the cached frame and releases the idle JPEG bitmap after any active encode completes. A mixed stream may wait up to five seconds for its first frame. Camera resolution, JPEG quality and frame-rate selection remain unchanged. Actual power and temperature improvements depend on the device and require physical measurements.
+
 ## Security boundary verification
 
 LAN sharing is off by default. Without authentication or encryption, other devices on the reachable network can read and control shared sources. Host and origin checks, connection limits and timeouts mitigate individual risks. They do not protect against other network participants or traffic interception. Do not forward the port. Stop sharing after use.

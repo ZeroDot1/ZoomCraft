@@ -401,11 +401,22 @@ final class GpuRenderer implements AutoCloseable {
 
     void setJpegEnabled(boolean enabled) {
         jpegEnabled = enabled;
-        if (!enabled && !closed) glHandler.post(() -> metrics.streamSize(0, 0));
+        if (!enabled && !closed) glHandler.post(() -> {
+            metrics.streamSize(0, 0);
+            releaseIdleReadback();
+        });
         if (enabled && !closed) {
             lastJpegMs = 0;
             streamRetryAfter = 0;
             requestRender();
+        }
+    }
+
+    // Called on the GL thread. The encoder may still be reading the bitmap.
+    private void releaseIdleReadback() {
+        if (!jpegEnabled && !encodingJpeg.get() && readbackBitmap != null) {
+            readbackBitmap.recycle();
+            readbackBitmap = null;
         }
     }
 
@@ -655,6 +666,7 @@ final class GpuRenderer implements AutoCloseable {
                         jpegSink.accept(out.toByteArray());
                     } finally {
                         encodingJpeg.set(false);
+                        if (!jpegEnabled && !closed) glHandler.post(this::releaseIdleReadback);
                     }
                 });
             } catch (RejectedExecutionException e) {

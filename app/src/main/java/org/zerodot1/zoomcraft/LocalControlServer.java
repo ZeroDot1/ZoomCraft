@@ -90,6 +90,9 @@ final class LocalControlServer implements AutoCloseable {
     private final Semaphore clients = new Semaphore(12);
     private final StreamGuard streams = new StreamGuard();
     private final Object frameLock = new Object();
+    private final Object videoDemandLock = new Object();
+    private int videoConsumers;
+    private java.util.function.Consumer<Boolean> videoDemandListener = ignored -> { };
     private final AtomicReference<byte[]> latest = new AtomicReference<>();
     private final CopyOnWriteArrayList<Socket> audioClients = new CopyOnWriteArrayList<>();
     private final CopyOnWriteArrayList<Socket> activeClients = new CopyOnWriteArrayList<>();
@@ -107,6 +110,27 @@ final class LocalControlServer implements AutoCloseable {
     }
 
     int getAudioRate() { return audioRate; }
+
+    // Install before start. Notifications are ordered under videoDemandLock and
+    // must not block or call back into the server.
+    void setVideoDemandListener(java.util.function.Consumer<Boolean> listener) {
+        videoDemandListener = java.util.Objects.requireNonNull(listener);
+    }
+
+    private void acquireVideo() {
+        synchronized (videoDemandLock) {
+            if (++videoConsumers == 1) videoDemandListener.accept(true);
+        }
+    }
+
+    private void releaseVideo() {
+        synchronized (videoDemandLock) {
+            if (--videoConsumers == 0) {
+                clearFrame();
+                videoDemandListener.accept(false);
+            }
+        }
+    }
 
     LocalControlServer(Controls controls, Status status, StateProvider stateProvider, String licenseText, String[] cameraIds) {
         this.controls = controls;
@@ -126,10 +150,12 @@ final class LocalControlServer implements AutoCloseable {
     }
 
     void frame(byte[] jpeg) {
-        if (running && videoEnabled && jpeg != null && jpeg.length <= 16_000_000) {
-            latest.set(jpeg);
-            synchronized (frameLock) {
-                frameLock.notifyAll();
+        synchronized (videoDemandLock) {
+            if (videoConsumers > 0 && running && videoEnabled && jpeg != null && jpeg.length <= 16_000_000) {
+                latest.set(jpeg);
+                synchronized (frameLock) {
+                    frameLock.notifyAll();
+                }
             }
         }
     }
@@ -343,11 +369,11 @@ final class LocalControlServer implements AutoCloseable {
             return;
         }
         if (target.equals("/live.mkv") && method.equals("GET") && videoEnabled && audioEnabled && audioReady) {
-            serveStream(socket, () -> sendAudio(socket, null, true));
+            serveStream(socket, true, () -> sendAudio(socket, null, true));
             return;
         }
         if (target.equals("/stream") && method.equals("GET") && videoEnabled) {
-            serveStream(socket, () -> stream(socket));
+            serveStream(socket, true, () -> stream(socket));
             return;
         }
         if (target.equals("/audio") && method.equals("GET")
@@ -418,12 +444,20 @@ final class LocalControlServer implements AutoCloseable {
     private interface StreamAction { void run() throws IOException; }
 
     private void serveStream(Socket socket, StreamAction action) throws IOException {
+        serveStream(socket, false, action);
+    }
+
+    private void serveStream(Socket socket, boolean video, StreamAction action) throws IOException {
         if (!streams.enter(socket)) {
             response(socket, "503 Service Unavailable", "text/plain", "Stream limit reached");
             return;
         }
+        if (video) acquireVideo();
         try { action.run(); }
-        finally { streams.leave(socket); }
+        finally {
+            if (video) releaseVideo();
+            streams.leave(socket);
+        }
     }
 
     private static final class RequestInput extends BufferedInputStream {
@@ -562,7 +596,7 @@ final class LocalControlServer implements AutoCloseable {
         LiveMatroska mux = null;
         int[] muxSize = null;
         if (mixed) {
-            byte[] first = latest.get();
+            byte[] first = awaitVideoFrame();
             if (first == null) {
                 response(socket, "503 Service Unavailable", "text/plain", "Camera starting");
                 return;
@@ -621,6 +655,23 @@ final class LocalControlServer implements AutoCloseable {
         } finally {
             listeners.remove(queue);
             audioClients.remove(socket);
+        }
+    }
+
+    private byte[] awaitVideoFrame() {
+        long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(5);
+        synchronized (frameLock) {
+            while (running && videoEnabled && latest.get() == null) {
+                long remaining = deadline - System.nanoTime();
+                if (remaining <= 0) break;
+                try {
+                    java.util.concurrent.TimeUnit.NANOSECONDS.timedWait(frameLock, remaining);
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                    break;
+                }
+            }
+            return latest.get();
         }
     }
 

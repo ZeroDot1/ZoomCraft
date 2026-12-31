@@ -436,6 +436,11 @@ public final class ZoomCraftService extends Service {
                 this::buildJsonState,
                 licenseText,
                 cameraIds);
+        fresh.setVideoDemandListener(needed -> ui.post(() -> {
+            if (server == fresh && activeSession == session && engine != null) {
+                engine.setJpegEnabled(needed);
+            }
+        }));
         server = fresh;
 
         new Thread(() -> {
@@ -450,7 +455,6 @@ public final class ZoomCraftService extends Service {
                             engine.setDeviceAngle(-1);
                             orientation.enable();
                             startCameraIfPermitted();
-                            engine.setJpegEnabled(true);
                         }
                         if (fresh.hasAudio()) setMicrophoneEnabled(true);
                         UiCallback cb = uiCallback;
