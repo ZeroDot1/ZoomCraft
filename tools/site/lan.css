@@ -1,6 +1,6 @@
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities) source(none);
-@source "../../app/src/main/assets/web.html";
+@source inline("flex flex-wrap items-center");
 
 :root {
   color-scheme: dark;
@@ -95,24 +95,25 @@ footer { gap: 1rem }
 #pan { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem }
 #pan button { min-width: 0 }
 
-@media (min-width: 55rem) and (min-height: 30rem) {
+@media (width >= 55rem) and (height >= 30rem) {
   body { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) }
   aside { overflow: auto; scrollbar-color: var(--line) var(--bg) }
 }
-@media (max-width: 54.999rem), (max-height: 29.999rem) {
+@media (width < 55rem), (height < 30rem) {
   main { grid-template-columns: 100%; gap: .6rem }
   #stage { height: clamp(10rem, 46dvh, 36rem) }
   #stage:has(#view[hidden]) { height: auto }
   aside { padding: .3rem }
 }
-@media (max-width: 36rem) {
+@media (width <= 36rem) {
   header { gap: .4rem }
   header img { width: 32px; height: 32px }
-  nav { order: 1; width: 100% }
-  nav a { flex: auto; justify-content: center }
+  header .menu { position: static }
+  header .menu nav { left: 0; width: min(20rem, 100%); min-width: 0 }
+  header .menu nav a { justify-content: flex-start }
   #status { font-size: .92rem }
 }
-@media (orientation: landscape) and (max-height: 30rem) and (min-width: 40rem) {
+@media (orientation: landscape) and (height <= 30rem) and (width >= 40rem) {
   main { grid-template-columns: minmax(0, 1fr) min(42%, 22rem) }
   #stage { height: calc(100dvh - 1rem); position: sticky; top: .5rem }
 }

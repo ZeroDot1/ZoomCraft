@@ -9,6 +9,12 @@ Historical entries include the original English commit titles.
 
 ## [Unreleased]
 
+### Fixed
+
+- Make LAN audio playback resilient to overlapping starts, closed sockets and malformed PCM frames.
+- Preserve the LAN viewer language and expose initial toggle and navigation states to assistive technology.
+- Keep the LAN navigation within narrow viewports and reduce generated utility CSS.
+
 ### Security
 
 - Restrict LAN viewer scripts to same-origin files and deny unused CSP capabilities.

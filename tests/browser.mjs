@@ -55,6 +55,11 @@ try{
  }
  if(!ready)console.error('Viewer diagnostic',await evaluate(`({url:location.href,ready:document.readyState,status:document.querySelector('#status')?.textContent,options:document.querySelector('#filter')?.options.length,body:document.body?.innerText.slice(0,250)})`),errors);
  assert.ok(ready,'viewer initialized and connected');
+ const semantics=await evaluate(`({
+  toggles:['freeze','torch','mirror','mic','listen','invertView'].every(id=>['true','false'].includes(document.getElementById(id).getAttribute('aria-pressed'))),
+  landmarks:[...document.querySelectorAll('nav')].every(nav=>!!nav.getAttribute('aria-label'))
+ })`);
+ assert.ok(semantics.toggles&&semantics.landmarks,'initial accessibility semantics '+JSON.stringify(semantics));
  const palette=await evaluate(`({
    heading:getComputedStyle(document.querySelector('h1')).color,
    button:getComputedStyle(document.querySelector('#lang')).color,
@@ -70,6 +75,12 @@ try{
   await delay(150);
   const dimensions=await evaluate("({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})");
   assert.ok(dimensions.scroll<=dimensions.width+1,JSON.stringify({width,...dimensions}));
+  if(width<=375){
+   await evaluate("document.querySelector('#menu').open=true");
+   const menu=await evaluate("(()=>{const r=document.querySelector('#menu nav').getBoundingClientRect();return {left:r.left,right:r.right,width:r.width}})()");
+   assert.ok(menu.left>=0&&menu.right<=width+1&&menu.width>=180,JSON.stringify({width,menu}));
+   await evaluate("document.querySelector('#menu').open=false");
+  }
  }
  assert.equal(await evaluate("document.querySelector('#filter').options.length"),22);
  // A failed state request must not reset the local frozen-image viewport.
@@ -175,6 +186,27 @@ try{
  await delay(50);
  await evaluate("window.dispatchEvent(new PageTransitionEvent('pagehide'))");
  assert.equal(await evaluate("window.__pollTest.aborts"),2);
+ // Invalid and late PCM frames must never reach Web Audio after stopping.
+ const audioCheck=await evaluate(`(async()=>{
+  let buffers=0;
+  window.AudioContext=class {
+   state='running';currentTime=0;destination={};
+   async resume(){} async close(){this.state='closed'}
+   createBuffer(_,length){buffers++;return {duration:.02,getChannelData:()=>new Float32Array(length)}}
+   createBufferSource(){return {connect(){},start(){}}}
+  };
+  window.WebSocket=class {constructor(){window.__audioSocket=this}close(){}};
+  const button=document.querySelector('#listen');button.disabled=false;
+  await button.onclick();
+  const handler=window.__audioSocket.onmessage;
+  await handler({data:new ArrayBuffer(0)});
+  await handler({data:new ArrayBuffer(3)});
+  await handler({data:new ArrayBuffer(640)});
+  await button.onclick();
+  await handler({data:new ArrayBuffer(640)});
+  return buffers;
+ })()`);
+ assert.equal(audioCheck,1);
  assert.deepEqual(errors,[]);
  console.log('Browser smoke checks passed at 320, 375, 430, 768 and 1280 px');
 }finally{

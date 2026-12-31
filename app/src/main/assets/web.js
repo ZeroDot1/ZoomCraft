@@ -37,6 +37,9 @@ const settingsStore=await openSettings();
 const el=id=>document.getElementById(id);
 let de=navigator.language.startsWith('de'), state={}, socket, context, timer, online=false;
 let pollTimer, pollController, pollGeneration=0, failures=0, pollStopped=false;
+let listeningGeneration=0, viewRetry;
+const savedLanguage=await settingsStore.get('language');
+if(savedLanguage==='de'||savedLanguage==='en')de=savedLanguage==='de';
 const tr=(en,german)=>de?german:en;
 const filters=[
  [
@@ -168,19 +171,20 @@ for(const a of document.querySelectorAll('#streams a')){
  a.after(copy);
 }
 const menu=el('menu');
-document.addEventListener('keydown',event=>{
+document.addEventListener('keydown',async event=>{
  if(event.key==='Escape'&&menu.open){
   menu.open=false;
   menu.querySelector('summary').focus();
   event.preventDefault();
  }
 });
-document.addEventListener('pointerdown',event=>{
+document.addEventListener('pointerdown',async event=>{
  if(menu.open&&!menu.contains(event.target))menu.open=false;
 });
-document.querySelectorAll('nav a').forEach(a=>a.onclick=event=>{
+document.querySelectorAll('nav a').forEach(a=>a.onclick=async event=>{
  event.preventDefault();
- const target=document.querySelector(a.hash);
+ const target=document.getElementById(a.hash.slice(1));
+ if(!target)return;
  el('menu').open=false;
  if(target.tagName==='DETAILS')target.open=true;
  target.focus({preventScroll:true});
@@ -201,10 +205,10 @@ function transform(){
  el('down').disabled=panY<=-limitY;
 }
 for(const [id,x,y] of [['left',1,0],['right',-1,0],['up',0,1],['down',0,-1]]){
- el(id).onclick=()=>{panX+=x*el('view').clientWidth*.25;panY+=y*el('view').clientHeight*.25;transform()};
+ el(id).onclick=async()=>{panX+=x*el('view').clientWidth*.25;panY+=y*el('view').clientHeight*.25;transform()};
 }
-new ResizeObserver(transform).observe(el('stage'));
-el('invertView').onclick=()=>{upsideDown=!upsideDown;pressed('invertView',upsideDown);transform()};
+new ResizeObserver(async()=>transform()).observe(el('stage'));
+el('invertView').onclick=async()=>{upsideDown=!upsideDown;pressed('invertView',upsideDown);transform()};
 function streamStatus(){
  const {video,mic}=state;
  for(const [id,active] of Object.entries({video,sound:mic,mixed:video&&mic})){
@@ -217,6 +221,10 @@ function streamStatus(){
 }
 function language(){
  document.documentElement.lang=de?'de':'en';
+ for(const item of document.querySelectorAll('[data-aria-de]')){
+  item.dataset.ariaEn??=item.getAttribute('aria-label');
+  item.setAttribute('aria-label',de?item.dataset.ariaDe:item.dataset.ariaEn);
+ }
  el('lang').textContent=tr('Deutsch','English');
  el('lang').lang=tr('de','en');
  for(const item of document.querySelectorAll('[data-de]')){
@@ -243,7 +251,10 @@ function connection(ok){
  el('reconnect').hidden=!pollStopped;
  if(el('status').textContent!==message) el('status').textContent=message;
 }
-el('lang').onclick=()=>{de=!de;language()};
+el('lang').onclick=async()=>{
+ de=!de;language();
+ await settingsStore.set('language',de?'de':'en');
+};
 let sizeSaveTimer;
 function resize(save=true){
  const value=el('size').value;
@@ -256,7 +267,7 @@ function resize(save=true){
  }
 }
 el('size').value=(await settingsStore.get('size'))||100;
-el('size').oninput=()=>resize();
+el('size').oninput=async()=>resize();
 resize(false);language();
 let guideSaveTimer;
 function updateGuide(save=true){
@@ -283,43 +294,60 @@ function updateGuide(save=true){
  if(saved.height!=null)el('guideHeight').value=saved.height;
  if(saved.color)el('guideColor').value=saved.color;
 }
-for(const id of ['guideEnabled','guideDim','guidePosition','guideHeight','guideColor'])el(id).oninput=()=>updateGuide();
+for(const id of ['guideEnabled','guideDim','guidePosition','guideHeight','guideColor'])el(id).oninput=async()=>updateGuide();
 for(const id of ['guidePosition','guideHeight']){
  for(const [suffix,step] of [['Less',-5],['More',5]]){
   el(id+suffix).onclick=()=>{const input=el(id);input.value=Number(input.value)+step;updateGuide()};
  }
 }
 updateGuide(false);
-const pressed=(id,on)=>el(id).setAttribute('aria-pressed',String(on));
+const pressed=(id,on)=>el(id).setAttribute('aria-pressed',String(Boolean(on)));
 async function stopListening(){
+ listeningGeneration++;
  const oldSocket=socket, oldContext=context;
  socket=null;context=null;
- if(oldSocket){oldSocket.onclose=null;oldSocket.close()}
+ if(oldSocket){
+  oldSocket.onclose=oldSocket.onmessage=oldSocket.onopen=null;
+  try{oldSocket.close()}catch{/* Already closed. */}
+ }
  pressed('listen',false);
  if(oldContext)try{await oldContext.close()}catch{/* Already closed. */}
 }
 function error(){el('feedback').textContent=tr('Action failed. Check phone and network.','Aktion fehlgeschlagen. Smartphone und Netzwerk prüfen.')}
 el('listen').onclick=async()=>{
- if(socket){await stopListening();return}
+ if(socket||context){await stopListening();return}
+ const generation=++listeningGeneration;
  try{
-  context=new AudioContext();
-  await context.resume();
-  socket=new WebSocket('ws://'+location.host+'/audio');
-  socket.binaryType='arraybuffer';
-  socket.onopen=()=>pressed('listen',true);
-  socket.onclose=async()=>{await stopListening();if(state.mic) error()};
+  const audioContext=new AudioContext();
+  context=audioContext;
+  await audioContext.resume();
+  if(generation!==listeningGeneration||context!==audioContext)return;
+  const audioSocket=new WebSocket('ws://'+location.host+'/audio');
+  socket=audioSocket;
+  audioSocket.binaryType='arraybuffer';
+  audioSocket.onopen=async()=>{if(socket===audioSocket)pressed('listen',true)};
+  audioSocket.onclose=async()=>{
+   if(socket!==audioSocket)return;
+   await stopListening();
+   if(state.mic)error();
+  };
   let next=0;
-  socket.onmessage=event=>{
-   const pcm=new Int16Array(event.data), buf=context.createBuffer(1,pcm.length,state.audioRate||16000);
+  audioSocket.onmessage=async event=>{
+   if(socket!==audioSocket||context!==audioContext||audioContext.state==='closed'
+      ||!(event.data instanceof ArrayBuffer)||!event.data.byteLength||event.data.byteLength>8192||event.data.byteLength%2)return;
+   if(next>audioContext.currentTime+.25)return;
+   const pcm=new DataView(event.data);
+   const buf=audioContext.createBuffer(1,pcm.byteLength/2,state.audioRate||16000);
    const channel=buf.getChannelData(0);
-   for(let i=0;i<pcm.length;i++) channel[i]=pcm[i]/32768;
-   const source=context.createBufferSource();
-   source.buffer=buf;source.connect(context.destination);
-   if(next>context.currentTime+.25)return;
-   if(next<context.currentTime)next=context.currentTime+.06;
+   for(let i=0;i<channel.length;i++)channel[i]=pcm.getInt16(i*2,true)/32768;
+   const source=audioContext.createBufferSource();
+   source.buffer=buf;source.connect(audioContext.destination);
+   if(next<audioContext.currentTime)next=audioContext.currentTime+.06;
    source.start(next);next+=buf.duration;
   };
- }catch{await stopListening();error()}
+ }catch{
+  if(generation===listeningGeneration){await stopListening();error()}
+ }
 };
 function show(s){
  if(!!state.frozen!==!!s.frozen){
@@ -332,7 +360,10 @@ function show(s){
  el('jump').hidden=!s.video;
  for(const id of ['picture','view'])el(id).hidden=!s.video;
  el('idle').hidden=s.video;
- if(s.video&&s.cameraReady&&!el('view').hasAttribute('src'))el('view').src='/stream';
+ if(s.video&&s.cameraReady&&!el('view').hasAttribute('src')){
+  clearTimeout(viewRetry);
+  el('view').src='/stream';
+ }
  if((!s.video||!s.cameraReady)&&el('view').hasAttribute('src'))el('view').removeAttribute('src');
  el('view').hidden=!s.video||!s.cameraReady;
  updateGuide(false);
@@ -404,7 +435,7 @@ async function poll(generation){
  }
  if(generation===pollGeneration&&!pollStopped)pollTimer=setTimeout(function nextPoll(){void poll(generation)},delay);
 }
-el('reconnect').onclick=()=>startPolling();
+el('reconnect').onclick=async()=>startPolling();
 async function send(id,value){
  if(!online){error();return}
  try{
@@ -428,7 +459,7 @@ el('focus').onclick=async()=>await send('focus','center');
 el('loadProfile').onclick=async()=>await send('profile',el('profile').value);
 el('contrast').onchange=async()=>await send('contrast',el('contrast').checked);
 let sharpnessTimer;
-el('sharpness').oninput=()=>{
+el('sharpness').oninput=async()=>{
  clearTimeout(sharpnessTimer);
  sharpnessTimer=setTimeout(async()=>await send('sharpness',el('sharpness').value),100);
 };
@@ -447,14 +478,19 @@ el('view').addEventListener('click',async event=>{
 });
 el('rotate').onclick=async()=>await send('rotate',90);
 el('mirror').onclick=async()=>await send('mirror','toggle');
-el('view').onerror=()=>setTimeout(()=>el('view').removeAttribute('src'),1500);
+el('view').onerror=async()=>{
+ clearTimeout(viewRetry);
+ viewRetry=setTimeout(async()=>el('view').removeAttribute('src'),1500);
+};
+el('view').onload=async()=>clearTimeout(viewRetry);
 el('full').onclick=async()=>{try{await el('stage').requestFullscreen()}catch{error()}};
 el('exit').onclick=async()=>{try{await document.exitFullscreen()}catch{error()}};
-window.addEventListener('pagehide',()=>{
+window.addEventListener('pagehide',async()=>{
  stopPolling();
+ clearTimeout(viewRetry);
  el('view').removeAttribute('src');
- void stopListening();
+ await stopListening();
 });
-window.addEventListener('pageshow',event=>{if(event.persisted)startPolling()});
+window.addEventListener('pageshow',async event=>{if(event.persisted)startPolling()});
 let lastCameraRefresh=0;
 startPolling();
