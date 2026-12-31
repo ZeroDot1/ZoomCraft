@@ -1819,8 +1819,8 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         }
         if (requestCode == MIC_PERMISSION) {
             boolean yes = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
-            if (yes && service != null && !service.isServerRunning()) toggleServer();
-            else onStatus(AppStatus.of(AppStatus.Code.MIC_PERMISSION_DENIED));
+            if (!yes) onStatus(AppStatus.of(AppStatus.Code.MIC_PERMISSION_DENIED));
+            else if (service != null && !service.isServerRunning()) toggleServer();
         }
         if (requestCode == NETWORK_PERMISSION) {
             boolean yes = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
