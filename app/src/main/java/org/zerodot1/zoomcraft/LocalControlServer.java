@@ -31,6 +31,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.regex.Pattern;
 
 /** Small bounded, opt-in HTTP/WebSocket server. One request per connection; no filesystem access. */
 final class LocalControlServer implements AutoCloseable {
@@ -49,6 +50,7 @@ final class LocalControlServer implements AutoCloseable {
     private static final int PORT = 8765;
     private static final int MAX_HEADER = 8192;
     private static final int MAX_BODY = 512;
+    private static final Pattern ZOOM_VALUE = Pattern.compile("(?:[1-9](?:\\.[0-9]{1,2})?|1[0-6](?:\\.[0-9]{1,2})?)");
 
     private volatile boolean micAllowed;
     private String html, icon, script;
@@ -405,8 +407,10 @@ final class LocalControlServer implements AutoCloseable {
         return ++commandCount <= 40;
     }
 
-    private boolean isValidCommand(String command, String value) {
-        if (command.equals("zoom")) return value.matches("(?:[1-9](?:\\.[0-9]{1,2})?|1[0-6](?:\\.[0-9]{1,2})?)");
+    boolean isValidCommand(String command, String value) {
+        if (command.equals("zoom")) {
+            return ZOOM_VALUE.matcher(value).matches() && Double.parseDouble(value) <= 16.0;
+        }
         if (command.equals("filter")) return allowedFilter(value);
         if (command.equals("profile")) return value.equals("book") || value.equals("invoice") || value.equals("label");
         if (command.equals("contrast")) return value.equals("true") || value.equals("false");

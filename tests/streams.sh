@@ -4,8 +4,9 @@ cd "$(dirname "$0")/.."
 ./gradlew :app:compileDebugJavaWithJavac
 classes=app/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes
 dir=$(mktemp -d)
-javac -cp "$classes" -d "$dir" tests/Loopback.java tests/Rotation.java
+javac -cp "$classes" -d "$dir" tests/Loopback.java tests/Rotation.java tests/ControlValidation.java
 java -cp "$dir:$classes" org.zerodot1.zoomcraft.Rotation
+java -cp "$dir:$classes" org.zerodot1.zoomcraft.ControlValidation
 java -cp "$dir:$classes" org.zerodot1.zoomcraft.Loopback > "$dir/url" &
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true; rm -rf "$dir"' EXIT
