@@ -72,6 +72,25 @@ try{
   assert.ok(dimensions.scroll<=dimensions.width+1,JSON.stringify({width,...dimensions}));
  }
  assert.equal(await evaluate("document.querySelector('#filter').options.length"),22);
+ // A failed state request must not reset the local frozen-image viewport.
+ await evaluate("document.querySelector('#freeze').click()");
+ for(let i=0;i<30&&!(await evaluate("document.querySelector('#freeze').getAttribute('aria-pressed')==='true'"));i++)await delay(100);
+ assert.equal(await evaluate("document.querySelector('#freeze').getAttribute('aria-pressed')"),'true');
+ await evaluate("document.querySelector('#zoom').value=4;document.querySelector('#zoom').dispatchEvent(new Event('input'))");
+ for(let i=0;i<30&&!(await evaluate("document.querySelector('#view').naturalWidth>0"));i++)await delay(100);
+ await evaluate("document.querySelector('#right').click()");
+ const viewport=await evaluate("document.querySelector('#view').style.transform");
+ await command('Network.enable');
+ await command('Network.setBlockedURLs',{urls:[url+'/state']});
+ for(let i=0;i<40&&!(await evaluate("['Waiting for phone','Warte auf Smartphone'].includes(document.querySelector('#status').textContent)"));i++)await delay(100);
+ assert.equal(await evaluate("['Waiting for phone','Warte auf Smartphone'].includes(document.querySelector('#status').textContent)"),true);
+ assert.equal(await evaluate("document.querySelector('#view').style.transform"),viewport);
+ await command('Network.setBlockedURLs' ,{urls:[]});
+ for(let i=0;i<40&&!(await evaluate("['Connected','Verbunden'].includes(document.querySelector('#status').textContent)"));i++)await delay(100);
+ assert.equal(await evaluate("document.querySelector('#zoom').value"),'4');
+ assert.equal(await evaluate("document.querySelector('#view').style.transform"),viewport);
+ await evaluate("document.querySelector('#freeze').click()");
+
  await evaluate("document.querySelector('#menu').open=true; document.querySelector('a[href=\"#readingTools\"]').click()");
  assert.equal(await evaluate("document.querySelector('#readingTools').open"),true);
  await evaluate("document.querySelector('#guideEnabled').checked=true; document.querySelector('#guideEnabled').dispatchEvent(new Event('input'))");

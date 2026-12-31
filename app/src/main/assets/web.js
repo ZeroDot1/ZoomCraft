@@ -340,7 +340,12 @@ async function poll(){
    lastCameraRefresh=Date.now();
   }
   connection(true);show(s);
- }catch{connection(false);show({video:false,mic:false,allowed:false})}
+ }catch{
+  connection(false);
+  el('listen').disabled=true;
+  if(socket)await stopListening();
+  streamStatus();
+ }
  setTimeout(poll,1200);
 }
 async function send(id,value){

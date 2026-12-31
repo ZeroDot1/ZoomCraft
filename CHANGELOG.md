@@ -11,6 +11,8 @@ Historical entries include the original English commit titles.
 
 ### Fixed
 
+- Preserve the frozen image zoom and pan when a LAN state poll fails, and stop local audio playback while disconnected.
+
 - Keep keyboard and switch focus inside the Android settings overlay and restore the previous focus on closing.
 
 - Synchronize Android zoom and filter controls when a reading profile is loaded remotely.
