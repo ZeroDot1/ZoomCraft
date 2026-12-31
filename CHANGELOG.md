@@ -22,6 +22,8 @@ Historical entries include the original English commit titles.
 
 ### Fixed
 
+- End audio and mixed streams when the microphone sample rate changes so clients can reconnect with the correct format.
+
 - Bound LAN reconnection retries with exponential backoff, cancel requests on page exit and offer manual reconnection after repeated failures or a terminal response.
 - Apply the same timeout to state and camera-list requests without automatically reopening audio.
 

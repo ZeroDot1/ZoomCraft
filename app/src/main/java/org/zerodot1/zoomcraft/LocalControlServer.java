@@ -556,6 +556,7 @@ final class LocalControlServer implements AutoCloseable {
 
     private void sendAudio(Socket socket, BufferedInputStream websocketInput, boolean mixed) throws IOException {
         boolean websocket = websocketInput != null;
+        int streamRate = audioRate;
         var queue = new java.util.concurrent.ArrayBlockingQueue<byte[]>(6);
         OutputStream out = new BufferedOutputStream(streams.output(socket));
         LiveMatroska mux = null;
@@ -570,7 +571,7 @@ final class LocalControlServer implements AutoCloseable {
                     + "Cross-Origin-Resource-Policy: same-origin\r\nX-Content-Type-Options: nosniff\r\n"
                     + "Referrer-Policy: no-referrer\r\nConnection: close\r\n\r\n").getBytes(StandardCharsets.US_ASCII));
             muxSize = jpegSize(first);
-            mux = new LiveMatroska(out, muxSize[0], muxSize[1], audioRate);
+            mux = new LiveMatroska(out, muxSize[0], muxSize[1], streamRate);
         } else if (!websocket) {
             out.write(("HTTP/1.1 200 OK\r\nContent-Type: audio/wav\r\nCache-Control: no-store\r\n"
                     + "Accept-Ranges: none\r\nCross-Origin-Resource-Policy: same-origin\r\n"
@@ -578,8 +579,8 @@ final class LocalControlServer implements AutoCloseable {
             // Unknown RIFF and data lengths for a non-seekable live stream.
             out.write(java.nio.ByteBuffer.allocate(44).order(java.nio.ByteOrder.LITTLE_ENDIAN)
                     .putInt(0x46464952).putInt(-1).putInt(0x45564157).putInt(0x20746d66)
-                    .putInt(16).putShort((short)1).putShort((short)1).putInt(audioRate)
-                    .putInt(audioRate * 2).putShort((short)2).putShort((short)16)
+                    .putInt(16).putShort((short)1).putShort((short)1).putInt(streamRate)
+                    .putInt(streamRate * 2).putShort((short)2).putShort((short)16)
                     .putInt(0x61746164).putInt(-1).array());
             out.flush();
         }
@@ -588,7 +589,9 @@ final class LocalControlServer implements AutoCloseable {
         byte[] prior = null;
         long start = System.nanoTime();
         try {
-            while (running && audioEnabled && !socket.isClosed()) {
+            // The stream header declares a fixed sample rate. End the response
+            // when the input format changes so a new client gets a correct header.
+            while (running && audioEnabled && audioRate == streamRate && !socket.isClosed()) {
                 if (websocket && websocketInput.available() > 0
                         && !handleWebSocketControl(websocketInput, out)) break;
                 byte[] block = queue.poll(3, java.util.concurrent.TimeUnit.SECONDS);
