@@ -339,11 +339,11 @@ final class LocalControlServer implements AutoCloseable {
             return;
         }
         if (target.equals("/audio.wav") && method.equals("GET") && audioEnabled && audioReady) {
-            serveStream(socket, () -> sendAudio(socket, false, false));
+            serveStream(socket, () -> sendAudio(socket, null, false));
             return;
         }
         if (target.equals("/live.mkv") && method.equals("GET") && videoEnabled && audioEnabled && audioReady) {
-            serveStream(socket, () -> sendAudio(socket, false, true));
+            serveStream(socket, () -> sendAudio(socket, null, true));
             return;
         }
         if (target.equals("/stream") && method.equals("GET") && videoEnabled) {
@@ -352,7 +352,7 @@ final class LocalControlServer implements AutoCloseable {
         }
         if (target.equals("/audio") && method.equals("GET")
                 && header.toLowerCase(Locale.ROOT).contains("upgrade: websocket")) {
-            serveStream(socket, () -> websocket(socket, header));
+            serveStream(socket, () -> websocket(socket, header, in));
             return;
         }
         if (target.equals("/control") && method.equals("POST")) {
@@ -485,7 +485,7 @@ final class LocalControlServer implements AutoCloseable {
         return b.append('"').toString();
     }
 
-    private void websocket(Socket socket, String header) throws IOException {
+    private void websocket(Socket socket, String header, BufferedInputStream input) throws IOException {
         if (!audioEnabled || !audioReady) {
             response(socket, "404 Not Found", "text/plain", "Microphone stream is off");
             return;
@@ -518,7 +518,9 @@ final class LocalControlServer implements AutoCloseable {
             out.write(("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: "
                     + encoded + "\r\n\r\n").getBytes(StandardCharsets.US_ASCII));
             out.flush();
-            sendAudio(socket, true, false);
+            // The HTTP reader may have already buffered the first WebSocket bytes.
+            socket.setSoTimeout(5000);
+            sendAudio(socket, input, false);
         } catch (NoSuchAlgorithmException e) {
             throw new IOException(e);
         } finally {
@@ -545,7 +547,8 @@ final class LocalControlServer implements AutoCloseable {
         }
     }
 
-    private void sendAudio(Socket socket, boolean websocket, boolean mixed) throws IOException {
+    private void sendAudio(Socket socket, BufferedInputStream websocketInput, boolean mixed) throws IOException {
+        boolean websocket = websocketInput != null;
         var queue = new java.util.concurrent.ArrayBlockingQueue<byte[]>(6);
         OutputStream out = new BufferedOutputStream(streams.output(socket));
         LiveMatroska mux = null;
@@ -577,8 +580,8 @@ final class LocalControlServer implements AutoCloseable {
         long start = System.nanoTime();
         try {
             while (running && audioEnabled && !socket.isClosed()) {
-                if (websocket && socket.getInputStream().available() > 0
-                        && !handleWebSocketControl(socket, out)) break;
+                if (websocket && websocketInput.available() > 0
+                        && !handleWebSocketControl(websocketInput, out)) break;
                 byte[] block = queue.poll(3, java.util.concurrent.TimeUnit.SECONDS);
                 if (block == null) break;
                 if (websocket) {
@@ -610,8 +613,8 @@ final class LocalControlServer implements AutoCloseable {
     }
 
     /** The browser sends masked control frames. Audio is server-to-client only. */
-    private static boolean handleWebSocketControl(Socket socket, OutputStream out) throws IOException {
-        var in = new java.io.DataInputStream(socket.getInputStream());
+    private static boolean handleWebSocketControl(BufferedInputStream input, OutputStream out) throws IOException {
+        var in = new java.io.DataInputStream(input);
         int first = in.readUnsignedByte(), second = in.readUnsignedByte();
         int opcode = first & 15, length = second & 127;
         if ((first & 0xf0) != 0x80 || (second & 0x80) == 0 || length > 125

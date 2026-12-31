@@ -11,6 +11,8 @@ Historical entries include the original English commit titles.
 
 ### Fixed
 
+- Preserve buffered WebSocket control frames and reset the socket timeout after upgrading the audio connection.
+
 - Reject duplicate Host/Origin headers, malformed header names and ambiguous HTTP request framing.
 
 - Reject LAN zoom commands above the supported 16× limit and reuse the validation pattern.
