@@ -1,0 +1,46 @@
+name: Feature request
+description: Suggest an improvement or a new ZoomCraft capability.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe the everyday task you want ZoomCraft to support. Please avoid sharing personal health information or private content.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would this help you do?
+      description: Explain the task and any difficulty with the current workflow.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Suggested improvement
+      description: Describe the behaviour you would like to see.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Relevant area
+      options:
+        - Android magnifier
+        - Reading tools or filters
+        - Accessibility
+        - LAN web interface or streaming
+        - Project website or documentation
+        - Other or unsure
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Device and language context
+      description: If relevant, include the device model, Android version, ZoomCraft version, system language and app or web interface language. No serial numbers or medical details are needed.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives or examples
+      description: Describe any workarounds or examples that would help explain the idea.

@@ -1,0 +1,58 @@
+name: Accessibility report
+description: Report a barrier affecting magnification, screen readers or accessible controls.
+title: "[Accessibility]: "
+labels: ["accessibility"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Tell us which interaction was difficult and what would make it easier. You do not need to disclose a disability or medical information.
+  - type: textarea
+    id: barrier
+    attributes:
+      label: What barrier did you encounter?
+      description: Describe the control, screen or task and what happened.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected accessible behaviour
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and operating system
+      description: Include the device model and Android version, or the computer OS and browser version for the web interface.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: ZoomCraft version
+    validations:
+      required: true
+  - type: input
+    id: language
+    attributes:
+      label: System and interface languages
+      placeholder: e.g. Android German, ZoomCraft English
+    validations:
+      required: true
+  - type: textarea
+    id: tools
+    attributes:
+      label: Accessibility tools and settings
+      description: If relevant, mention TalkBack or another screen reader and its version, keyboard or switch navigation, text size, control size or display settings.
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Share a redacted screenshot or sanitized error message only if useful. Avoid private camera content and personal information.

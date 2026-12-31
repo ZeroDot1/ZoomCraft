@@ -1,0 +1,107 @@
+name: Bug report
+description: Report a problem with the Android app or LAN web interface.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a problem. Please share what you observed and enough information to reproduce it. Use "Unknown" if a detail is unavailable. Remove private information from screenshots and logs. Do not include camera images, audio, IP addresses, device serial numbers or personal health information.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - Android app
+        - LAN web interface
+        - LAN stream or media player
+        - Project website
+        - Build or installation
+        - Other or unknown
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the problem in your own words.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: List the steps from opening the app or page to seeing the problem.
+      placeholder: |
+        1. Open ...
+        2. Select ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+      description: What did you expect to happen?
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device manufacturer and model
+      description: Use the model name or number from Android settings, not the serial number. For website-only issues, enter "Not applicable".
+      placeholder: e.g. Samsung Galaxy S24
+    validations:
+      required: true
+  - type: input
+    id: android
+    attributes:
+      label: Android version
+      description: Include the API level or build number if known. Enter "Not applicable" for website-only reports.
+      placeholder: e.g. Android 17, API 37
+    validations:
+      required: true
+  - type: input
+    id: app_version
+    attributes:
+      label: ZoomCraft version
+      description: Find the version in the app information or installation source.
+      placeholder: e.g. 0.0.2.11
+    validations:
+      required: true
+  - type: dropdown
+    id: source
+    attributes:
+      label: Installation source
+      options:
+        - GitHub release
+        - Local or development build
+        - F-Droid
+        - Other
+        - Not applicable or unknown
+    validations:
+      required: true
+  - type: input
+    id: device_language
+    attributes:
+      label: Android system language
+      placeholder: e.g. German (Germany), English (United Kingdom)
+    validations:
+      required: true
+  - type: input
+    id: app_language
+    attributes:
+      label: ZoomCraft or web interface language
+      placeholder: e.g. English, German, or unknown
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Additional environment details
+      description: If relevant, include browser and version, operating system, media player and version, camera selection, screen reader and version, display orientation, or whether LAN sharing was enabled. Do not share network addresses or credentials.
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Additional context
+      description: Add sanitized error messages or a redacted screenshot if helpful. Do not upload private camera content or audio.

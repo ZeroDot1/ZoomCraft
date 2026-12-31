@@ -9,6 +9,10 @@ Historical entries include the original English commit titles.
 
 ## [Unreleased]
 
+### Added
+
+- Add English GitHub issue forms for bugs, feature requests, accessibility barriers and documentation feedback. Allow blank issues.
+
 ## [0.0.2.11] - 2026-12-31
 
 ### Added
