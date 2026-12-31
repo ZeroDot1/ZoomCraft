@@ -130,4 +130,25 @@
     <string name="info_privacy">No account, ads or analytics. Optional LAN sharing is unencrypted and has no password. Anyone on the same network can access enabled sources. Stop the server after use.</string>
     <string name="focus_short">Focus</string>
     <string name="save_short">Save</string>
+    <string name="status_camera_control_failed">Camera control update failed</string>
+    <string name="status_camera_monitor_failed">Could not monitor cameras</string>
+    <string name="status_camera_list_failed">Could not list cameras</string>
+    <string name="status_gpu_unavailable">GPU camera output unavailable</string>
+    <string name="status_gpu_preparing">Preparing GPU camera output</string>
+    <string name="status_camera_start_failed">Camera start failed</string>
+    <string name="status_camera_config_failed">Camera configuration failed</string>
+    <string name="status_camera_disconnected">Camera disconnected</string>
+    <string name="status_camera_error">Camera error %1$d</string>
+    <string name="status_camera_unavailable">Camera unavailable</string>
+    <string name="status_gpu_init_failed">GPU initialization failed</string>
+    <string name="status_gpu_render_failed">GPU rendering failed</string>
+    <string name="status_gpu_stream_reduced">GPU stream resolution reduced</string>
+    <string name="status_stream_memory">Not enough memory for the network stream</string>
+    <string name="status_mic_unavailable">Microphone unavailable</string>
+    <string name="status_server_active">Browser server active · Addresses: %1$d</string>
+    <string name="status_server_interrupted">Browser server connection interrupted</string>
+    <string name="status_server_stopped">Browser server stopped</string>
+    <string name="status_camera_permission_denied">Camera permission was denied</string>
+    <string name="status_mic_permission_denied">Microphone permission was denied</string>
+    <string name="status_lan_permission_denied">Local network permission was denied</string>
 </resources>

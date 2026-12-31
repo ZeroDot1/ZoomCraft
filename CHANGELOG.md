@@ -11,6 +11,8 @@ Historical entries include the original English commit titles.
 
 ### Fixed
 
+- Deliver typed status events and resolve them through English and German Android resources, including explicit error severity.
+
 - Close the LAN navigation menu with Escape or an outside pointer action and return focus on Escape.
 
 - Avoid recomputing website filter pixels when only the preview zoom changes.

@@ -15,7 +15,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 final class MicrophoneCapture implements AutoCloseable {
     interface Listener {
         void pcm(byte[] data);
-        void status(String message);
+        void status(AppStatus message);
         void active(boolean active);
         void sampleRate(int rate);
     }
@@ -108,7 +108,7 @@ final class MicrophoneCapture implements AutoCloseable {
             }
         } catch (RuntimeException e) {
             desired = false;
-            listener.status("Mikrofon nicht verfügbar");
+            listener.status(AppStatus.of(AppStatus.Code.MIC_UNAVAILABLE));
         } finally {
             listener.active(false);
             recorder = null;

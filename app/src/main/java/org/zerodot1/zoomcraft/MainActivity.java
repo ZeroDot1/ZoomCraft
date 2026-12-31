@@ -1442,8 +1442,13 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
     }
 
     @Override
-    public void onStatus(String text) {
-        showStatus(text);
+    public void onStatus(AppStatus status) {
+        String message = statusText(status);
+        showStatus(message);
+        if (activeTab == 2 && status.isError()) {
+            showMessage(message, true);
+            if (service != null && !service.micActive()) micState.setText(R.string.mic_off);
+        }
     }
 
     @Override public void onLightingWarning(int condition) {
@@ -1602,7 +1607,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         if (audioShare.isChecked()) {
             int pos = micSpinner.getSelectedItemPosition() - 1;
             if (pos < -1 || pos >= micDevices.size()) {
-                showStatus("Mikrofon nicht verfügbar");
+                showStatus(getString(R.string.status_mic_unavailable));
                 return;
             }
             service.setMicrophoneDevice(pos == -1 ? MicrophoneCapture.SYSTEM_DEFAULT : micDevices.get(pos).getId());
@@ -1722,53 +1727,46 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         feedback.postDelayed(hideFeedback, longer ? 3500 : 2200);
     }
 
-    private void showStatus(String value) {
-        String message = localizeStatus(value);
+    private void showStatus(String message) {
         if (status != null) {
             status.setText(message);
             status.setVisibility(message.isEmpty() ? View.GONE : View.VISIBLE);
         }
-        if (activeTab == 2 && (value.contains("nicht") || value.equals(getString(R.string.start_failed)))) {
-            showMessage(message, true);
-            if (service != null && !service.micActive()) micState.setText(R.string.mic_off);
-        }
     }
 
-    private String localizeStatus(String value) {
-        boolean de = getResources().getConfiguration().getLocales().get(0).getLanguage().equals("de");
-        if (de) return value.replace("Camera control update failed", "Kamerasteuerung fehlgeschlagen");
-        String[][] pairs = {
-            {"Kameras konnten nicht gelesen werden", "Could not read cameras"},
-            {"Kameras konnten nicht überwacht werden", "Could not monitor cameras"},
-            {"GPU-Darstellung fehlgeschlagen", "GPU rendering failed"},
-            {"GPU-Streamauflösung reduziert", "GPU stream resolution reduced"},
-            {"Nicht genügend Speicher für den Netzwerkstream", "Not enough memory for the network stream"},
-            {"GPU-Initialisierung fehlgeschlagen", "GPU initialization failed"},
-            {"GPU-Kameraausgabe nicht verfügbar", "GPU camera output unavailable"},
-            {"GPU-Kameraausgabe wird vorbereitet", "Preparing GPU camera output"},
-            {"Browserserver aktiv", "Browser server active"},
-            {"Adresse(n)", "address(es)"},
-            {" aktiv", " active"},
-            {"Kamera getrennt", "Camera disconnected"},
-            {"Kamerakonfiguration fehlgeschlagen", "Camera configuration failed"},
-            {"Kamerastart fehlgeschlagen", "Camera start failed"},
-            {"Kamera nicht verfügbar", "Camera unavailable"},
-            {"Kamerafehler ", "Camera error "},
-            {"Zoom nicht verfügbar", "Zoom unavailable"},
-            {"Licht nicht verfügbar", "Torch unavailable"},
-            {"Browserserver-Verbindung unterbrochen", "Browser server connection interrupted"},
-            {"Browserserver gestoppt", "Browser server stopped"},
-            {"Android konnte das gewählte Mikrofon nicht aktivieren", "Android could not activate the selected microphone"},
-            {"Mikrofon nicht verfügbar", "Microphone unavailable"},
-            {"Mikrofon-Lesefehler", "Microphone read error"},
-            {"Kameraberechtigung wurde nicht erteilt", "Camera permission was denied"},
-            {"Mikrofonberechtigung wurde nicht erteilt", "Microphone permission was denied"},
-            {"LAN-Berechtigung wurde nicht erteilt", "Local network permission was denied"},
-            {"Kamera ", "Camera "}
+    private String statusText(AppStatus status) {
+        int resource = switch (status.code()) {
+            case NONE -> 0;
+            case CAMERA_CONTROL_FAILED -> R.string.status_camera_control_failed;
+            case CAMERA_MONITOR_FAILED -> R.string.status_camera_monitor_failed;
+            case CAMERA_LIST_FAILED -> R.string.status_camera_list_failed;
+            case GPU_UNAVAILABLE -> R.string.status_gpu_unavailable;
+            case GPU_PREPARING -> R.string.status_gpu_preparing;
+            case CAMERA_START_FAILED -> R.string.status_camera_start_failed;
+            case CAMERA_CONFIG_FAILED -> R.string.status_camera_config_failed;
+            case CAMERA_DISCONNECTED -> R.string.status_camera_disconnected;
+            case CAMERA_ERROR -> R.string.status_camera_error;
+            case CAMERA_UNAVAILABLE -> R.string.status_camera_unavailable;
+            case FIXED_FOCUS -> R.string.fixed_focus;
+            case FOCUS_FAILED -> R.string.focus_failed;
+            case GPU_INIT_FAILED -> R.string.status_gpu_init_failed;
+            case GPU_RENDER_FAILED -> R.string.status_gpu_render_failed;
+            case GPU_STREAM_REDUCED -> R.string.status_gpu_stream_reduced;
+            case STREAM_MEMORY -> R.string.status_stream_memory;
+            case MIC_UNAVAILABLE -> R.string.status_mic_unavailable;
+            case SERVER_ACTIVE -> R.string.status_server_active;
+            case SERVER_INTERRUPTED -> R.string.status_server_interrupted;
+            case SERVER_STOPPED -> R.string.status_server_stopped;
+            case SERVER_START_FAILED -> R.string.start_failed;
+            case CAMERA_PERMISSION_DENIED -> R.string.status_camera_permission_denied;
+            case MIC_PERMISSION_DENIED -> R.string.status_mic_permission_denied;
+            case LAN_PERMISSION_DENIED -> R.string.status_lan_permission_denied;
         };
-        String out = value;
-        for (String[] p : pairs) out = out.replace(p[0], p[1]);
-        return out;
+        if (resource == 0) return "";
+        return switch (status.code()) {
+            case CAMERA_ERROR, SERVER_ACTIVE -> getString(resource, status.detail());
+            default -> getString(resource);
+        };
     }
 
     private interface LicenseCallback {
@@ -1815,14 +1813,14 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
                 if (service != null) service.startCameraIfPermitted();
                 if (waitingForCamera) toggleServer();
             } else {
-                showStatus("Kameraberechtigung wurde nicht erteilt");
+                onStatus(AppStatus.of(AppStatus.Code.CAMERA_PERMISSION_DENIED));
             }
             waitingForCamera = false;
         }
         if (requestCode == MIC_PERMISSION) {
             boolean yes = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
             if (yes && service != null && !service.isServerRunning()) toggleServer();
-            else showStatus("Mikrofonberechtigung wurde nicht erteilt");
+            else onStatus(AppStatus.of(AppStatus.Code.MIC_PERMISSION_DENIED));
         }
         if (requestCode == NETWORK_PERMISSION) {
             boolean yes = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
@@ -1830,7 +1828,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
             if (yes && waitingForServerPermission) {
                 toggleServer();
             } else if (!yes) {
-                showStatus("LAN-Berechtigung wurde nicht erteilt");
+                onStatus(AppStatus.of(AppStatus.Code.LAN_PERMISSION_DENIED));
             }
             waitingForServerPermission = false;
         }

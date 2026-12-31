@@ -40,7 +40,7 @@ final class LocalControlServer implements AutoCloseable {
     }
 
     interface Status {
-        void changed(String text);
+        void changed(AppStatus status);
     }
 
     interface StateProvider {
@@ -172,7 +172,7 @@ final class LocalControlServer implements AutoCloseable {
                 t.setDaemon(true);
                 t.start();
             }
-            status.changed("Browserserver aktiv (" + urls.size() + " Adresse(n))");
+            status.changed(AppStatus.of(AppStatus.Code.SERVER_ACTIVE, urls.size()));
             return String.join("\n", urls);
         } catch (Exception e) {
             closeSockets();
@@ -214,7 +214,7 @@ final class LocalControlServer implements AutoCloseable {
                     socket.close();
                 }
             } catch (IOException e) {
-                if (running) status.changed("Browserserver-Verbindung unterbrochen");
+                if (running) status.changed(AppStatus.of(AppStatus.Code.SERVER_INTERRUPTED));
             }
         }
     }
@@ -730,6 +730,6 @@ final class LocalControlServer implements AutoCloseable {
         streams.close();
         allowedHosts.clear();
         workers.shutdownNow();
-        status.changed("Browserserver gestoppt");
+        status.changed(AppStatus.of(AppStatus.Code.SERVER_STOPPED));
     }
 }

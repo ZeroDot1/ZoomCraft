@@ -37,7 +37,7 @@ public final class ZoomCraftService extends Service {
     private static final String KEY_ORIENTATION_TRANSFORM_V3 = "orientation_transform_v3";
 
     interface UiCallback {
-        void onStatus(String status);
+        void onStatus(AppStatus status);
         void onCameraIds(String[] ids);
         void onServerStateChanged(boolean running, String urls);
         void onRemoteControl(String command, String value);
@@ -101,7 +101,7 @@ public final class ZoomCraftService extends Service {
     private volatile boolean autoContrast;
     private volatile float sharpness = 1.5f;
     private String serverUrls = "";
-    private volatile String lastStatus = "";
+    private volatile AppStatus lastStatus = AppStatus.of(AppStatus.Code.NONE);
 
     @Override
     public void onCreate() {
@@ -156,9 +156,9 @@ public final class ZoomCraftService extends Service {
                 LocalControlServer current = server;
                 if (!ready && current != null) current.clearFrame();
                 if (ready) {
-                    lastStatus = "";
+                    lastStatus = AppStatus.of(AppStatus.Code.NONE);
                     UiCallback cb = uiCallback;
-                    if (cb != null) ui.post(() -> cb.onStatus(""));
+                    if (cb != null) ui.post(() -> cb.onStatus(AppStatus.of(AppStatus.Code.NONE)));
                 }
             }
 
@@ -169,8 +169,8 @@ public final class ZoomCraftService extends Service {
             }
 
             @Override
-            public void onStatus(String text) {
-                if ("Mikrofon nicht verfügbar".equals(text)) {
+            public void onStatus(AppStatus text) {
+                if (text.code() == AppStatus.Code.MIC_UNAVAILABLE) {
                     LocalControlServer current = server;
                     if (current != null) current.switchMic(false);
                 }
@@ -251,7 +251,7 @@ public final class ZoomCraftService extends Service {
         this.uiCallback = callback;
         if (callback != null) {
             if (cameraIds.length > 0) callback.onCameraIds(cameraIds);
-            if (!lastStatus.isEmpty()) callback.onStatus(lastStatus);
+            if (lastStatus.code() != AppStatus.Code.NONE) callback.onStatus(lastStatus);
             callback.onServerStateChanged(isServerRunning(), serverUrls);
         }
     }
@@ -418,7 +418,7 @@ public final class ZoomCraftService extends Service {
             stopForeground(STOP_FOREGROUND_REMOVE);
             if (uiCallback != null) {
                 uiCallback.onServerStateChanged(false, "");
-                uiCallback.onStatus(getString(R.string.start_failed));
+                uiCallback.onStatus(AppStatus.of(AppStatus.Code.SERVER_START_FAILED));
             }
             return;
         }
@@ -470,7 +470,7 @@ public final class ZoomCraftService extends Service {
                         UiCallback cb = uiCallback;
                         if (cb != null) {
                             cb.onServerStateChanged(false, "");
-                            cb.onStatus(getString(R.string.start_failed));
+                            cb.onStatus(AppStatus.of(AppStatus.Code.SERVER_START_FAILED));
                         }
                     }
                 });

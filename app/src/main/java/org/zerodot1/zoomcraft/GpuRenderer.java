@@ -172,7 +172,7 @@ final class GpuRenderer implements AutoCloseable {
     private final ExecutorService jpegExecutor = Executors.newSingleThreadExecutor(r -> new Thread(r, "ZoomCraft-JPEG"));
     private final AtomicBoolean encodingJpeg = new AtomicBoolean(false);
     private final Consumer<byte[]> jpegSink;
-    private final Consumer<String> statusSink;
+    private final Consumer<AppStatus> statusSink;
     private final Runnable readyCallback;
     private final float[] texMatrix = new float[16];
     private final float[] modelMatrix = new float[16];
@@ -279,7 +279,7 @@ final class GpuRenderer implements AutoCloseable {
     private volatile boolean ready;
     private volatile String initError;
 
-    GpuRenderer(Consumer<byte[]> jpegSink, Consumer<String> statusSink, Runnable readyCallback,
+    GpuRenderer(Consumer<byte[]> jpegSink, Consumer<AppStatus> statusSink, Runnable readyCallback,
                 Consumer<Integer> lightingSink) {
         this.jpegSink = jpegSink;
         this.statusSink = statusSink;
@@ -299,7 +299,7 @@ final class GpuRenderer implements AutoCloseable {
                 }
             } catch (RuntimeException e) {
                 initError = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
-                statusSink.accept("GPU-Initialisierung fehlgeschlagen: " + initError);
+                statusSink.accept(AppStatus.of(AppStatus.Code.GPU_INIT_FAILED));
             } finally {
                 readyCallback.run();
             }
@@ -554,7 +554,7 @@ final class GpuRenderer implements AutoCloseable {
             encodingJpeg.set(false);
             if (!renderFailureReported) {
                 renderFailureReported = true;
-                statusSink.accept("GPU-Darstellung fehlgeschlagen");
+                statusSink.accept(AppStatus.of(AppStatus.Code.GPU_RENDER_FAILED));
             }
         }
     }
@@ -601,7 +601,7 @@ final class GpuRenderer implements AutoCloseable {
             if (reducedStreamSize || !bindOffscreen(width, height)) {
                 if (!reducedStreamSize) {
                     reducedStreamSize = true;
-                    statusSink.accept("GPU-Streamauflösung reduziert");
+                    statusSink.accept(AppStatus.of(AppStatus.Code.GPU_STREAM_REDUCED));
                 }
                 float scale = Math.min(1f, Math.min(1920f / Math.max(width, height),
                         (float) Math.sqrt((1920.0 * 1080) / ((double) width * height))));
@@ -624,7 +624,7 @@ final class GpuRenderer implements AutoCloseable {
                     reducedStreamSize = true;
                     streamRetryAfter = now + 5000;
                     encodingJpeg.set(false);
-                    statusSink.accept("Nicht genügend Speicher für den Netzwerkstream");
+                    statusSink.accept(AppStatus.of(AppStatus.Code.STREAM_MEMORY));
                     return;
                 }
             }

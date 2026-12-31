@@ -40,7 +40,7 @@ final class MagnifierEngine implements AutoCloseable {
 
     interface Listener {
         void onJpeg(byte[] jpeg);
-        void onStatus(String text);
+        void onStatus(AppStatus text);
         void onCameraIds(String[] ids);
         void onCameraReady(boolean ready);
         void onMicrophoneReady(boolean ready);
@@ -93,7 +93,7 @@ final class MagnifierEngine implements AutoCloseable {
             try {
                 updateRequest();
             } catch (Exception e) {
-                this.listener.onStatus("Camera control update failed");
+                this.listener.onStatus(AppStatus.of(AppStatus.Code.CAMERA_CONTROL_FAILED));
             }
         };
         cameraThread.start();
@@ -107,7 +107,7 @@ final class MagnifierEngine implements AutoCloseable {
             }
 
             @Override
-            public void status(String message) {
+            public void status(AppStatus message) {
                 listener.onStatus(message);
             }
 
@@ -118,7 +118,7 @@ final class MagnifierEngine implements AutoCloseable {
         });
         cameraHandler.post(() -> {
             try { cameras.registerAvailabilityCallback(availability, cameraHandler); }
-            catch (RuntimeException e) { listener.onStatus("Kameras konnten nicht überwacht werden"); }
+            catch (RuntimeException e) { listener.onStatus(AppStatus.of(AppStatus.Code.CAMERA_MONITOR_FAILED)); }
             refreshCameraList();
         });
         // The GL callback can finish before this constructor assigns gpu; queue a second check.
@@ -142,7 +142,7 @@ final class MagnifierEngine implements AutoCloseable {
                 listener.onCameraIds(updated);
             }
         } catch (CameraAccessException | RuntimeException e) {
-            listener.onStatus("Kameras konnten nicht gelesen werden");
+            listener.onStatus(AppStatus.of(AppStatus.Code.CAMERA_LIST_FAILED));
         }
     }
 
@@ -219,7 +219,7 @@ final class MagnifierEngine implements AutoCloseable {
         if (gpu == null || !gpu.isReady()) {
             pendingCameraId = id;
             String error = gpu == null ? null : gpu.getInitError();
-            if (error != null) listener.onStatus("GPU-Kameraausgabe nicht verfügbar: " + error);
+            if (error != null) listener.onStatus(AppStatus.of(AppStatus.Code.GPU_UNAVAILABLE));
             return;
         }
         pendingCameraId = null;
@@ -253,7 +253,7 @@ final class MagnifierEngine implements AutoCloseable {
             Surface targetSurface = gpu.getCameraSurface();
             if (targetSurface == null) {
                 pendingCameraId = id;
-                listener.onStatus("GPU-Kameraausgabe wird vorbereitet");
+                listener.onStatus(AppStatus.of(AppStatus.Code.GPU_PREPARING));
                 return;
             }
             openingCameraId = id;
@@ -305,7 +305,7 @@ final class MagnifierEngine implements AutoCloseable {
                                             listener.onCameraReady(true);
                                         } catch (CameraAccessException | RuntimeException e) {
                                             listener.onCameraReady(false);
-                                            listener.onStatus("Kamerastart fehlgeschlagen");
+                                            listener.onStatus(AppStatus.of(AppStatus.Code.CAMERA_START_FAILED));
                                             scheduleRecovery(id, generation);
                                         }
                                     }
@@ -315,7 +315,7 @@ final class MagnifierEngine implements AutoCloseable {
                                         failedSession.close();
                                         if (generation == cameraGeneration) {
                                             listener.onCameraReady(false);
-                                            listener.onStatus("Kamerakonfiguration fehlgeschlagen");
+                                            listener.onStatus(AppStatus.of(AppStatus.Code.CAMERA_CONFIG_FAILED));
                                             scheduleRecovery(id, generation);
                                         }
                                     }
@@ -323,7 +323,7 @@ final class MagnifierEngine implements AutoCloseable {
                         camera.createCaptureSession(config);
                     } catch (CameraAccessException | RuntimeException e) {
                         listener.onCameraReady(false);
-                        listener.onStatus("Kamerastart fehlgeschlagen: " + e.getMessage());
+                        listener.onStatus(AppStatus.of(AppStatus.Code.CAMERA_START_FAILED));
                         scheduleRecovery(id, generation);
                     }
                 }
@@ -335,7 +335,7 @@ final class MagnifierEngine implements AutoCloseable {
                     if (device == camera) device = null;
                     if (generation == cameraGeneration) {
                         listener.onCameraReady(false);
-                        listener.onStatus("Kamera getrennt");
+                        listener.onStatus(AppStatus.of(AppStatus.Code.CAMERA_DISCONNECTED));
                         scheduleRecovery(id, generation);
                     }
                 }
@@ -347,14 +347,14 @@ final class MagnifierEngine implements AutoCloseable {
                     if (device == camera) device = null;
                     if (generation == cameraGeneration) {
                         listener.onCameraReady(false);
-                        listener.onStatus("Kamerafehler " + error);
+                        listener.onStatus(AppStatus.of(AppStatus.Code.CAMERA_ERROR, error));
                         scheduleRecovery(id, generation);
                     }
                 }
             }, cameraHandler);
         } catch (CameraAccessException | RuntimeException e) {
             openingCameraId = null;
-            listener.onStatus("Kamera nicht verfügbar: " + e.getMessage());
+            listener.onStatus(AppStatus.of(AppStatus.Code.CAMERA_UNAVAILABLE));
         }
     }
 
@@ -522,7 +522,7 @@ final class MagnifierEngine implements AutoCloseable {
                 }
                 int mode = preferredFocus(c, true);
                 if (mode == CaptureRequest.CONTROL_AF_MODE_OFF) {
-                    listener.onStatus(appContext.getString(R.string.fixed_focus));
+                    listener.onStatus(AppStatus.of(AppStatus.Code.FIXED_FOCUS));
                     return;
                 }
                 request.set(CaptureRequest.CONTROL_AF_MODE, mode);
@@ -559,11 +559,11 @@ final class MagnifierEngine implements AutoCloseable {
                             updateRequest();
                         }
                     } catch (CameraAccessException | RuntimeException ignored) {
-                        listener.onStatus(appContext.getString(R.string.focus_failed));
+                        listener.onStatus(AppStatus.of(AppStatus.Code.FOCUS_FAILED));
                     }
                 }, 3000);
             } catch (Exception ignored) {
-                listener.onStatus(appContext.getString(R.string.focus_failed));
+                listener.onStatus(AppStatus.of(AppStatus.Code.FOCUS_FAILED));
             }
         });
     }

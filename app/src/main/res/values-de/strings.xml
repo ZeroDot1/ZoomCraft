@@ -130,4 +130,25 @@
     <string name="info_privacy">Kein Konto, keine Werbung und keine Analyse. Die optionale LAN-Freigabe ist unverschlüsselt und ohne Passwort. Alle im selben Netz können auf freigegebene Quellen zugreifen. Stoppe den Server nach der Nutzung.</string>
     <string name="focus_short">Fokus</string>
     <string name="save_short">Speichern</string>
+    <string name="status_camera_control_failed">Kamerasteuerung konnte nicht aktualisiert werden</string>
+    <string name="status_camera_monitor_failed">Kameras konnten nicht überwacht werden</string>
+    <string name="status_camera_list_failed">Kameras konnten nicht aufgelistet werden</string>
+    <string name="status_gpu_unavailable">GPU-Kameraausgabe nicht verfügbar</string>
+    <string name="status_gpu_preparing">GPU-Kameraausgabe wird vorbereitet</string>
+    <string name="status_camera_start_failed">Kamerastart fehlgeschlagen</string>
+    <string name="status_camera_config_failed">Kamerakonfiguration fehlgeschlagen</string>
+    <string name="status_camera_disconnected">Kamera getrennt</string>
+    <string name="status_camera_error">Kamerafehler %1$d</string>
+    <string name="status_camera_unavailable">Kamera nicht verfügbar</string>
+    <string name="status_gpu_init_failed">GPU-Initialisierung fehlgeschlagen</string>
+    <string name="status_gpu_render_failed">GPU-Darstellung fehlgeschlagen</string>
+    <string name="status_gpu_stream_reduced">GPU-Streamauflösung reduziert</string>
+    <string name="status_stream_memory">Nicht genügend Speicher für den Netzwerkstream</string>
+    <string name="status_mic_unavailable">Mikrofon nicht verfügbar</string>
+    <string name="status_server_active">Browserserver aktiv · Adressen: %1$d</string>
+    <string name="status_server_interrupted">Browserserver-Verbindung unterbrochen</string>
+    <string name="status_server_stopped">Browserserver gestoppt</string>
+    <string name="status_camera_permission_denied">Kameraberechtigung wurde nicht erteilt</string>
+    <string name="status_mic_permission_denied">Mikrofonberechtigung wurde nicht erteilt</string>
+    <string name="status_lan_permission_denied">LAN-Berechtigung wurde nicht erteilt</string>
 </resources>
