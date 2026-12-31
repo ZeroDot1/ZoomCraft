@@ -273,6 +273,18 @@ final class GpuRenderer implements AutoCloseable {
         }
     }
     private final Runnable redrawFrozen = () -> { if (frozen && jpegEnabled) renderFrame(); };
+    private final java.util.concurrent.atomic.AtomicBoolean renderQueued = new java.util.concurrent.atomic.AtomicBoolean();
+    private final Runnable queuedRender = () -> {
+        renderQueued.set(false);
+        renderFrame();
+    };
+
+    /** Coalesce rapid control changes into the most recent graphics state. */
+    private void requestRender() {
+        if (!closed && renderQueued.compareAndSet(false, true) && !glHandler.post(queuedRender))
+            renderQueued.set(false);
+    }
+
 
     void setExtraZoom(float ratio) { extraZoom = Math.max(1f, ratio); }
     private volatile boolean closed;
@@ -327,32 +339,32 @@ final class GpuRenderer implements AutoCloseable {
     void setFilter(int ordinal) {
         filterOrdinal = ordinal;
         if (!closed && frozen) {
-            glHandler.post(this::renderFrame);
+            requestRender();
         }
     }
 
     void setAutoContrast(boolean enabled) {
         autoContrast = enabled;
         if (!enabled) { contrastLow = 0; contrastHigh = 1; }
-        if (!closed && frozen) glHandler.post(this::renderFrame);
+        if (!closed && frozen) requestRender();
     }
 
     void setLightingWarnings(boolean enabled) { lightingWarnings = enabled; }
 
     void setSharpness(float value) {
         sharpness = Math.max(0, Math.min(3, value));
-        if (!closed && frozen) glHandler.post(this::renderFrame);
+        if (!closed && frozen) requestRender();
     }
 
     void setFrozen(boolean value) {
         frozen = value;
-        if (value && !closed) glHandler.post(this::renderFrame);
+        if (value && !closed) requestRender();
         if (!value) {
             frozenZoom = 1f;
             frozenPanX = 0f;
             frozenPanY = 0f;
             if (!closed) {
-                glHandler.post(this::renderFrame);
+                requestRender();
             }
         }
     }
@@ -364,26 +376,26 @@ final class GpuRenderer implements AutoCloseable {
         frozenPanX = Math.max(-limit, Math.min(limit, panX));
         frozenPanY = Math.max(-limit, Math.min(limit, panY));
         if (!closed && frozen) {
-            glHandler.post(this::renderFrame);
+            requestRender();
         }
     }
 
     void setRotation(int degrees) {
         rotationDegrees = ((degrees % 360) + 360) % 360;
-        if (!closed && frozen) glHandler.post(this::renderFrame);
+        if (!closed && frozen) requestRender();
     }
 
     void setRotationOffset(int degrees) {
         rotationOffset = ((degrees % 360) + 360) % 360;
         if (!closed && frozen) {
-            glHandler.post(this::renderFrame);
+            requestRender();
         }
     }
 
     void setMirrorX(boolean mirror) {
         mirrorX = mirror;
         if (!closed && frozen) {
-            glHandler.post(this::renderFrame);
+            requestRender();
         }
     }
 
@@ -393,18 +405,18 @@ final class GpuRenderer implements AutoCloseable {
         if (enabled && !closed) {
             lastJpegMs = 0;
             streamRetryAfter = 0;
-            glHandler.post(this::renderFrame);
+            requestRender();
         }
     }
 
     void setLayoutMode(int mode) {
         layoutMode = mode;
-        if (frozen && !closed) glHandler.post(this::renderFrame);
+        if (frozen && !closed) requestRender();
     }
 
     void setDeviceAngle(int angle) {
         deviceAngle = angle;
-        if (frozen && !closed) glHandler.post(this::renderFrame);
+        if (frozen && !closed) requestRender();
     }
 
     void attachPreview(SurfaceTexture surfaceTexture, int width, int height) {

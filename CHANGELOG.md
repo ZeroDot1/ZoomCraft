@@ -11,6 +11,8 @@ Historical entries include the original English commit titles.
 
 ### Fixed
 
+- Coalesce rapid GPU redraw requests from frozen-image controls to avoid redundant renders.
+
 - Remove unused Android string resources reported by lint.
 
 - Disconnect only stalled stream writes, allowing idle frozen images to remain connected.
