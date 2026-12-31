@@ -106,6 +106,14 @@ PLAYERS=yes tests/streams.sh
 
 Für weitere Geräteprüfungen echte Geräte mit Front-, Rück- und Fixfokuskameras prüfen. Mikrofon abziehen, Drehung sperren, Berechtigungen entziehen und alle vier Freigabemodi testen. TalkBack, reine Tastaturbedienung, große Systemschrift, Screenreader in verschiedenen Browsern, Bedienungshilfen-Taste am Gerät und Dauerbetrieb prüfen. Ton, Verzögerung und Lesbarkeit mit sehbehinderten Menschen beurteilen. Emulator und automatisierte Tests belegen keine vollständige Barrierefreiheit oder Funktion auf jedem Gerät.
 
+## Lesefenster und LAN-Verbindung
+
+Unter den Lesewerkzeugen lässt sich das Lesefenster einschalten. Position und Höhe können über Regler oder die beschrifteten Schritt-Tasten eingestellt werden. Die Abdunklung außerhalb des Fensters ist separat schaltbar. Bei aktivem Lesefenster öffnet „Lesefenster anpassen“ die Einstellungen direkt aus der Lupe. Die Markierungen sind nur eine Anzeigehilfe und erscheinen nicht in gespeicherten Bildern oder Netzwerkstreams.
+
+Der LAN-Browser wiederholt fehlgeschlagene Statusabfragen mit steigenden Abständen bis höchstens 15 Sekunden. Nach sechs Fehlern oder einer endgültigen HTTP-Antwort endet die automatische Wiederholung. „Erneut verbinden“ startet sie neu. Beim Verlassen der Seite werden Abfragen und lokale Tonwiedergabe beendet. Der Browser schaltet das Mikrofon bei einer Wiederverbindung nicht selbst ein.
+
+`tests/streams.sh` prüft mit synthetischen Daten alle vier Freigabemodi, Neuverbindungen, Formatwechsel, getrennte Standbild-Zuschauer und das Herunterfahren. `tests/browser.sh` prüft zusätzlich die Wiederholungslogik, Abbruch beim Seitenwechsel und die Speicherung der Lesefenster-Einstellungen. Für TalkBack und die Bedienung auf echten Geräten bleiben manuelle Prüfungen erforderlich.
+
 ## Prüfung der Sicherheitsgrenzen
 
 Die LAN-Freigabe bleibt standardmäßig aus. Ohne Anmeldung und Verschlüsselung können andere Geräte im erreichbaren Netz freigegebene Quellen steuern und lesen. Host- und Origin-Prüfungen, begrenzte Verbindungen und Zeitlimits reduzieren einzelne Risiken. Sie schützen nicht vor Personen im selben Netz oder vor dem Mitschneiden des Verkehrs. Keine Portweiterleitung einrichten. Nach der Nutzung die Freigabe stoppen.

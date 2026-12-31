@@ -19,6 +19,8 @@ Historical entries include the original English commit titles.
 
 ### Documentation
 
+- Describe reading-window controls, LAN retry behavior and the expanded regression tests in both handbooks.
+
 - Document local regression checks, security boundaries and official technical references in both handbooks.
 
 

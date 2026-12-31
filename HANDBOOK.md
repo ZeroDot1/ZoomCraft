@@ -106,6 +106,14 @@ PLAYERS=yes tests/streams.sh
 
 Before release, test real devices with front, back and fixed-focus lenses, a disconnected microphone, rotation lock, revoked permissions and all four sharing modes. Test TalkBack, keyboard-only navigation, large system fonts, screen readers in multiple browsers, physical accessibility buttons and prolonged use. Check actual sound, latency and legibility with people with low vision. Emulator and automated tests do not establish accessibility conformance or universal device compatibility.
 
+## Reading window and LAN connection
+
+Enable the reading window in Reading tools. Adjust its position and height with the sliders or labelled step buttons. Dimming outside the window can be switched independently. When enabled, Adjust reading window opens its settings directly from the magnifier. The guides are display aids and do not appear in saved images or network streams.
+
+The LAN viewer retries failed status requests at increasing intervals up to 15 seconds. Automatic retries stop after six failures or a terminal HTTP response. Reconnect starts them again. Leaving the page cancels requests and local audio playback. The browser does not switch the microphone on during reconnection.
+
+`tests/streams.sh` exercises all four sharing modes, reconnects, format changes, disconnected frozen viewers and shutdown with synthetic data. `tests/browser.sh` also checks retry cancellation and reading-window preference persistence. TalkBack and physical-device operation still require manual testing.
+
 ## Security boundary verification
 
 LAN sharing is off by default. Without authentication or encryption, other devices on the reachable network can read and control shared sources. Host and origin checks, connection limits and timeouts mitigate individual risks. They do not protect against other network participants or traffic interception. Do not forward the port. Stop sharing after use.

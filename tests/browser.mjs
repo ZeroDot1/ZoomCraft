@@ -142,7 +142,12 @@ try{
     });
     return Promise.resolve(Response.json({video:true,cameraReady:false,mic:false,micRequested:false,allowed:true,frozen:false,zoom:1}));
    }
-   if(url==='/cameras')return Promise.resolve(Response.json(['0']));
+   if(url==='/cameras'){
+    if(test.mode==='cameraPending')return new Promise((resolve,reject)=>{
+     options.signal.addEventListener('abort',()=>{test.aborts++;reject(Error('aborted'))},{once:true});
+    });
+    return Promise.resolve(Response.json(['0']));
+   }
    return nativeFetch(url,options);
   };
   const NativeSocket=window.WebSocket;
@@ -166,6 +171,10 @@ try{
  assert.equal(await evaluate("window.__pollTest.aborts"),1);
  await delay(50);
  assert.equal(await evaluate("window.__pollTest.requests"),stoppedCount+1);
+ await evaluate("window.__pollTest.mode='cameraPending';window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}))");
+ await delay(50);
+ await evaluate("window.dispatchEvent(new PageTransitionEvent('pagehide'))");
+ assert.equal(await evaluate("window.__pollTest.aborts"),2);
  assert.deepEqual(errors,[]);
  console.log('Browser smoke checks passed at 320, 375, 430, 768 and 1280 px');
 }finally{
