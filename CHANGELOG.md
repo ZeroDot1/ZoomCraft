@@ -9,6 +9,10 @@ Historical entries include the original English commit titles.
 
 ## [Unreleased]
 
+### Security
+
+- Restrict LAN viewer scripts to same-origin files and deny unused CSP capabilities.
+
 ### Added
 
 - Prefetch same-origin project pages on navigation intent with low priority, bounded concurrency and data-saving opt-outs.

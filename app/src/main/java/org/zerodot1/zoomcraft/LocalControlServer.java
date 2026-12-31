@@ -706,7 +706,7 @@ final class LocalControlServer implements AutoCloseable {
         byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
         BufferedOutputStream o = new BufferedOutputStream(s.getOutputStream());
         o.write(("HTTP/1.1 " + status + "\r\nContent-Type: " + type + "\r\nContent-Length: " + bytes.length
-                + "\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nCross-Origin-Resource-Policy: same-origin\r\nX-Content-Type-Options: nosniff\r\nContent-Security-Policy: default-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ws://" + s.getLocalAddress().getHostAddress() + ":" + s.getLocalPort() + "; base-uri 'none'; frame-ancestors 'none'\r\nConnection: close\r\n\r\n")
+                + "\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nCross-Origin-Resource-Policy: same-origin\r\nX-Content-Type-Options: nosniff\r\nContent-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ws://" + s.getLocalAddress().getHostAddress() + ":" + s.getLocalPort() + "; base-uri 'none'; object-src 'none'; form-action 'none'; frame-ancestors 'none'\r\nConnection: close\r\n\r\n")
                 .getBytes(StandardCharsets.US_ASCII));
         o.write(bytes);
         o.flush();

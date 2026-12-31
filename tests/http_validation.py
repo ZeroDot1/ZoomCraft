@@ -19,6 +19,20 @@ for extra in ("Host: " + host, "Origin: http://" + host + "\r\nOrigin: http://" 
     assert status("Host: " + host + "\r\n" + extra) == b"400", extra
 print("HTTP header validation checks passed")
 
+connection = http.client.HTTPConnection(url.hostname, url.port, timeout=5)
+try:
+    connection.request("GET", "/")
+    response = connection.getresponse()
+    policy = dict((parts[0], parts[1:]) for directive in response.getheader("Content-Security-Policy").split(";")
+                  if (parts := directive.strip().split()))
+    assert policy["default-src"] == ["'none'"]
+    assert policy["script-src"] == ["'self'"]
+    assert policy["form-action"] == ["'none'"]
+    assert "'unsafe-inline'" in policy["style-src"]
+finally:
+    connection.close()
+print("Content security policy checks passed")
+
 for path in ("/stream", "/audio.wav", "/live.mkv"):
     connection = http.client.HTTPConnection(url.hostname, url.port, timeout=5)
     try:
