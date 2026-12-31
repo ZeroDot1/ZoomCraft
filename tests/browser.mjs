@@ -55,6 +55,16 @@ try{
  }
  if(!ready)console.error('Viewer diagnostic',await evaluate(`({url:location.href,ready:document.readyState,status:document.querySelector('#status')?.textContent,options:document.querySelector('#filter')?.options.length,body:document.body?.innerText.slice(0,250)})`),errors);
  assert.ok(ready,'viewer initialized and connected');
+ const palette=await evaluate(`({
+   heading:getComputedStyle(document.querySelector('h1')).color,
+   button:getComputedStyle(document.querySelector('#lang')).color,
+   link:getComputedStyle(document.querySelector('nav a')).color,
+   decoration:getComputedStyle(document.querySelector('nav a')).textDecorationLine
+ })`);
+ assert.equal(palette.heading,'rgb(255, 255, 255)');
+ assert.equal(palette.button,'rgb(255, 255, 255)');
+ assert.equal(palette.link,'rgb(186, 255, 0)');
+ assert.match(palette.decoration,/underline/);
  for(const width of [320,375,430,768,1280]){
   await command('Emulation.setDeviceMetricsOverride',{width,height:800,deviceScaleFactor:1,mobile:false});
   await delay(150);

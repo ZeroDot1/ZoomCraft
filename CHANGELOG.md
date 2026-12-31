@@ -9,6 +9,15 @@ Historical entries include the original English commit titles.
 
 ## [Unreleased]
 
+## [0.0.2.10] - 2026-12-31
+
+### Fixed
+
+- Use white text for headings, controls and status messages in Android, the LAN viewer and the website. Keep links green and underlined.
+- Preserve filter swatches and user-selected reading-guide colours.
+- Add browser and stylesheet checks for the updated palette.
+
+
 ## [0.0.2.9] - 2026-12-30
 
 ### Changed
@@ -116,7 +125,8 @@ Historical entries include the original English commit titles.
 
 - Align LAN video with the preview, restore local PNG export and document technical specifications (e7a2f5e)
 
-[Unreleased]: https://github.com/ZeroDot1/ZoomCraft/compare/v0.0.2.9...HEAD
+[Unreleased]: https://github.com/ZeroDot1/ZoomCraft/compare/v0.0.2.10...HEAD
+[0.0.2.10]: https://github.com/ZeroDot1/ZoomCraft/compare/v0.0.2.9...v0.0.2.10
 [0.0.2.9]: https://github.com/ZeroDot1/ZoomCraft/compare/v0.0.2.8...v0.0.2.9
 [0.0.2.8]: https://github.com/ZeroDot1/ZoomCraft/compare/v0.0.2.7...v0.0.2.8
 [0.0.2.7]: https://github.com/ZeroDot1/ZoomCraft/compare/v0.0.2.6...v0.0.2.7

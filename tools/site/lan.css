@@ -6,7 +6,7 @@
   color-scheme: dark;
   --bg: #000;
   --surface: #101407;
-  --text: #b6d66b;
+  --text: #fff;
   --accent: #baff00;
   --line: #526d20;
   --focus: #baff00;
@@ -22,8 +22,8 @@ header { margin-bottom: .65rem; position: sticky; top: 0; background: var(--bg);
 h1, h2, p { margin: 0 }
 h1 { font-size: 1.28rem; margin-right: auto }
 h2 { font-size: 1.1rem }
-a, output, summary, #status, h1, h2 { color: var(--accent) }
-a { text-underline-offset: .2em }
+a { color: var(--accent); text-decoration: underline; text-underline-offset: .2em }
+output, summary, #status, h1, h2 { color: var(--text) }
 button, input, select, summary, nav a {
   font: inherit;
   min-height: max(44px, 2.7rem);
@@ -39,10 +39,11 @@ button, select, nav a, .menu > summary {
   padding: .4rem .7rem;
   white-space: normal;
 }
-nav a { display: flex; align-items: center; font-weight: 600; text-decoration: none }
-button:hover:not(:disabled), select:hover, nav a:hover, .menu > summary:hover,
-button[aria-pressed=true] { border-color: var(--accent); color: var(--accent) }
-button:disabled { color: #82974d; border-color: #394913; cursor: default }
+nav a { display: flex; align-items: center; font-weight: 600; color: var(--accent); text-decoration: underline }
+button:hover:not(:disabled), select:hover, .menu > summary:hover,
+button[aria-pressed=true] { border-color: var(--accent); color: var(--text) }
+nav a:hover { border-color: var(--accent); color: var(--accent) }
+button:disabled { color: var(--text); opacity: .7; border-color: var(--line); cursor: default }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px }
 input, select { width: 100%; min-width: 0 }
 input { margin: 0 }

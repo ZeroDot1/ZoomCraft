@@ -49,7 +49,7 @@ import java.util.List;
 
 /** Professional 4-tab AMOLED native UI bound to ZoomCraftService. */
 public final class MainActivity extends Activity implements ZoomCraftService.UiCallback {
-    private static final int TEXT_GREEN = 0xffb6d66b;
+    private static final int TEXT_WHITE = Color.WHITE;
     private static final int ACCENT_GREEN = 0xffbaff00;
     private static final int BORDER_GREEN = 0xff526d20;
     private static final int CAMERA_PERMISSION = 41;
@@ -325,7 +325,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         drawerPanel.setAccessibilityPaneTitle("ZoomCraft");
 
         TextView drawerTitle = text("ZoomCraft", 20);
-        drawerTitle.setTextColor(ACCENT_GREEN);
+        drawerTitle.setTextColor(TEXT_WHITE);
         drawerTitle.setTypeface(null, Typeface.BOLD);
         drawerTitle.setPadding(dp(4), 0, 0, dp(16));
         drawerPanel.addView(drawerTitle);
@@ -431,7 +431,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         page.addView(back);
         TextView heading = text(getString(readingOnly ? R.string.reading_tools : R.string.app_settings), 24);
         heading.setAccessibilityHeading(true);
-        heading.setTextColor(ACCENT_GREEN);
+        heading.setTextColor(TEXT_WHITE);
         page.addView(heading);
         if (!readingOnly) {
             TextView cameraHeading = text(getString(R.string.tab_magnifier), 20);
@@ -487,7 +487,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
                 page.addView(filters);
                 android.widget.CheckBox mirror = new android.widget.CheckBox(this);
                 mirror.setText(R.string.mirror);
-                mirror.setTextColor(TEXT_GREEN);
+                mirror.setTextColor(TEXT_WHITE);
                 mirror.setChecked(service.isMirrored());
                 mirror.setOnCheckedChangeListener((button, checked) -> {
                     if (service != null && service.isMirrored() != checked) service.toggleMirrorX();
@@ -498,7 +498,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
                 page.addView(rotate);
                 android.widget.CheckBox torch = new android.widget.CheckBox(this);
                 torch.setText(R.string.torch_label);
-                torch.setTextColor(TEXT_GREEN);
+                torch.setTextColor(TEXT_WHITE);
                 torch.setChecked(service.isTorch());
                 torch.setOnCheckedChangeListener((button, checked) -> { if (service != null) service.setTorch(checked); });
                 page.addView(torch);
@@ -539,7 +539,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
             page.addView(scale, new LinearLayout.LayoutParams(-1, dp(52)));
             android.widget.CheckBox zoomHaptics = new android.widget.CheckBox(this);
             zoomHaptics.setText(R.string.zoom_haptics);
-            zoomHaptics.setTextColor(TEXT_GREEN);
+            zoomHaptics.setTextColor(TEXT_WHITE);
             zoomHaptics.setChecked(getPreferences(MODE_PRIVATE).getBoolean("zoom_haptics", true));
             zoomHaptics.setOnCheckedChangeListener((button, checked) ->
                     getPreferences(MODE_PRIVATE).edit().putBoolean("zoom_haptics", checked).apply());
@@ -566,7 +566,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         panel.setPadding(dp(18), dp(12), dp(18), dp(12));
         android.widget.CheckBox toggle = new android.widget.CheckBox(this);
         toggle.setText(R.string.reading_guide);
-        toggle.setTextColor(TEXT_GREEN);
+        toggle.setTextColor(TEXT_WHITE);
         toggle.setChecked(guideEnabled);
         toggle.setOnCheckedChangeListener((button, checked) -> {
             guideEnabled = checked;
@@ -584,7 +584,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         panel.addView(color);
         android.widget.CheckBox contrast = new android.widget.CheckBox(this);
         contrast.setText(R.string.auto_contrast);
-        contrast.setTextColor(TEXT_GREEN);
+        contrast.setTextColor(TEXT_WHITE);
         contrast.setChecked(service != null && service.autoContrast());
         contrast.setOnCheckedChangeListener((button, checked) -> {
             if (service != null) service.setAutoContrast(checked);
@@ -592,7 +592,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         panel.addView(contrast);
         android.widget.CheckBox lighting = new android.widget.CheckBox(this);
         lighting.setText(R.string.lighting_warnings);
-        lighting.setTextColor(TEXT_GREEN);
+        lighting.setTextColor(TEXT_WHITE);
         lighting.setChecked(service != null && service.lightingWarnings());
         lighting.setOnCheckedChangeListener((button, checked) -> {
             if (service != null) service.setLightingWarnings(checked);
@@ -600,14 +600,14 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         panel.addView(lighting);
         android.widget.CheckBox haptics = new android.widget.CheckBox(this);
         haptics.setText(R.string.focus_haptics);
-        haptics.setTextColor(TEXT_GREEN);
+        haptics.setTextColor(TEXT_WHITE);
         haptics.setChecked(getPreferences(MODE_PRIVATE).getBoolean("focus_haptics", true));
         haptics.setOnCheckedChangeListener((button, checked) ->
                 getPreferences(MODE_PRIVATE).edit().putBoolean("focus_haptics", checked).apply());
         panel.addView(haptics);
         android.widget.CheckBox remember = new android.widget.CheckBox(this);
         remember.setText(R.string.remember_position);
-        remember.setTextColor(TEXT_GREEN);
+        remember.setTextColor(TEXT_WHITE);
         remember.setChecked(getPreferences(MODE_PRIVATE).getBoolean("remember_position", false));
         remember.setOnCheckedChangeListener((button, checked) ->
                 getPreferences(MODE_PRIVATE).edit().putBoolean("remember_position", checked).apply());
@@ -857,7 +857,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
 
         status = text(getString(R.string.status_loading), 11);
         status.setVisibility(View.GONE);
-        status.setTextColor(TEXT_GREEN);
+        status.setTextColor(TEXT_WHITE);
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         status.setMaxLines(2);
 
@@ -942,7 +942,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         zoomBar.setMax(150);
         zoomBar.setProgress(0);
         zoomBar.setThumbTintList(ColorStateList.valueOf(ACCENT_GREEN));
-        zoomBar.setProgressTintList(ColorStateList.valueOf(TEXT_GREEN));
+        zoomBar.setProgressTintList(ColorStateList.valueOf(TEXT_WHITE));
         zoomRow.addView(zoomBar, new LinearLayout.LayoutParams(0, dp(48), 1));
         zoomBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onStartTrackingTouch(SeekBar s) {}
@@ -1090,7 +1090,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         hLp.rightMargin = dp(10);
         headRow.addView(hamburgerButton(), hLp);
         TextView heading = text(getString(R.string.filter_label), 22);
-        heading.setTextColor(ACCENT_GREEN);
+        heading.setTextColor(TEXT_WHITE);
         heading.setAccessibilityHeading(true);
         heading.setTypeface(null, Typeface.BOLD);
         headRow.addView(heading, weight());
@@ -1162,7 +1162,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         hLp.rightMargin = dp(10);
         headRow.addView(hamburgerButton(), hLp);
         TextView heading = text(getString(R.string.tab_server), 22);
-        heading.setTextColor(ACCENT_GREEN);
+        heading.setTextColor(TEXT_WHITE);
         heading.setAccessibilityHeading(true);
         heading.setTypeface(null, Typeface.BOLD);
         headRow.addView(heading, weight());
@@ -1188,7 +1188,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         for (var option : new android.widget.CheckBox[]{videoShare, audioShare}) {
             option.setTextSize(18);
             option.setMinHeight(dp(54));
-            option.setTextColor(TEXT_GREEN);
+            option.setTextColor(TEXT_WHITE);
             card.addView(option);
         }
         micState = text(getString(R.string.mic_off), 16);
@@ -1209,7 +1209,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         card.addView(orientationChoice);
 
         TextView micTitle = text(getString(R.string.mic_select), 13);
-        micTitle.setTextColor(TEXT_GREEN);
+        micTitle.setTextColor(TEXT_WHITE);
         micTitle.setPadding(0, dp(16), 0, dp(6));
         card.addView(micTitle);
 
@@ -1230,7 +1230,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         });
 
         TextView note = text(getString(R.string.network_notice), 12);
-        note.setTextColor(TEXT_GREEN);
+        note.setTextColor(TEXT_WHITE);
         note.setPadding(0, dp(16), 0, dp(18));
         card.addView(note);
         card.addView(serverButton);
@@ -1255,7 +1255,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         hLp.rightMargin = dp(10);
         headRow.addView(hamburgerButton(), hLp);
         TextView heading = text("ZoomCraft", 22);
-        heading.setTextColor(ACCENT_GREEN);
+        heading.setTextColor(TEXT_WHITE);
         heading.setAccessibilityHeading(true);
         heading.setTypeface(null, Typeface.BOLD);
         headRow.addView(heading, weight());
@@ -1270,7 +1270,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
             version = getString(R.string.diagnostics_unavailable);
         }
         TextView versionView = text(getString(R.string.info_version, version), 15);
-        versionView.setTextColor(TEXT_GREEN);
+        versionView.setTextColor(TEXT_WHITE);
         about.addView(versionView);
 
         LinearLayout help = infoSection(container, R.string.info_help);
@@ -1315,7 +1315,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         section.setBackground(pillDrawable(Color.BLACK, BORDER_GREEN, 16));
         section.setPadding(dp(14), dp(12), dp(14), dp(12));
         TextView heading = text(getString(title), 20);
-        heading.setTextColor(ACCENT_GREEN);
+        heading.setTextColor(TEXT_WHITE);
         heading.setAccessibilityHeading(true);
         heading.setTypeface(null, Typeface.BOLD);
         section.addView(heading);
@@ -1327,6 +1327,8 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
 
     private void addInfoLink(LinearLayout section, int label, String url) {
         Button link = outlinedButton(getString(label));
+        link.setTextColor(ACCENT_GREEN);
+        link.setPaintFlags(link.getPaintFlags() | android.graphics.Paint.UNDERLINE_TEXT_FLAG);
         link.setOnClickListener(v -> {
             try { startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))); }
             catch (android.content.ActivityNotFoundException e) {
@@ -1371,7 +1373,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
             boolean selected = i == index;
             tabButtons[i].setSelected(selected);
             tabButtons[i].setBackground(pillDrawable(Color.BLACK, selected ? ACCENT_GREEN : BORDER_GREEN, 12));
-            tabButtons[i].setTextColor(selected ? ACCENT_GREEN : TEXT_GREEN);
+            tabButtons[i].setTextColor(TEXT_WHITE);
         }
     }
 
@@ -1484,14 +1486,14 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
                     showMessage(R.string.clipboard_copied, false);
                 }
             }
-            serverButton.setTextColor(TEXT_GREEN);
+            serverButton.setTextColor(TEXT_WHITE);
             serverButton.setText(getString(R.string.browser_stop));
             serverButton.setBackground(pillDrawable(Color.BLACK, ACCENT_GREEN, 12));
         } else {
             copiedServerUrls = "";
             address.setText(getString(R.string.browser_off));
             serverButton.setText(getString(R.string.browser_start));
-            serverButton.setTextColor(TEXT_GREEN);
+            serverButton.setTextColor(TEXT_WHITE);
             serverButton.setBackground(pillDrawable(Color.BLACK, BORDER_GREEN, 12));
         }
     }
@@ -1618,7 +1620,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
             @Override
             public View getView(int position, View convertView, ViewGroup parent) {
                 TextView v = (TextView) super.getView(position, convertView, parent);
-                v.setTextColor(TEXT_GREEN);
+                v.setTextColor(TEXT_WHITE);
                 v.setTextSize(16);
                 baseSizes.remove(v);
                 scaleControls(v);
@@ -1629,7 +1631,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
             @Override
             public View getDropDownView(int position, View convertView, ViewGroup parent) {
                 TextView v = (TextView) super.getDropDownView(position, convertView, parent);
-                v.setTextColor(TEXT_GREEN);
+                v.setTextColor(TEXT_WHITE);
                 v.setTextSize(16 * controlScale);
                 v.setBackgroundColor(Color.BLACK);
                 return v;
@@ -1652,7 +1654,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         b.setMinHeight(dp(52));
         b.setTextSize(17);
         b.setText(value);
-        b.setTextColor(TEXT_GREEN);
+        b.setTextColor(TEXT_WHITE);
         b.setAllCaps(false);
         b.setBackground(pillDrawable(Color.BLACK, BORDER_GREEN, 12));
         return b;
@@ -1661,7 +1663,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
     private TextView text(String value, int size) {
         TextView t = new TextView(this);
         t.setText(value);
-        t.setTextColor(TEXT_GREEN);
+        t.setTextColor(TEXT_WHITE);
         t.setTextSize(Math.max(16, size));
         return t;
     }
@@ -1689,7 +1691,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         if (contentRoot == null || isFinishing() || isDestroyed()) return;
         if (feedback == null) {
             feedback = new TextView(this);
-            feedback.setTextColor(TEXT_GREEN);
+            feedback.setTextColor(TEXT_WHITE);
             feedback.setBackground(pillDrawable(Color.BLACK, BORDER_GREEN, 12));
             feedback.setPadding(dp(12), dp(8), dp(12), dp(8));
             feedback.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
