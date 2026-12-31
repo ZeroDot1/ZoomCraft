@@ -24,6 +24,7 @@ final class MicrophoneCapture implements AutoCloseable {
     private final Context context;
     private final AtomicBoolean running = new AtomicBoolean(false);
     private volatile boolean desired;
+    private volatile long generation;
     private volatile AudioRecord recorder;
     private volatile Thread thread;
     static final int SYSTEM_DEFAULT = -1;
@@ -35,7 +36,9 @@ final class MicrophoneCapture implements AutoCloseable {
     }
 
     synchronized void select(int id) {
+        if (deviceId == id) return;
         deviceId = id;
+        if (desired) generation++;
         if (running.get()) {
             AudioRecord r = recorder;
             if (r != null) {
@@ -48,15 +51,18 @@ final class MicrophoneCapture implements AutoCloseable {
     }
 
     synchronized void start() {
+        if (!desired) generation++;
         desired = true;
         if (!running.compareAndSet(false, true)) return;
-        thread = new Thread(this::capture, "ZoomCraft-Microphone");
+        long attempt = generation;
+        int selected = deviceId;
+        thread = new Thread(() -> capture(attempt, selected), "ZoomCraft-Microphone");
         thread.setDaemon(true);
         thread.start();
     }
 
     @SuppressLint("MissingPermission")
-    private void capture() {
+    private void capture(long attempt, int selected) {
         AudioRecord local = null;
         try {
             int rate = 0, min = 0;
@@ -65,8 +71,7 @@ final class MicrophoneCapture implements AutoCloseable {
                 if (size > 0) { rate = candidate; min = size; break; }
             }
             if (rate == 0) {
-                desired = false;
-                throw new IllegalStateException("Mikrofonformat nicht verfügbar");
+                throw new IllegalStateException("Unsupported microphone format");
             }
             local = new AudioRecord.Builder()
                     .setAudioSource(MediaRecorder.AudioSource.MIC)
@@ -77,7 +82,6 @@ final class MicrophoneCapture implements AutoCloseable {
                             .build())
                     .setBufferSizeInBytes(Math.max(min * 2, 4096))
                     .build();
-            int selected = deviceId;
             if (selected != SYSTEM_DEFAULT) {
                 AudioManager am = context.getSystemService(AudioManager.class);
                 AudioDeviceInfo input = Arrays.stream(am.getDevices(AudioManager.GET_DEVICES_INPUTS))
@@ -86,14 +90,17 @@ final class MicrophoneCapture implements AutoCloseable {
             }
             // Let Android resolve the default once. Never send PCM after a route change.
             int activeInput = selected;
-            recorder = local;
-            local.startRecording();
+            synchronized (this) {
+                if (!desired || generation != attempt) return;
+                recorder = local;
+                local.startRecording();
+            }
             listener.sampleRate(local.getSampleRate());
             byte[] block = new byte[Math.max(2, local.getSampleRate() / 50 * 2)];
             boolean reportedActive = false;
-            while (running.get() && desired) {
+            while (running.get() && desired && generation == attempt) {
                 int n = local.read(block, 0, block.length, AudioRecord.READ_BLOCKING);
-                if (!desired || selected != deviceId) break;
+                if (!desired || generation != attempt) break;
                 AudioDeviceInfo route = local.getRoutedDevice();
                 if (route == null || !route.isSource() || n <= 0) throw new IllegalStateException();
                 if (activeInput == SYSTEM_DEFAULT) activeInput = route.getId();
@@ -107,8 +114,13 @@ final class MicrophoneCapture implements AutoCloseable {
                 }
             }
         } catch (RuntimeException e) {
-            desired = false;
-            listener.status(AppStatus.of(AppStatus.Code.MIC_UNAVAILABLE));
+            synchronized (this) {
+                // A stop or device change may interrupt an older blocking read.
+                if (desired && generation == attempt) {
+                    desired = false;
+                    listener.status(AppStatus.of(AppStatus.Code.MIC_UNAVAILABLE));
+                }
+            }
         } finally {
             listener.active(false);
             recorder = null;
@@ -127,6 +139,7 @@ final class MicrophoneCapture implements AutoCloseable {
     }
 
     synchronized void stop() {
+        if (desired) generation++;
         desired = false;
         if (!running.get()) return;
         AudioRecord r = recorder;

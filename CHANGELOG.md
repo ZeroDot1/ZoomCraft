@@ -11,6 +11,8 @@ Historical entries include the original English commit titles.
 
 ### Fixed
 
+- Prevent interrupted microphone reads from cancelling a newer start or device selection.
+
 - Deliver typed status events and resolve them through English and German Android resources, including explicit error severity.
 
 - Close the LAN navigation menu with Escape or an outside pointer action and return focus on Escape.
