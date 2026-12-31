@@ -124,6 +124,48 @@ try{
  await command('Page.reload');
  for(let i=0;i<60&&!(await evaluate("document.querySelector('#guideDim')?.checked===false && document.querySelector('#guideHeight')?.value==='21'"));i++)await delay(100);
  assert.equal(await evaluate("document.querySelector('#guideEnabled').checked && !document.querySelector('#guideDim').checked && document.querySelector('#guideHeight').value==='21'"),true);
+ // Exercise retry policy and lifecycle with deterministic network responses.
+ await command('Page.addScriptToEvaluateOnNewDocument',{source:`
+  const nativeFetch=window.fetch.bind(window), nativeTimeout=window.setTimeout.bind(window);
+  const test=window.__pollTest={mode:'fail',delays:[],requests:0,aborts:0,sockets:0};
+  window.setTimeout=(fn,ms,...args)=>{
+   if(fn.name==='nextPoll'){test.delays.push(ms);return nativeTimeout(fn,5,...args)}
+   return nativeTimeout(fn,ms,...args);
+  };
+  window.fetch=(url,options)=>{
+   if(url==='/state'){
+    test.requests++;
+    if(test.mode==='fail')return Promise.reject(Error('offline'));
+    if(test.mode==='stop')return Promise.resolve(new Response('',{status:410}));
+    if(test.mode==='pending')return new Promise((resolve,reject)=>{
+     options.signal.addEventListener('abort',()=>{test.aborts++;reject(Error('aborted'))},{once:true});
+    });
+    return Promise.resolve(Response.json({video:true,cameraReady:false,mic:false,micRequested:false,allowed:true,frozen:false,zoom:1}));
+   }
+   if(url==='/cameras')return Promise.resolve(Response.json(['0']));
+   return nativeFetch(url,options);
+  };
+  const NativeSocket=window.WebSocket;
+  window.WebSocket=class extends NativeSocket{constructor(...args){super(...args);test.sockets++}};
+ `});
+ await command('Page.reload');
+ for(let i=0;i<100&&!(await evaluate("!!window.__pollTest && !document.querySelector('#reconnect').hidden"));i++)await delay(50);
+ assert.deepEqual(await evaluate("window.__pollTest.delays"),[1000,2000,4000,8000,15000]);
+ assert.equal(await evaluate("window.__pollTest.requests"),6);
+ await evaluate("window.__pollTest.mode='ok';document.querySelector('#reconnect').click()");
+ for(let i=0;i<60&&!(await evaluate("document.querySelector('#reconnect').hidden && ['Connected','Verbunden'].includes(document.querySelector('#status').textContent)"));i++)await delay(50);
+ assert.equal(await evaluate("window.__pollTest.sockets"),0);
+ assert.equal(await evaluate("document.querySelector('#mic').getAttribute('aria-pressed')"),'false');
+ await evaluate("window.__pollTest.mode='stop'");
+ for(let i=0;i<60&&!(await evaluate("!document.querySelector('#reconnect').hidden"));i++)await delay(50);
+ assert.equal(await evaluate("!document.querySelector('#reconnect').hidden"),true);
+ const stoppedCount=await evaluate("window.__pollTest.requests");
+ await delay(50);
+ assert.equal(await evaluate("window.__pollTest.requests"),stoppedCount);
+ await evaluate("window.__pollTest.mode='pending';document.querySelector('#reconnect').click();window.dispatchEvent(new PageTransitionEvent('pagehide'))");
+ assert.equal(await evaluate("window.__pollTest.aborts"),1);
+ await delay(50);
+ assert.equal(await evaluate("window.__pollTest.requests"),stoppedCount+1);
  assert.deepEqual(errors,[]);
  console.log('Browser smoke checks passed at 320, 375, 430, 768 and 1280 px');
 }finally{

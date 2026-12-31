@@ -36,6 +36,7 @@ async function openSettings() {
 const settingsStore=await openSettings();
 const el=id=>document.getElementById(id);
 let de=navigator.language.startsWith('de'), state={}, socket, context, timer, online=false;
+let pollTimer, pollController, pollGeneration=0, failures=0, pollStopped=false;
 const tr=(en,german)=>de?german:en;
 const filters=[
  [
@@ -237,7 +238,9 @@ function language(){
 }
 function connection(ok){
  online=ok;
- const message=ok?tr('Connected','Verbunden'):tr('Waiting for phone','Warte auf Smartphone');
+ const message=ok?tr('Connected','Verbunden'):pollStopped
+   ?tr('Connection stopped','Verbindung beendet'):tr('Waiting for phone','Warte auf Smartphone');
+ el('reconnect').hidden=!pollStopped;
  if(el('status').textContent!==message) el('status').textContent=message;
 }
 el('lang').onclick=()=>{de=!de;language()};
@@ -351,28 +354,59 @@ function show(s){
  el('pan').hidden=!s.frozen;
  transform();
 }
-async function poll(){
+function stopPolling(){
+ pollGeneration++;
+ clearTimeout(pollTimer);
+ pollController?.abort();
+ pollController=null;
+}
+function startPolling(){
+ stopPolling();
+ failures=0;pollStopped=false;
+ void poll(pollGeneration);
+}
+async function poll(generation){
+ if(generation!==pollGeneration)return;
+ const controller=new AbortController();
+ pollController=controller;
+ // One deadline covers both the state and camera-list requests.
+ const deadline=setTimeout(()=>controller.abort(),4000);
+ let delay=1200;
  try{
-  const result=await fetch('/state',{signal:AbortSignal.timeout(4000)});
-  if(!result.ok)throw Error();
+  const result=await fetch('/state',{signal:controller.signal,cache:'no-store'});
+  if([403,404,410].includes(result.status)){failures=6;throw Error('Sharing ended')}
+  if(!result.ok)throw Error('State unavailable');
   const s=await result.json();
   if(s.video&&(!online||!el('cameraId').options.length||Date.now()-lastCameraRefresh>10000)){
-   const ids=await (await fetch('/cameras')).json();
+   const response=await fetch('/cameras',{signal:controller.signal,cache:'no-store'});
+   if(!response.ok)throw Error('Camera list unavailable');
+   const ids=await response.json();
+   if(generation!==pollGeneration)return;
    if(JSON.stringify(ids)!==JSON.stringify([...el('cameraId').options].map(option=>option.value))){
     el('cameraId').replaceChildren(...ids.map(id=>new Option(id,id)));
    }
    lastCameraRefresh=Date.now();
   }
-  connection(true);show(s);
+  if(generation!==pollGeneration)return;
+  failures=0;connection(true);show(s);
  }catch{
+  if(generation!==pollGeneration)return;
+  failures++;
+  pollStopped=failures>=6;
   connection(false);
   el('listen').disabled=true;
   if(socket)await stopListening();
   streamStatus();
+  delay=Math.min(15000,1000*2**Math.min(failures-1,4));
+ }finally{
+  clearTimeout(deadline);
+  if(pollController===controller)pollController=null;
  }
- setTimeout(poll,1200);
+ if(generation===pollGeneration&&!pollStopped)pollTimer=setTimeout(function nextPoll(){void poll(generation)},delay);
 }
+el('reconnect').onclick=()=>startPolling();
 async function send(id,value){
+ if(!online){error();return}
  try{
   const res=await fetch('/control',{method:'POST',body:new URLSearchParams({[id]:value})});
   if(!res.ok)throw Error();
@@ -416,6 +450,11 @@ el('mirror').onclick=async()=>await send('mirror','toggle');
 el('view').onerror=()=>setTimeout(()=>el('view').removeAttribute('src'),1500);
 el('full').onclick=async()=>{try{await el('stage').requestFullscreen()}catch{error()}};
 el('exit').onclick=async()=>{try{await document.exitFullscreen()}catch{error()}};
-window.addEventListener('pagehide',stopListening);
+window.addEventListener('pagehide',()=>{
+ stopPolling();
+ el('view').removeAttribute('src');
+ void stopListening();
+});
+window.addEventListener('pageshow',event=>{if(event.persisted)startPolling()});
 let lastCameraRefresh=0;
-poll();
+startPolling();
