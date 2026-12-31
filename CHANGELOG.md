@@ -9,95 +9,55 @@ Historical entries include the original English commit titles.
 
 ## [Unreleased]
 
+### Added
+
+- Prefetch same-origin project pages on navigation intent with low priority, bounded concurrency and data-saving opt-outs.
+- Add a Chrome website regression suite for both languages, responsive widths and all 22 preview filters.
+- Test real stalled socket writers with bounded receive windows and synthetic high-detail frames.
+- Exercise all four LAN sharing modes, reconnects, frozen and slow clients, format changes and shutdown with synthetic streams.
+- Add optional reading-window dimming, accessible five-percent adjustment buttons and a direct Android adjustment shortcut.
+- Provide the reading-window controls in English and German in the LAN viewer as well.
+
+### Changed
+
+- Describe the reading-window controls, LAN reconnection and stream verification on the English and German project pages.
+- Load the project website scripts as local ES modules and process preview filters in cancellable, yielding batches.
+- Describe reading-window controls, LAN retry behavior and the expanded regression tests in both handbooks.
+- Document local regression checks, security boundaries and official technical references in both handbooks.
+
 ### Fixed
 
 - Make LAN audio playback resilient to overlapping starts, closed sockets and malformed PCM frames.
 - Preserve the LAN viewer language and expose initial toggle and navigation states to assistive technology.
 - Keep the LAN navigation within narrow viewports and reduce generated utility CSS.
+- Defer decoding and loading of below-the-fold app screenshots.
+- Refresh frozen MJPEG frames periodically so disconnected viewers release stream slots, and time out empty streams.
+- End audio and mixed streams when the microphone sample rate changes so clients can reconnect with the correct format.
+- Bound LAN reconnection retries with exponential backoff, cancel requests on page exit and offer manual reconnection after repeated failures or a terminal response.
+- Apply the same timeout to state and camera-list requests without automatically reopening audio.
+- Keep the full reading window visible at both position limits in Android and the LAN viewer.
+- Coalesce rapid GPU redraw requests from frozen-image controls to avoid redundant renders.
+- Remove unused Android string resources reported by lint.
+- Disconnect only stalled stream writes, allowing idle frozen images to remain connected.
+- Do not report microphone permission denial when permission was granted after the server started.
+- Update LAN socket timeouts only before buffered refills while retaining the total request deadline.
+- Prevent interrupted microphone reads from cancelling a newer start or device selection.
+- Deliver typed status events and resolve them through English and German Android resources, including explicit error severity.
+- Close the LAN navigation menu with Escape or an outside pointer action and return focus on Escape.
+- Avoid recomputing website filter pixels when only the preview zoom changes.
+- Preserve the frozen image zoom and pan when a LAN state poll fails, and stop local audio playback while disconnected.
+- Keep keyboard and switch focus inside the Android settings overlay and restore the previous focus on closing.
+- Synchronize Android zoom and filter controls when a reading profile is loaded remotely.
+- Apply same-origin resource policy and response-hardening headers to audio and mixed streams.
+- Preserve buffered WebSocket control frames and reset the socket timeout after upgrading the audio connection.
+- Reject duplicate Host/Origin headers, malformed header names and ambiguous HTTP request framing.
+- Reject LAN zoom commands above the supported 16× limit and reuse the validation pattern.
+- Retry bounded camera recovery when capture session creation or the initial repeating request fails.
+- Release the capture session even when stopping repeating requests fails.
 
 ### Security
 
 - Restrict LAN viewer scripts to same-origin files and deny unused CSP capabilities.
-
-### Added
-
-- Prefetch same-origin project pages on navigation intent with low priority, bounded concurrency and data-saving opt-outs.
-- Add a Chrome website regression suite for both languages, responsive widths and all 22 preview filters.
-
-### Documentation
-
-- Describe the reading-window controls, LAN reconnection and stream verification on the English and German project pages.
-
-### Changed
-
-- Load the project website scripts as local ES modules and process preview filters in cancellable, yielding batches.
-
-### Fixed
-
-- Defer decoding and loading of below-the-fold app screenshots.
-
-### Added
-
-- Test real stalled socket writers with bounded receive windows and synthetic high-detail frames.
-
-- Exercise all four LAN sharing modes, reconnects, frozen and slow clients, format changes and shutdown with synthetic streams.
-
-- Add optional reading-window dimming, accessible five-percent adjustment buttons and a direct Android adjustment shortcut.
-- Provide the reading-window controls in English and German in the LAN viewer as well.
-
-
-### Documentation
-
-- Describe reading-window controls, LAN retry behavior and the expanded regression tests in both handbooks.
-
-- Document local regression checks, security boundaries and official technical references in both handbooks.
-
-
-### Fixed
-
-- Refresh frozen MJPEG frames periodically so disconnected viewers release stream slots, and time out empty streams.
-
-- End audio and mixed streams when the microphone sample rate changes so clients can reconnect with the correct format.
-
-- Bound LAN reconnection retries with exponential backoff, cancel requests on page exit and offer manual reconnection after repeated failures or a terminal response.
-- Apply the same timeout to state and camera-list requests without automatically reopening audio.
-
-- Keep the full reading window visible at both position limits in Android and the LAN viewer.
-
-- Coalesce rapid GPU redraw requests from frozen-image controls to avoid redundant renders.
-
-- Remove unused Android string resources reported by lint.
-
-- Disconnect only stalled stream writes, allowing idle frozen images to remain connected.
-
-- Do not report microphone permission denial when permission was granted after the server started.
-
-- Update LAN socket timeouts only before buffered refills while retaining the total request deadline.
-
-- Prevent interrupted microphone reads from cancelling a newer start or device selection.
-
-- Deliver typed status events and resolve them through English and German Android resources, including explicit error severity.
-
-- Close the LAN navigation menu with Escape or an outside pointer action and return focus on Escape.
-
-- Avoid recomputing website filter pixels when only the preview zoom changes.
-
-- Preserve the frozen image zoom and pan when a LAN state poll fails, and stop local audio playback while disconnected.
-
-- Keep keyboard and switch focus inside the Android settings overlay and restore the previous focus on closing.
-
-- Synchronize Android zoom and filter controls when a reading profile is loaded remotely.
-
-- Apply same-origin resource policy and response-hardening headers to audio and mixed streams.
-
-- Preserve buffered WebSocket control frames and reset the socket timeout after upgrading the audio connection.
-
-- Reject duplicate Host/Origin headers, malformed header names and ambiguous HTTP request framing.
-
-- Reject LAN zoom commands above the supported 16× limit and reuse the validation pattern.
-
-- Retry bounded camera recovery when capture session creation or the initial repeating request fails.
-- Release the capture session even when stopping repeating requests fails.
 
 ## [0.0.2.10] - 2026-12-31
 

@@ -122,6 +122,15 @@ Local tests cover HTTP framing, WebSocket control frames, stream headers, blocke
 
 Technical references include the [Android local network permission guide](https://developer.android.com/privacy-and-security/local-network-permission), the [Camera2 reference](https://developer.android.com/reference/android/hardware/camera2/CameraCaptureSession), and the [HTTP/1.1](https://www.rfc-editor.org/rfc/rfc9112) and [WebSocket](https://www.rfc-editor.org/rfc/rfc6455) RFCs.
 
+
+### Browser loading and regression checks
+
+The website loads local ES modules and preloads the filter module on preview pages. After a short hover or keyboard focus, navigation may fetch a same-origin HTML page at low priority. Prefetching is limited to two concurrent requests and eight pages per visit. Data-saving and slow-network signals disable it. Leaving the page cancels pending requests. Browser caching determines whether a later navigation reuses the response.
+
+The LAN viewer preloads only its local script. It never speculatively opens camera, audio or control endpoints. Audio starts only after the user selects Listen. The viewer's CSP restricts scripts to the local origin; inline styles remain necessary for the packaged stylesheet and dynamic display settings.
+
+Run `node tests/site-browser.mjs`, `node tests/site-demo.mjs` and `bash tests/browser.sh` for browser regression checks. Chrome or Chromium must be installed. The website suite checks both languages, responsive widths and all 22 preview filters. The LAN suite uses synthetic loopback sources.
+
 ## Release
 
 Add a matching section to [CHANGELOG.md](CHANGELOG.md) for every new VERSION. The workflow extracts that section and appends every commit since the previous release tag. Check it with `python3 tools/release-notes.py --check`.

@@ -122,6 +122,15 @@ Die lokalen Tests prüfen unter anderem HTTP-Framing, WebSocket-Kontrollframes, 
 
 Technische Grundlagen finden sich in der [Android-Dokumentation zur LAN-Berechtigung](https://developer.android.com/privacy-and-security/local-network-permission), der [Camera2-Referenz](https://developer.android.com/reference/android/hardware/camera2/CameraCaptureSession) und den RFCs zu [HTTP/1.1](https://www.rfc-editor.org/rfc/rfc9112) und [WebSocket](https://www.rfc-editor.org/rfc/rfc6455).
 
+
+### Browser-Ladeverhalten und Regressionstests
+
+Die Website lädt lokale ES-Module und lädt auf Vorschauseiten das Filtermodul vor. Nach kurzem Verweilen mit Maus oder Tastaturfokus kann die Navigation eine HTML-Seite derselben Herkunft mit niedriger Priorität abrufen. Höchstens zwei Abrufe laufen gleichzeitig, insgesamt höchstens acht Seiten pro Besuch. Datensparmodus und langsame Verbindungen deaktivieren das Vorladen. Beim Verlassen werden laufende Abrufe abgebrochen. Ob die nächste Navigation die Antwort wiederverwendet, entscheidet der Browsercache.
+
+Die LAN-Oberfläche lädt nur ihr lokales Skript vor. Kamera-, Audio- und Steuerendpunkte werden nie vorsorglich geöffnet. Ton startet erst nach Auswahl von „Hier mithören“. Die CSP erlaubt Skripte nur von der eigenen Herkunft. Inline-Stile bleiben für das mitgelieferte Stylesheet und dynamische Anzeigeeinstellungen erlaubt.
+
+Für Browsertests `node tests/site-browser.mjs`, `node tests/site-demo.mjs` und `bash tests/browser.sh` ausführen. Chrome oder Chromium muss installiert sein. Die Website-Prüfung umfasst beide Sprachen, responsive Breiten und alle 22 Vorschaufilter. Die LAN-Prüfung verwendet synthetische Quellen über Loopback.
+
 ## Freigabe
 
 Für jede neue VERSION einen datierten Abschnitt in [CHANGELOG.md](CHANGELOG.md) ergänzen. Der Workflow übernimmt ihn und ergänzt alle Commits seit dem vorherigen Release-Tag. Prüfung mit `python3 tools/release-notes.py --check`.
