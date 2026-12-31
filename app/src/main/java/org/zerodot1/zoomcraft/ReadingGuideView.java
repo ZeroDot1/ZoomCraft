@@ -9,7 +9,7 @@ import android.view.View;
 /** Local reading aid drawn above the preview, never included in media exports. */
 final class ReadingGuideView extends View {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private boolean enabled;
+    private boolean enabled, dimOutside = true;
     private float position = .5f, height = .16f;
     private int color = 0xffbaff00;
 
@@ -19,8 +19,9 @@ final class ReadingGuideView extends View {
         setClickable(false);
     }
 
-    void update(boolean enabled, float position, float height, int color) {
+    void update(boolean enabled, float position, float height, int color, boolean dimOutside) {
         this.enabled = enabled;
+        this.dimOutside = dimOutside;
         this.position = Math.max(0, Math.min(1, position));
         this.height = Math.max(.04f, Math.min(1, height));
         this.color = color;
@@ -32,9 +33,11 @@ final class ReadingGuideView extends View {
         GuideBounds bounds = GuideBounds.of(position, height);
         float top = getHeight() * bounds.top();
         float bottom = getHeight() * bounds.bottom();
-        paint.setColor(0x99000000);
-        canvas.drawRect(0, 0, getWidth(), top, paint);
-        canvas.drawRect(0, bottom, getWidth(), getHeight(), paint);
+        if (dimOutside) {
+            paint.setColor(0x99000000);
+            canvas.drawRect(0, 0, getWidth(), top, paint);
+            canvas.drawRect(0, bottom, getWidth(), getHeight(), paint);
+        }
         paint.setColor(color);
         paint.setStrokeWidth(Math.max(2, getResources().getDisplayMetrics().density * 2));
         canvas.drawLine(0, top, getWidth(), top, paint);

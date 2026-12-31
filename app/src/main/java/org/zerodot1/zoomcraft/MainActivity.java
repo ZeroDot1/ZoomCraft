@@ -93,7 +93,8 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
 
     private TextureView preview;
     private ReadingGuideView readingGuide;
-    private boolean guideEnabled;
+    private boolean guideEnabled, guideDim;
+    private Button guideAdjust;
     private float guidePosition, guideHeight;
     private int guideColor;
     private TextView status;
@@ -253,6 +254,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         controlScale = getPreferences(MODE_PRIVATE).getFloat("controls", 0.8f);
         var local = getPreferences(MODE_PRIVATE);
         guideEnabled = local.getBoolean("guide_enabled", false);
+        guideDim = local.getBoolean("guide_dim", true);
         guidePosition = local.getFloat("guide_position", .5f);
         guideHeight = local.getFloat("guide_height", .16f);
         guideColor = local.getInt("guide_color", Color.WHITE);
@@ -582,13 +584,31 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         panel.addView(toggle);
         addGuideSlider(panel, R.string.guide_position, guidePosition, value -> guidePosition = value);
         addGuideSlider(panel, R.string.guide_height, guideHeight, value -> guideHeight = value);
-        Button color = pillButton(getString(R.string.guide_color));
-        color.setOnClickListener(v -> {
-            guideColor = guideColor == 0xffbaff00 ? 0xffffff00
-                    : guideColor == 0xffffff00 ? Color.WHITE : 0xffbaff00;
+        android.widget.CheckBox dim = new android.widget.CheckBox(this);
+        dim.setText(R.string.guide_dim);
+        dim.setTextColor(TEXT_WHITE);
+        dim.setChecked(guideDim);
+        dim.setOnCheckedChangeListener((button, checked) -> {
+            guideDim = checked;
             updateReadingGuide();
         });
-        panel.addView(color);
+        panel.addView(dim);
+        Spinner colors = new Spinner(this);
+        colors.setContentDescription(getString(R.string.guide_color));
+        colors.setAdapter(adapter(Arrays.asList(getString(R.string.guide_white),
+                getString(R.string.guide_lime), getString(R.string.guide_yellow))));
+        int[] colorValues = {Color.WHITE, 0xffbaff00, 0xffffff00};
+        colors.setSelection(guideColor == colorValues[1] ? 1 : guideColor == colorValues[2] ? 2 : 0);
+        colors.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override public void onNothingSelected(AdapterView<?> parent) { }
+            @Override public void onItemSelected(AdapterView<?> parent, View view, int index, long id) {
+                if (index >= 0 && index < colorValues.length && guideColor != colorValues[index]) {
+                    guideColor = colorValues[index];
+                    updateReadingGuide();
+                }
+            }
+        });
+        panel.addView(colors);
         android.widget.CheckBox contrast = new android.widget.CheckBox(this);
         contrast.setText(R.string.auto_contrast);
         contrast.setTextColor(TEXT_WHITE);
@@ -692,8 +712,10 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
     }
 
     private void updateReadingGuide() {
-        if (readingGuide != null) readingGuide.update(guideEnabled, guidePosition, guideHeight, guideColor);
+        if (readingGuide != null) readingGuide.update(guideEnabled, guidePosition, guideHeight, guideColor, guideDim);
+        if (guideAdjust != null) guideAdjust.setVisibility(guideEnabled ? View.VISIBLE : View.GONE);
         getPreferences(MODE_PRIVATE).edit().putBoolean("guide_enabled", guideEnabled)
+                .putBoolean("guide_dim", guideDim)
                 .putFloat("guide_position", guidePosition).putFloat("guide_height", guideHeight)
                 .putInt("guide_color", guideColor).apply();
     }
@@ -706,17 +728,36 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         slider.setMax(100);
         if (label == R.string.guide_height) slider.setMin(4);
         slider.setProgress(Math.round(value * 100));
+        slider.setStateDescription(slider.getProgress() + "%");
         slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onStartTrackingTouch(SeekBar bar) { }
             @Override public void onStopTrackingTouch(SeekBar bar) { }
             @Override public void onProgressChanged(SeekBar bar, int progress, boolean user) {
+                bar.setStateDescription(progress + "%");
                 if (user) {
                     change.accept(progress / 100f);
                     updateReadingGuide();
                 }
             }
         });
-        panel.addView(slider, new LinearLayout.LayoutParams(-1, dp(48)));
+        LinearLayout steps = row();
+        Button less = pillButton("−");
+        Button more = pillButton("+");
+        less.setContentDescription(getString(R.string.guide_decrease, getString(label)));
+        more.setContentDescription(getString(R.string.guide_increase, getString(label)));
+        steps.addView(less, new LinearLayout.LayoutParams(dp(48), dp(48)));
+        steps.addView(slider, new LinearLayout.LayoutParams(0, dp(48), 1));
+        steps.addView(more, new LinearLayout.LayoutParams(dp(48), dp(48)));
+        for (Button button : new Button[]{less, more}) {
+            button.setOnClickListener(v -> {
+                int next = Math.max(slider.getMin(), Math.min(slider.getMax(),
+                        slider.getProgress() + (v == less ? -5 : 5)));
+                slider.setProgress(next);
+                change.accept(next / 100f);
+                updateReadingGuide();
+            });
+        }
+        panel.addView(steps);
     }
 
     private void openDrawer() {
@@ -935,6 +976,10 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         zoomControls = zoomRow;
         zoomRow.setGravity(Gravity.CENTER_VERTICAL);
         bottomHud.addView(zoomRow);
+        guideAdjust = pillButton(getString(R.string.guide_adjust));
+        guideAdjust.setVisibility(guideEnabled ? View.VISIBLE : View.GONE);
+        guideAdjust.setOnClickListener(v -> showSettingsPage(true));
+        bottomHud.addView(guideAdjust);
         LinearLayout actions = row();
         actions.setOrientation(LinearLayout.VERTICAL);
         actionControls = actions;

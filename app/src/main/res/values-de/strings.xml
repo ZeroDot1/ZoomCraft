@@ -77,7 +77,7 @@
     <string name="reading_guide">Lesefenster</string>
     <string name="guide_position">Position des Lesefensters</string>
     <string name="guide_height">Höhe des Lesefensters</string>
-    <string name="guide_color">Farbe des Lesefensters wechseln</string>
+    <string name="guide_color">Lesefensterfarbe</string>
     <string name="profile_book">Buch</string>
     <string name="profile_invoice">Rechnung</string>
     <string name="profile_label">Preisschild</string>
@@ -149,4 +149,11 @@
     <string name="status_camera_permission_denied">Kameraberechtigung wurde nicht erteilt</string>
     <string name="status_mic_permission_denied">Mikrofonberechtigung wurde nicht erteilt</string>
     <string name="status_lan_permission_denied">LAN-Berechtigung wurde nicht erteilt</string>
+    <string name="guide_dim">Bereich außerhalb des Lesefensters abdunkeln</string>
+    <string name="guide_adjust">Lesefenster anpassen</string>
+    <string name="guide_decrease">%1$s verringern</string>
+    <string name="guide_increase">%1$s erhöhen</string>
+    <string name="guide_white">Weiß</string>
+    <string name="guide_lime">Limettengrün</string>
+    <string name="guide_yellow">Gelb</string>
 </resources>

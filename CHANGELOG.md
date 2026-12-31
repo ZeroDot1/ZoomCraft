@@ -9,6 +9,12 @@ Historical entries include the original English commit titles.
 
 ## [Unreleased]
 
+### Added
+
+- Add optional reading-window dimming, accessible five-percent adjustment buttons and a direct Android adjustment shortcut.
+- Provide the reading-window controls in English and German in the LAN viewer as well.
+
+
 ### Documentation
 
 - Document local regression checks, security boundaries and official technical references in both handbooks.

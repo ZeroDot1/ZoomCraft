@@ -104,6 +104,12 @@ try{
   assert.equal(await evaluate("document.querySelector('#readingWindow').style.top"),top);
  }
 
+ await evaluate("document.querySelector('#guideDim').checked=false;document.querySelector('#guideDim').dispatchEvent(new Event('input'))");
+ assert.equal(await evaluate("document.querySelector('#readingWindow').style.boxShadow"),'none');
+ await evaluate("document.querySelector('#guideHeightMore').click()");
+ assert.equal(await evaluate("document.querySelector('#guideHeight').value"),'21');
+ await evaluate("document.querySelector('#guidePositionLess').click()");
+ assert.equal(await evaluate("document.querySelector('#guidePosition').value"),'95');
  await evaluate("if(document.documentElement.lang==='de')document.querySelector('#lang').click(); document.querySelector('#lang').click()");
  assert.equal(await evaluate("document.documentElement.lang"),'de');
  await evaluate("document.querySelector('#mic').click()");
@@ -113,6 +119,11 @@ try{
   muted=await evaluate("document.querySelector('#mic').getAttribute('aria-pressed')==='false'");
  }
  assert.ok(muted,'microphone control responds');
+ // Reading preferences survive a page reload without changing shared media.
+ await delay(400);
+ await command('Page.reload');
+ for(let i=0;i<60&&!(await evaluate("document.querySelector('#guideDim')?.checked===false && document.querySelector('#guideHeight')?.value==='21'"));i++)await delay(100);
+ assert.equal(await evaluate("document.querySelector('#guideEnabled').checked && !document.querySelector('#guideDim').checked && document.querySelector('#guideHeight').value==='21'"),true);
  assert.deepEqual(errors,[]);
  console.log('Browser smoke checks passed at 320, 375, 430, 768 and 1280 px');
 }finally{

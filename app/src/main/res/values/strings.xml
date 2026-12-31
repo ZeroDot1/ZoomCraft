@@ -77,7 +77,7 @@
     <string name="reading_guide">Reading window</string>
     <string name="guide_position">Reading window position</string>
     <string name="guide_height">Reading window height</string>
-    <string name="guide_color">Cycle reading window colour</string>
+    <string name="guide_color">Reading window colour</string>
     <string name="profile_book">Book</string>
     <string name="profile_invoice">Invoice</string>
     <string name="profile_label">Price label</string>
@@ -149,4 +149,11 @@
     <string name="status_camera_permission_denied">Camera permission was denied</string>
     <string name="status_mic_permission_denied">Microphone permission was denied</string>
     <string name="status_lan_permission_denied">Local network permission was denied</string>
+    <string name="guide_dim">Dim outside the reading window</string>
+    <string name="guide_adjust">Adjust reading window</string>
+    <string name="guide_decrease">Decrease %1$s</string>
+    <string name="guide_increase">Increase %1$s</string>
+    <string name="guide_white">White</string>
+    <string name="guide_lime">Lime</string>
+    <string name="guide_yellow">Yellow</string>
 </resources>

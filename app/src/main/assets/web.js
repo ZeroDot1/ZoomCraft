@@ -222,6 +222,10 @@ function language(){
   item.dataset.en??=item.textContent;
   item.textContent=de?item.dataset.de:item.dataset.en;
  }
+ for(const item of document.querySelectorAll('[data-label-de]')){
+  item.dataset.labelEn??=item.getAttribute('aria-label');
+  item.setAttribute('aria-label',de?item.dataset.labelDe:item.dataset.labelEn);
+ }
  el('feedback').textContent='';
  el('copyStatus').textContent='';
  el('zoomName').textContent=state.frozen?tr('Still image zoom','Standbild vergrößern'):'Zoom';
@@ -260,8 +264,9 @@ function updateGuide(save=true){
  guide.style.top=(height/2+position*(100-height)/100)+'%';
  guide.style.height=height+'%';
  guide.style.setProperty('--guide-color',el('guideColor').value);
+ guide.style.boxShadow=el('guideDim').checked?'0 0 0 200vmax #0009':'none';
  if(save){
-  const value={enabled:el('guideEnabled').checked,position:el('guidePosition').value,
+  const value={enabled:el('guideEnabled').checked,dim:el('guideDim').checked,position:el('guidePosition').value,
    height:el('guideHeight').value,color:el('guideColor').value};
   clearTimeout(guideSaveTimer);
   guideSaveTimer=setTimeout(async()=>await settingsStore.set('readingGuide',value),250);
@@ -270,11 +275,17 @@ function updateGuide(save=true){
 {
  const saved=(await settingsStore.get('readingGuide'))||{};
  el('guideEnabled').checked=!!saved.enabled;
+ el('guideDim').checked=saved.dim!==false;
  if(saved.position!=null)el('guidePosition').value=saved.position;
  if(saved.height!=null)el('guideHeight').value=saved.height;
  if(saved.color)el('guideColor').value=saved.color;
 }
-for(const id of ['guideEnabled','guidePosition','guideHeight','guideColor'])el(id).oninput=()=>updateGuide();
+for(const id of ['guideEnabled','guideDim','guidePosition','guideHeight','guideColor'])el(id).oninput=()=>updateGuide();
+for(const id of ['guidePosition','guideHeight']){
+ for(const [suffix,step] of [['Less',-5],['More',5]]){
+  el(id+suffix).onclick=()=>{const input=el(id);input.value=Number(input.value)+step;updateGuide()};
+ }
+}
 updateGuide(false);
 const pressed=(id,on)=>el(id).setAttribute('aria-pressed',String(on));
 async function stopListening(){
