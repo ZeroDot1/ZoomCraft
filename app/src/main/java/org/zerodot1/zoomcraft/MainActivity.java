@@ -704,6 +704,7 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         SeekBar slider = new SeekBar(this);
         slider.setContentDescription(getString(label));
         slider.setMax(100);
+        if (label == R.string.guide_height) slider.setMin(4);
         slider.setProgress(Math.round(value * 100));
         slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onStartTrackingTouch(SeekBar bar) { }

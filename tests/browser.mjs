@@ -99,6 +99,11 @@ try{
  assert.equal(await evaluate("document.querySelector('#readingTools').open"),true);
  await evaluate("document.querySelector('#guideEnabled').checked=true; document.querySelector('#guideEnabled').dispatchEvent(new Event('input'))");
  assert.equal(await evaluate("document.querySelector('#readingWindow').hidden"),false);
+ for(const [position,top] of [[0,'8%'],[100,'92%']]){
+  await evaluate("document.querySelector('#guidePosition').value="+position+";document.querySelector('#guidePosition').dispatchEvent(new Event('input'))");
+  assert.equal(await evaluate("document.querySelector('#readingWindow').style.top"),top);
+ }
+
  await evaluate("if(document.documentElement.lang==='de')document.querySelector('#lang').click(); document.querySelector('#lang').click()");
  assert.equal(await evaluate("document.documentElement.lang"),'de');
  await evaluate("document.querySelector('#mic').click()");

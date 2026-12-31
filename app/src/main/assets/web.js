@@ -255,8 +255,10 @@ let guideSaveTimer;
 function updateGuide(save=true){
  const guide=el('readingWindow');
  guide.hidden=!el('guideEnabled').checked||el('view').hidden;
- guide.style.top=el('guidePosition').value+'%';
- guide.style.height=el('guideHeight').value+'%';
+ const height=Number(el('guideHeight').value), position=Number(el('guidePosition').value);
+ // Keep the entire window visible at both ends of the position range.
+ guide.style.top=(height/2+position*(100-height)/100)+'%';
+ guide.style.height=height+'%';
  guide.style.setProperty('--guide-color',el('guideColor').value);
  if(save){
   const value={enabled:el('guideEnabled').checked,position:el('guidePosition').value,

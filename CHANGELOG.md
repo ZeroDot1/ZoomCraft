@@ -16,6 +16,8 @@ Historical entries include the original English commit titles.
 
 ### Fixed
 
+- Keep the full reading window visible at both position limits in Android and the LAN viewer.
+
 - Coalesce rapid GPU redraw requests from frozen-image controls to avoid redundant renders.
 
 - Remove unused Android string resources reported by lint.

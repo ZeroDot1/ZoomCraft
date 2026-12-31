@@ -29,9 +29,9 @@ final class ReadingGuideView extends View {
 
     @Override protected void onDraw(Canvas canvas) {
         if (!enabled) return;
-        float center = getHeight() * position;
-        float top = Math.max(0, center - getHeight() * height / 2);
-        float bottom = Math.min(getHeight(), center + getHeight() * height / 2);
+        GuideBounds bounds = GuideBounds.of(position, height);
+        float top = getHeight() * bounds.top();
+        float bottom = getHeight() * bounds.bottom();
         paint.setColor(0x99000000);
         canvas.drawRect(0, 0, getWidth(), top, paint);
         canvas.drawRect(0, bottom, getWidth(), getHeight(), paint);
