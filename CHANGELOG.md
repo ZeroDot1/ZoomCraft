@@ -9,6 +9,8 @@ Historical entries include the original English commit titles.
 
 ## [Unreleased]
 
+## [0.0.2.11] - 2026-12-31
+
 ### Added
 
 - Prefetch same-origin project pages on navigation intent with low priority, bounded concurrency and data-saving opt-outs.
