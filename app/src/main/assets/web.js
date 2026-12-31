@@ -166,6 +166,17 @@ for(const a of document.querySelectorAll('#streams a')){
  };
  a.after(copy);
 }
+const menu=el('menu');
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&menu.open){
+  menu.open=false;
+  menu.querySelector('summary').focus();
+  event.preventDefault();
+ }
+});
+document.addEventListener('pointerdown',event=>{
+ if(menu.open&&!menu.contains(event.target))menu.open=false;
+});
 document.querySelectorAll('nav a').forEach(a=>a.onclick=event=>{
  event.preventDefault();
  const target=document.querySelector(a.hash);

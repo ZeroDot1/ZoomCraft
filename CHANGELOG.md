@@ -11,6 +11,8 @@ Historical entries include the original English commit titles.
 
 ### Fixed
 
+- Close the LAN navigation menu with Escape or an outside pointer action and return focus on Escape.
+
 - Avoid recomputing website filter pixels when only the preview zoom changes.
 
 - Preserve the frozen image zoom and pan when a LAN state poll fails, and stop local audio playback while disconnected.

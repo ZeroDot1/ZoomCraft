@@ -91,6 +91,10 @@ try{
  assert.equal(await evaluate("document.querySelector('#view').style.transform"),viewport);
  await evaluate("document.querySelector('#freeze').click()");
 
+ await evaluate("document.querySelector('#menu').open=true;document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))");
+ assert.equal(await evaluate("!document.querySelector('#menu').open&&document.activeElement===document.querySelector('#menu summary')"),true);
+ await evaluate("document.querySelector('#menu').open=true;document.querySelector('h1').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))");
+ assert.equal(await evaluate("document.querySelector('#menu').open"),false);
  await evaluate("document.querySelector('#menu').open=true; document.querySelector('a[href=\"#readingTools\"]').click()");
  assert.equal(await evaluate("document.querySelector('#readingTools').open"),true);
  await evaluate("document.querySelector('#guideEnabled').checked=true; document.querySelector('#guideEnabled').dispatchEvent(new Event('input'))");
