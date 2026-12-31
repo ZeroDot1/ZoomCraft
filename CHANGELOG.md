@@ -9,6 +9,15 @@ Historical entries include the original English commit titles.
 
 ## [Unreleased]
 
+### Added
+
+- Prefetch same-origin project pages on navigation intent with low priority, bounded concurrency and data-saving opt-outs.
+- Add a Chrome website regression suite for both languages, responsive widths and all 22 preview filters.
+
+### Documentation
+
+- Describe the reading-window controls, LAN reconnection and stream verification on the English and German project pages.
+
 ### Changed
 
 - Load the project website scripts as local ES modules and process preview filters in cancellable, yielding batches.
