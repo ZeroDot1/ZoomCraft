@@ -148,6 +148,38 @@ with fixture(True, False) as (process, url, address):
     time.sleep(.2)
 
 
+with fixture(True, False) as (process, url, address):
+    command(process, "noise=on")
+    time.sleep(.3)
+    stalled = []
+    try:
+        # Small receive windows and no further reads force actual blocked writes.
+        for _ in range(8):
+            client = socket.socket()
+            client.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 4096)
+            client.settimeout(5)
+            client.connect(address)
+            client.sendall(f"GET /stream HTTP/1.1\r\nHost: {urlsplit(url).netloc}\r\n\r\n".encode())
+            header = bytearray()
+            while not header.endswith(b"\r\n\r\n"):
+                chunk = client.recv(1)
+                assert chunk, "Stream closed before headers"
+                header.extend(chunk)
+            assert b"200 OK" in header
+            stalled.append(client)
+        assert status(address, "/state") == 200
+        assert status(address, "/stream") == 503
+        deadline = time.monotonic() + 22
+        while time.monotonic() < deadline:
+            if status(address, "/stream") == 200:
+                break
+            time.sleep(.5)
+        else:
+            raise AssertionError("Stalled writers did not release stream slots")
+    finally:
+        for client in stalled:
+            client.close()
+
 with fixture(True, True) as (process, url, address):
     # A slow reader occupies only its own stream slot; control remains available.
     readers = []

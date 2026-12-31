@@ -11,6 +11,8 @@ Historical entries include the original English commit titles.
 
 ### Added
 
+- Test real stalled socket writers with bounded receive windows and synthetic high-detail frames.
+
 - Exercise all four LAN sharing modes, reconnects, frozen and slow clients, format changes and shutdown with synthetic streams.
 
 - Add optional reading-window dimming, accessible five-percent adjustment buttons and a direct Android adjustment shortcut.
