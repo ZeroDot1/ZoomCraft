@@ -673,9 +673,14 @@ final class LocalControlServer implements AutoCloseable {
                 .getBytes(StandardCharsets.US_ASCII));
         out.flush();
         byte[] prior = null;
+        long lastSent = System.nanoTime();
         while (running && videoEnabled && !socket.isClosed()) {
             byte[] frame = latest.get();
-            if (frame == null || frame == prior) {
+            long elapsed = System.nanoTime() - lastSent;
+            // A frozen image still needs occasional writes to detect disconnected
+            // clients and release their stream slots. Do not retain an empty stream forever.
+            if (frame == null && elapsed > 10_000_000_000L) return;
+            if (frame == null || (frame == prior && elapsed < 2_000_000_000L)) {
                 synchronized (frameLock) {
                     try {
                         frameLock.wait(250);
@@ -693,6 +698,7 @@ final class LocalControlServer implements AutoCloseable {
             out.write("\r\n".getBytes(StandardCharsets.US_ASCII));
             out.flush();
             prior = frame;
+            lastSent = System.nanoTime();
         }
     }
 
