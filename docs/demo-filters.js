@@ -1,4 +1,4 @@
-const demoFilters = [
+export const demoFilters = [
   {
     "id": "NONE",
     "en": "Original",

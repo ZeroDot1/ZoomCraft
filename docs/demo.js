@@ -1,4 +1,5 @@
 /* Local, synthetic preview of the app's filter modes. No camera or network access. */
+import {demoFilters} from './demo-filters.js';
 const sample = document.querySelector('#sample');
 const size = document.querySelector('#size');
 const palette = document.querySelector('#palette');
@@ -50,7 +51,13 @@ function renderZoom() {
   document.querySelector('output[for="size"]').value = zoom.toFixed(1).replace(/\.0$/, '') + '×';
 }
 
-function renderFilter() {
+let generation = 0;
+async function yieldToBrowser() {
+  if (globalThis.scheduler?.yield) await globalThis.scheduler.yield();
+  else await new Promise(resolve => setTimeout(resolve, 0));
+}
+
+async function renderFilter(current) {
   output.drawImage(source, 0, 0);
   const mode = Number(palette.value);
   if (mode !== 0) {
@@ -62,7 +69,12 @@ function renderFilter() {
       y = Math.max(0, Math.min(height - 1, y));
       return original[(y * width + x) * 4 + c] / 255;
     }
-    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    for (let y = 0; y < height; y++) {
+      if (y > 0 && y % 16 === 0) {
+        await yieldToBrowser();
+        if (current !== generation) return;
+      }
+      for (let x = 0; x < width; x++) {
       const i = (y * width + x) * 4;
       const r = original[i]/255, g = original[i+1]/255, b = original[i+2]/255;
       const l = .299*r + .587*g + .114*b;
@@ -113,28 +125,29 @@ function renderFilter() {
         }
       }
       pixels[i]=255*clamp(c[0]); pixels[i+1]=255*clamp(c[1]); pixels[i+2]=255*clamp(c[2]);
+      }
     }
+    if (current !== generation) return;
     output.putImageData(frame, 0, 0);
   }
 }
-let pending = false;
-function schedule() {
-  if (!pending) {
-    pending = true;
-    requestAnimationFrame(() => { pending = false; renderFilter(); });
-  }
-}
+let frame;
 function selectFilter() {
+  const current = ++generation;
   description.textContent = demoFilters[Number(palette.value)].description[lang];
-  schedule();
+  if (frame != null) cancelAnimationFrame(frame);
+  frame = requestAnimationFrame(async () => {
+    frame = undefined;
+    await renderFilter(current);
+  });
 }
 demoFilters.forEach((filter, index) => {
   palette.add(new Option(filter[lang], String(index), index === 0, index === 0));
 });
 palette.remove(0); // Replace the static no-script fallback with the complete list.
 palette.value = '0';
-size.addEventListener('input', renderZoom);
-palette.addEventListener('change', selectFilter);
+size.addEventListener('input', async () => renderZoom());
+palette.addEventListener('change', async () => selectFilter());
 drawLabel();
 renderZoom();
 selectFilter();

@@ -82,16 +82,16 @@ summary { cursor: pointer; font-weight: 700 }
 #specs dd { margin: .25rem 0 0 }
 .site-footer { border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; padding-block: 1.5rem }
 [id] { scroll-margin-top: 6rem }
-@media (min-width: 64rem) {
+@media (width >= 64rem) {
   .hero { display: grid; grid-template-columns: 1.1fr 1fr }
   .split { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) }
 }
-@media (max-width: 78rem) {
+@media (width <= 78rem) {
   .desktop-nav { display: none }
   .mobile-nav { display: block }
   .language { margin-left: auto }
 }
-@media (max-width: 30rem) {
+@media (width <= 30rem) {
   :root { --gutter: .65rem }
   .header-inner { gap: .4rem; min-height: 4rem }
   .brand { font-size: 1rem; gap: .3rem }
@@ -104,7 +104,7 @@ summary { cursor: pointer; font-weight: 700 }
 }
 .reading-story { max-width: 76ch; margin-inline: auto }
 .reading-story h2 { margin-bottom: 1.2rem }
-@media (max-width: 78rem) {
+@media (width <= 78rem) {
   .header-inner { flex-wrap: nowrap }
   .mobile-nav { order: 2 }
   .language { order: 3; margin-left: 0 }

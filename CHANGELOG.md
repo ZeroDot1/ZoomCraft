@@ -9,6 +9,14 @@ Historical entries include the original English commit titles.
 
 ## [Unreleased]
 
+### Changed
+
+- Load the project website scripts as local ES modules and process preview filters in cancellable, yielding batches.
+
+### Fixed
+
+- Defer decoding and loading of below-the-fold app screenshots.
+
 ### Added
 
 - Test real stalled socket writers with bounded receive windows and synthetic high-detail frames.

@@ -44,6 +44,6 @@ assert keys[0] == keys[1]
 print('OK: EN/DE resources, filters, site links, icons, licenses and store images')
 
 demo = (site/'demo-filters.js').read_text()
-demo_filters = json.loads(demo.removeprefix('const demoFilters = ').strip().removesuffix(';'))
+demo_filters = json.loads(demo.removeprefix('export const demoFilters = ').strip().removesuffix(';'))
 assert [(f['id'], f['en'], f['de']) for f in demo_filters] == [tuple(f) for f in filters]
 assert all(f['description'][lang] for f in demo_filters for lang in ('en', 'de'))
