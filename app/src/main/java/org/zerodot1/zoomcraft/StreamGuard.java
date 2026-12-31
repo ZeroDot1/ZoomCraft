@@ -29,7 +29,7 @@ final class StreamGuard implements AutoCloseable {
 
     boolean enter(Socket socket) {
         if (!slots.tryAcquire()) return false;
-        progress.put(socket, new AtomicLong(System.nanoTime()));
+        progress.put(socket, new AtomicLong());
         return true;
     }
 
@@ -38,12 +38,14 @@ final class StreamGuard implements AutoCloseable {
         OutputStream out = socket.getOutputStream();
         return new FilterOutputStream(out) {
             @Override public void write(int value) throws IOException {
-                out.write(value);
                 if (timestamp != null) timestamp.set(System.nanoTime());
+                try { out.write(value); }
+                finally { if (timestamp != null) timestamp.set(0); }
             }
             @Override public void write(byte[] bytes, int offset, int length) throws IOException {
-                out.write(bytes, offset, length);
                 if (timestamp != null) timestamp.set(System.nanoTime());
+                try { out.write(bytes, offset, length); }
+                finally { if (timestamp != null) timestamp.set(0); }
             }
         };
     }
@@ -52,10 +54,12 @@ final class StreamGuard implements AutoCloseable {
         if (progress.remove(socket) != null) slots.release();
     }
 
-    private void check() {
-        long now = System.nanoTime();
+    private void check() { check(System.nanoTime()); }
+
+    void check(long now) {
         progress.forEach((socket, timestamp) -> {
-            if (now - timestamp.get() > STALL_NANOS) {
+            long started = timestamp.get();
+            if (started != 0 && now - started > STALL_NANOS) {
                 try { socket.close(); } catch (IOException ignored) { }
             }
         });

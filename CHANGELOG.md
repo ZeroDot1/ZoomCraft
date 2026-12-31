@@ -11,6 +11,8 @@ Historical entries include the original English commit titles.
 
 ### Fixed
 
+- Disconnect only stalled stream writes, allowing idle frozen images to remain connected.
+
 - Do not report microphone permission denial when permission was granted after the server started.
 
 - Update LAN socket timeouts only before buffered refills while retaining the total request deadline.
