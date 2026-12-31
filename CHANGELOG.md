@@ -11,6 +11,8 @@ Historical entries include the original English commit titles.
 
 ### Added
 
+- Exercise all four LAN sharing modes, reconnects, frozen and slow clients, format changes and shutdown with synthetic streams.
+
 - Add optional reading-window dimming, accessible five-percent adjustment buttons and a direct Android adjustment shortcut.
 - Provide the reading-window controls in English and German in the LAN viewer as well.
 

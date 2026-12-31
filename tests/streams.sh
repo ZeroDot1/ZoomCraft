@@ -35,6 +35,7 @@ for enabled in false true; do
     done
   fi
 done
+python3 tests/stream_matrix.py "$classes" "$dir"
 echo "Stream checks passed"
 if [ "${PLAYERS:-}" = yes ]; then
   for path in audio.wav live.mkv; do
