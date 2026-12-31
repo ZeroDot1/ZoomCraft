@@ -136,6 +136,8 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
     private FrameLayout settingsPage;
     private View settingsBackground;
     private int settingsBackgroundAccessibility;
+    private int settingsBackgroundFocusability;
+    private View settingsPreviousFocus;
     private int lastZoomHapticStep = -1;
     private long lastZoomHapticTime;
     private FrameLayout drawerBackdrop;
@@ -405,9 +407,14 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         if (parent != null) parent.removeView(settingsPage);
         if (settingsBackground != null) {
             settingsBackground.setImportantForAccessibility(settingsBackgroundAccessibility);
+            if (settingsBackground instanceof ViewGroup group)
+                group.setDescendantFocusability(settingsBackgroundFocusability);
             settingsBackground = null;
         }
         settingsPage = null;
+        if (settingsPreviousFocus != null && settingsPreviousFocus.isAttachedToWindow())
+            settingsPreviousFocus.requestFocus();
+        settingsPreviousFocus = null;
         if (service != null) syncUiFromService();
     }
 
@@ -658,6 +665,11 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         ViewGroup content = findViewById(android.R.id.content);
         if (content.getChildCount() > 0) {
             settingsBackground = content.getChildAt(0);
+            settingsPreviousFocus = settingsBackground.findFocus();
+            if (settingsBackground instanceof ViewGroup group) {
+                settingsBackgroundFocusability = group.getDescendantFocusability();
+                group.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+            }
             settingsBackgroundAccessibility = settingsBackground.getImportantForAccessibility();
             settingsBackground.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         }

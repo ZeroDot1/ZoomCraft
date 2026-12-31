@@ -11,6 +11,8 @@ Historical entries include the original English commit titles.
 
 ### Fixed
 
+- Keep keyboard and switch focus inside the Android settings overlay and restore the previous focus on closing.
+
 - Synchronize Android zoom and filter controls when a reading profile is loaded remotely.
 
 - Apply same-origin resource policy and response-hardening headers to audio and mixed streams.
