@@ -1502,6 +1502,9 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
     public void onRemoteControl(String command, String value) {
         if (service == null) return;
         switch (command) {
+            case "profile":
+                syncUiFromService();
+                break;
             case "zoom":
                 float z = service.getZoom();
                 zoomBar.setProgress(Math.round((z - 1f) * 10f));

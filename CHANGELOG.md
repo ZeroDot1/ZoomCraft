@@ -11,6 +11,8 @@ Historical entries include the original English commit titles.
 
 ### Fixed
 
+- Synchronize Android zoom and filter controls when a reading profile is loaded remotely.
+
 - Apply same-origin resource policy and response-hardening headers to audio and mixed streams.
 
 - Preserve buffered WebSocket control frames and reset the socket timeout after upgrading the audio connection.
