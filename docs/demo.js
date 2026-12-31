@@ -44,11 +44,14 @@ function drawLabel() {
   });
 }
 
-function render() {
+function renderZoom() {
   const zoom = Number(size.value);
-  output.drawImage(source, 0, 0);
-  // Enlarge the complete preview inside its scrollable viewport.
   sample.style.width = (zoom * 100) + '%';
+  document.querySelector('output[for="size"]').value = zoom.toFixed(1).replace(/\.0$/, '') + '×';
+}
+
+function renderFilter() {
+  output.drawImage(source, 0, 0);
   const mode = Number(palette.value);
   if (mode !== 0) {
     const frame = output.getImageData(0, 0, width, height);
@@ -113,13 +116,12 @@ function render() {
     }
     output.putImageData(frame, 0, 0);
   }
-  document.querySelector('output[for="size"]').value = zoom.toFixed(1).replace(/\.0$/, '') + '×';
 }
 let pending = false;
 function schedule() {
   if (!pending) {
     pending = true;
-    requestAnimationFrame(() => { pending = false; render(); });
+    requestAnimationFrame(() => { pending = false; renderFilter(); });
   }
 }
 function selectFilter() {
@@ -131,7 +133,8 @@ demoFilters.forEach((filter, index) => {
 });
 palette.remove(0); // Replace the static no-script fallback with the complete list.
 palette.value = '0';
-size.addEventListener('input', schedule);
+size.addEventListener('input', renderZoom);
 palette.addEventListener('change', selectFilter);
 drawLabel();
+renderZoom();
 selectFilter();
