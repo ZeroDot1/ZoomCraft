@@ -9,6 +9,10 @@ Historical entries include the original English commit titles.
 
 ## [Unreleased]
 
+### Fixed
+
+- Retry bounded camera recovery when capture session creation or the initial repeating request fails.
+
 ## [0.0.2.10] - 2026-12-31
 
 ### Fixed

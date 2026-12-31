@@ -306,6 +306,7 @@ final class MagnifierEngine implements AutoCloseable {
                                         } catch (CameraAccessException | RuntimeException e) {
                                             listener.onCameraReady(false);
                                             listener.onStatus("Kamerastart fehlgeschlagen");
+                                            scheduleRecovery(id, generation);
                                         }
                                     }
 
@@ -321,7 +322,9 @@ final class MagnifierEngine implements AutoCloseable {
                                 });
                         camera.createCaptureSession(config);
                     } catch (CameraAccessException | RuntimeException e) {
+                        listener.onCameraReady(false);
                         listener.onStatus("Kamerastart fehlgeschlagen: " + e.getMessage());
+                        scheduleRecovery(id, generation);
                     }
                 }
 
