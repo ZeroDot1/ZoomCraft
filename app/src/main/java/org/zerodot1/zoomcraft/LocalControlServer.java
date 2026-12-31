@@ -220,7 +220,7 @@ final class LocalControlServer implements AutoCloseable {
     }
 
     private void handle(Socket socket) throws IOException {
-        BufferedInputStream in = new BufferedInputStream(socket.getInputStream());
+        RequestInput in = new RequestInput(socket.getInputStream());
         long deadline = System.nanoTime() + 5_000_000_000L;
         ByteArrayOutputStream head = new ByteArrayOutputStream();
         int state = 0;
@@ -426,10 +426,17 @@ final class LocalControlServer implements AutoCloseable {
         finally { streams.leave(socket); }
     }
 
-    private static int readBefore(BufferedInputStream in, Socket socket, long deadline) throws IOException {
+    private static final class RequestInput extends BufferedInputStream {
+        RequestInput(java.io.InputStream input) { super(input); }
+        boolean needsFill() { return pos >= count; }
+    }
+
+    private static int readBefore(RequestInput in, Socket socket, long deadline) throws IOException {
         long remaining = deadline - System.nanoTime();
         if (remaining <= 0) throw new SocketTimeoutException("Request deadline exceeded");
-        socket.setSoTimeout((int) Math.max(1, Math.min(5000, (remaining + 999_999) / 1_000_000)));
+        // Update the socket only before a possible blocking refill, not for each buffered byte.
+        if (in.needsFill())
+            socket.setSoTimeout((int) Math.max(1, Math.min(5000, (remaining + 999_999) / 1_000_000)));
         return in.read();
     }
 

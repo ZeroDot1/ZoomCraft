@@ -11,6 +11,8 @@ Historical entries include the original English commit titles.
 
 ### Fixed
 
+- Update LAN socket timeouts only before buffered refills while retaining the total request deadline.
+
 - Prevent interrupted microphone reads from cancelling a newer start or device selection.
 
 - Deliver typed status events and resolve them through English and German Android resources, including explicit error severity.
