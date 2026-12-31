@@ -560,12 +560,14 @@ final class LocalControlServer implements AutoCloseable {
                 return;
             }
             out.write(("HTTP/1.1 200 OK\r\nContent-Type: video/x-matroska\r\nCache-Control: no-store\r\n"
-                    + "Connection: close\r\n\r\n").getBytes(StandardCharsets.US_ASCII));
+                    + "Cross-Origin-Resource-Policy: same-origin\r\nX-Content-Type-Options: nosniff\r\n"
+                    + "Referrer-Policy: no-referrer\r\nConnection: close\r\n\r\n").getBytes(StandardCharsets.US_ASCII));
             muxSize = jpegSize(first);
             mux = new LiveMatroska(out, muxSize[0], muxSize[1], audioRate);
         } else if (!websocket) {
             out.write(("HTTP/1.1 200 OK\r\nContent-Type: audio/wav\r\nCache-Control: no-store\r\n"
-                    + "Accept-Ranges: none\r\nConnection: close\r\n\r\n").getBytes(StandardCharsets.US_ASCII));
+                    + "Accept-Ranges: none\r\nCross-Origin-Resource-Policy: same-origin\r\n"
+                    + "X-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\nConnection: close\r\n\r\n").getBytes(StandardCharsets.US_ASCII));
             // Unknown RIFF and data lengths for a non-seekable live stream.
             out.write(java.nio.ByteBuffer.allocate(44).order(java.nio.ByteOrder.LITTLE_ENDIAN)
                     .putInt(0x46464952).putInt(-1).putInt(0x45564157).putInt(0x20746d66)

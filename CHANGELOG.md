@@ -11,6 +11,8 @@ Historical entries include the original English commit titles.
 
 ### Fixed
 
+- Apply same-origin resource policy and response-hardening headers to audio and mixed streams.
+
 - Preserve buffered WebSocket control frames and reset the socket timeout after upgrading the audio connection.
 
 - Reject duplicate Host/Origin headers, malformed header names and ambiguous HTTP request framing.

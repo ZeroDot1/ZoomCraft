@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Exercise ambiguous HTTP headers against the synthetic loopback server."""
+import http.client
 import socket
 import sys
 from urllib.parse import urlsplit
@@ -17,3 +18,16 @@ for extra in ("Host: " + host, "Origin: http://" + host + "\r\nOrigin: http://" 
               "Bad Header: value", "Missing-Colon"):
     assert status("Host: " + host + "\r\n" + extra) == b"400", extra
 print("HTTP header validation checks passed")
+
+for path in ("/stream", "/audio.wav", "/live.mkv"):
+    connection = http.client.HTTPConnection(url.hostname, url.port, timeout=5)
+    try:
+        connection.request("GET", path)
+        response = connection.getresponse()
+        assert response.status == 200, (path, response.status)
+        assert response.getheader("Cross-Origin-Resource-Policy") == "same-origin", path
+        assert response.getheader("X-Content-Type-Options") == "nosniff", path
+        assert response.getheader("Referrer-Policy") == "no-referrer", path
+    finally:
+        connection.close()
+print("Stream response policy checks passed")
