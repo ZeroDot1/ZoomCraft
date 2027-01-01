@@ -9,6 +9,10 @@ Historical entries include the original English commit titles.
 
 ## [Unreleased]
 
+### Fixed
+
+- Synchronize LAN fullscreen exit and keyboard focus, and add optional touch-safe auto-hiding controls.
+
 ### Added
 
 - Add English GitHub issue forms for bugs, feature requests, accessibility barriers and documentation feedback. Allow blank issues.

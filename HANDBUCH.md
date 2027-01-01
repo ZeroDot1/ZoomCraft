@@ -108,6 +108,8 @@ Für weitere Geräteprüfungen echte Geräte mit Front-, Rück- und Fixfokuskame
 
 ## Lesefenster und LAN-Verbindung
 
+In der LAN-Weboberfläche öffnet Vollbild die Kameraansicht. Mit „Vollbild beenden“ oder Escape kehrst du zurück. Das automatische Ausblenden ist optional und wird im Browser gespeichert. Mausbewegung, Antippen oder Tab blenden die Bedienelemente wieder ein. Fokussierte Elemente bleiben sichtbar. Ein erster Tap bei ausgeblendeter Steuerung blendet diese nur ein. Ein weiterer Tap kann die Kamera fokussieren. Einstellungen zur Bewegungsreduktion werden berücksichtigt.
+
 Unter den Lesewerkzeugen lässt sich das Lesefenster einschalten. Position und Höhe können über Regler oder die beschrifteten Schritt-Tasten eingestellt werden. Die Abdunklung außerhalb des Fensters ist separat schaltbar. Bei aktivem Lesefenster öffnet „Lesefenster anpassen“ die Einstellungen direkt aus der Lupe. Die Markierungen sind nur eine Anzeigehilfe und erscheinen nicht in gespeicherten Bildern oder Netzwerkstreams.
 
 Der LAN-Browser wiederholt fehlgeschlagene Statusabfragen mit steigenden Abständen bis höchstens 15 Sekunden. Nach sechs Fehlern oder einer endgültigen HTTP-Antwort endet die automatische Wiederholung. „Erneut verbinden“ startet sie neu. Beim Verlassen der Seite werden Abfragen und lokale Tonwiedergabe beendet. Der Browser schaltet das Mikrofon bei einer Wiederverbindung nicht selbst ein.

@@ -463,7 +463,10 @@ el('sharpness').oninput=async()=>{
  clearTimeout(sharpnessTimer);
  sharpnessTimer=setTimeout(async()=>await send('sharpness',el('sharpness').value),100);
 };
+let suppressViewClick=false;
 el('view').addEventListener('click',async event=>{
+ if(suppressViewClick&&event.detail!==0){suppressViewClick=false;return}
+ suppressViewClick=false;
  if(state.frozen||!state.cameraReady)return;
  const image=el('view'), box=image.getBoundingClientRect();
  const scale=Math.min(box.width/image.naturalWidth,box.height/image.naturalHeight);
@@ -483,9 +486,51 @@ el('view').onerror=async()=>{
  viewRetry=setTimeout(async()=>el('view').removeAttribute('src'),1500);
 };
 el('view').onload=async()=>clearTimeout(viewRetry);
-el('full').onclick=async()=>{try{await el('stage').requestFullscreen()}catch{error()}};
-el('exit').onclick=async()=>{try{await document.exitFullscreen()}catch{error()}};
+// Keep controls in the tab order even while visually idle.
+const stage=el('stage'), controls=el('fullscreenControls'), autoHide=el('autoHideControls');
+let controlsTimer, fullscreenActive=false, returnFocus;
+autoHide.checked=(await settingsStore.get('autoHideControls'))===true;
+function revealControls(){
+ clearTimeout(controlsTimer);
+ controls.classList.remove('controls-idle');
+ if(document.fullscreenElement!==stage||!autoHide.checked)return;
+ controlsTimer=setTimeout(()=>{
+  if(!controls.contains(document.activeElement))controls.classList.add('controls-idle');
+ },3000);
+}
+autoHide.addEventListener('change',async()=>{
+ revealControls();
+ await settingsStore.set('autoHideControls',autoHide.checked);
+});
+stage.addEventListener('pointermove',async()=>{if(document.fullscreenElement===stage)revealControls()});
+stage.addEventListener('pointerdown',async event=>{
+ if(document.fullscreenElement!==stage)return;
+ suppressViewClick=event.target===el('view')&&controls.classList.contains('controls-idle');
+ revealControls();
+},true);
+controls.addEventListener('focusin',async()=>revealControls());
+controls.addEventListener('focusout',async()=>revealControls());
+document.addEventListener('fullscreenchange',async()=>{
+ const wasActive=fullscreenActive;
+ fullscreenActive=document.fullscreenElement===stage;
+ revealControls();
+ if(fullscreenActive){stage.focus({preventScroll:true});return}
+ suppressViewClick=false;
+ if(wasActive){(returnFocus?.isConnected?returnFocus:el('full')).focus({preventScroll:true});returnFocus=null}
+});
+document.addEventListener('keydown',async event=>{
+ if(event.key==='Escape'&&document.fullscreenElement===stage){
+  event.preventDefault();
+  try{await document.exitFullscreen()}catch{if(document.fullscreenElement===stage)error()}
+ }else if(document.fullscreenElement===stage)revealControls();
+});
+el('full').onclick=async()=>{
+ returnFocus=el('full');
+ try{await stage.requestFullscreen()}catch{returnFocus=null;error()}
+};
+el('exit').onclick=async()=>{try{if(document.fullscreenElement===stage)await document.exitFullscreen()}catch{error()}};
 window.addEventListener('pagehide',async()=>{
+ clearTimeout(controlsTimer);
  stopPolling();
  clearTimeout(viewRetry);
  el('view').removeAttribute('src');

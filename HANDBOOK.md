@@ -108,6 +108,8 @@ Before release, test real devices with front, back and fixed-focus lenses, a dis
 
 ## Reading window and LAN connection
 
+In the LAN viewer, Full screen opens the camera stage. Use Exit full screen or Escape to return. Auto-hide controls is optional and remembered on this browser. Move the pointer, tap the image or navigate with Tab to reveal the controls. Focused controls remain visible. The first tap on an image with hidden controls only reveals them; a subsequent tap can focus the camera. Reduced-motion preferences are respected.
+
 Enable the reading window in Reading tools. Adjust its position and height with the sliders or labelled step buttons. Dimming outside the window can be switched independently. When enabled, Adjust reading window opens its settings directly from the magnifier. The guides are display aids and do not appear in saved images or network streams.
 
 The LAN viewer retries failed status requests at increasing intervals up to 15 seconds. Automatic retries stop after six failures or a terminal HTTP response. Reconnect starts them again. Leaving the page cancels requests and local audio playback. The browser does not switch the microphone on during reconnection.

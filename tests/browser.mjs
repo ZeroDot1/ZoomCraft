@@ -40,8 +40,8 @@ try{
  const command=async(method,params={})=>await new Promise((resolve,reject)=>{
   const n=++id;pending.set(n,{resolve,reject});socket.send(JSON.stringify({id:n,method,params}));
  });
- const evaluate=async(expression)=>{
-  const result=await command('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});
+ const evaluate=async(expression,userGesture=false)=>{
+  const result=await command('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true,userGesture});
   if(result.exceptionDetails)throw Error(result.exceptionDetails.text+' '+result.exceptionDetails.exception?.description);
   return result.result.value;
  };
@@ -83,6 +83,51 @@ try{
   }
  }
  assert.equal(await evaluate("document.querySelector('#filter').options.length"),22);
+
+ // Native fullscreen, keyboard focus, touch reveal and reduced motion.
+ await command('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+ const clickButton=async selector=>{
+  const point=await evaluate(`(()=>{const node=document.querySelector('${selector}');node.scrollIntoView({block:'center'});const r=node.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);
+  await command('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',clickCount:1,...point});
+  await command('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',clickCount:1,...point});
+ };
+ await clickButton('#full');
+ for(let i=0;i<30&&!(await evaluate("document.fullscreenElement?.id==='stage'"));i++)await delay(100);
+ assert.equal(await evaluate("document.fullscreenElement?.id"),'stage','enter fullscreen');
+ await evaluate("document.querySelector('#autoHideControls').checked=true;document.querySelector('#autoHideControls').dispatchEvent(new Event('change'));document.querySelector('#stage').focus()");
+ await delay(3300);
+ assert.equal(await evaluate("getComputedStyle(document.querySelector('#fullscreenControls')).opacity"),'0');
+ await evaluate("document.querySelector('#exit').focus()");
+ assert.equal(await evaluate("getComputedStyle(document.querySelector('#fullscreenControls')).opacity"),'1','focused controls remain visible');
+ assert.equal(await evaluate("parseFloat(getComputedStyle(document.querySelector('#fullscreenControls')).transitionDuration)"),0);
+ await evaluate("document.querySelector('#stage').focus()");
+ await delay(3300);
+ await evaluate(`(()=>{
+  const view=document.querySelector('#view');
+  window.__focusRequests=0;window.__nativeFetch=window.fetch;
+  window.fetch=(url,options)=>{
+   if(url==='/control'&&options?.body?.has('focus'))window.__focusRequests++;
+   return window.__nativeFetch(url,options);
+  };
+  view.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'touch'}));
+  view.dispatchEvent(new MouseEvent('click',{bubbles:true,detail:1,clientX:10,clientY:10}));
+ })()`);
+ assert.equal(await evaluate("window.__focusRequests"),0,'revealing controls must not focus the camera');
+ assert.equal(await evaluate("getComputedStyle(document.querySelector('#fullscreenControls')).opacity"),'1');
+ await evaluate("document.querySelector('#stage').dispatchEvent(new PointerEvent('pointermove',{bubbles:true}))");
+ assert.equal(await evaluate("getComputedStyle(document.querySelector('#fullscreenControls')).opacity"),'1','pointer movement reveals controls');
+ await evaluate("window.fetch=window.__nativeFetch;document.querySelector('#autoHideControls').checked=false;document.querySelector('#autoHideControls').dispatchEvent(new Event('change'));document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))");
+ for(let i=0;i<30&&await evaluate("!!document.fullscreenElement");i++)await delay(100);
+ assert.equal(await evaluate("!!document.fullscreenElement"),false,'Escape exits fullscreen');
+ for(let i=0;i<30&&!(await evaluate("document.activeElement?.id==='full'"));i++)await delay(100);
+ assert.equal(await evaluate("document.activeElement?.id"),'full','restore focus');
+ await clickButton('#full');
+ for(let i=0;i<30&&!(await evaluate("!!document.fullscreenElement"));i++)await delay(100);
+ await evaluate("document.querySelector('#exit').click()");
+ for(let i=0;i<30&&await evaluate("!!document.fullscreenElement");i++)await delay(100);
+ assert.equal(await evaluate("!!document.fullscreenElement"),false,'exit button');
+ await command('Emulation.setEmulatedMedia',{features:[]});
+
  // A failed state request must not reset the local frozen-image viewport.
  await evaluate("document.querySelector('#freeze').click()");
  for(let i=0;i<30&&!(await evaluate("document.querySelector('#freeze').getAttribute('aria-pressed')==='true'"));i++)await delay(100);
