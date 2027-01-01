@@ -11,6 +11,8 @@ Historical entries include the original English commit titles.
 
 ### Changed
 
+- Prioritize field-report images, serve responsive supermarket screenshots, and reduce noncritical navigation and gallery request priority across both website languages.
+- Limit generated website Tailwind utilities to the classes used by the pages, removing unused filter properties from the render-blocking stylesheet.
 - Serve responsive WebP gallery screenshots on the English and German homepages while retaining full-resolution image links.
 
 ### Fixed

@@ -16,3 +16,11 @@ for language in ("en", "de"):
                  "-strip", "-quality", "88", str(root / f"{stem}-{width}.webp")],
                 check=True,
             )
+
+# The field report uses a wider image than the gallery cards.
+for width in (360, 512):
+    subprocess.run(
+        ["magick", str(root / "supermarket.jpg"), "-resize", f"{width}x",
+         "-strip", "-quality", "88", str(root / f"supermarket-{width}.webp")],
+        check=True,
+    )

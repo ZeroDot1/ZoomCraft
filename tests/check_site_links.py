@@ -17,6 +17,12 @@ class Page(HTMLParser):
         for key in ('href', 'src'):
             if key in a:
                 self.links.append(a[key])
+        if 'srcset' in a:
+            assert a.get('sizes'), 'Responsive images need a sizes hint'
+            for candidate in a['srcset'].split(','):
+                path, width = candidate.strip().split()
+                assert width.endswith('w') and width[:-1].isdigit(), candidate
+                self.links.append(path)
 pages = {}
 for path in root.glob('*.html'):
     page = Page()
