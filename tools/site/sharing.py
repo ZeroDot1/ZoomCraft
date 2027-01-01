@@ -30,6 +30,7 @@ for path in sorted(root.glob("*.html")):
         whatsapp = "https://wa.me/?" + urlencode({"text": full})
         linkedin = "https://www.linkedin.com/sharing/share-offsite/?" + urlencode({"url": url})
         facebook = "https://www.facebook.com/sharer/sharer.php?" + urlencode({"u": url})
+        telegram = "https://t.me/share/url?" + urlencode({"url": url, "text": message})
         def icon(name):
             return f'<img src="social-icons/{name}.svg" width="20" height="20" alt="">'
         def link(name, label, href, copy=False):
@@ -45,6 +46,7 @@ for path in sorted(root.glob("*.html")):
 {link("bluesky", "Bluesky", bluesky)}
 {link("x", "X", x)}
 {link("whatsapp", "WhatsApp", whatsapp)}
+{link("telegram", "Telegram", telegram)}
 {link("facebook", "Facebook", facebook, True)}
 {link("instagram", "Instagram", "https://www.instagram.com/", True)}
 <button class="share-button" type="button" data-share-signal>{icon("signal")}Signal</button>
