@@ -183,3 +183,5 @@ Update shared navigation with `python3 tools/site/navigation.py`. The Pages work
 ## Search and publication
 
 The Pages workflow runs `python3 tests/check_seo.py`. The sitemap is at https://zerodot1.github.io/ZoomCraft/sitemap.xml. After verifying ownership in Google Search Console and Bing Webmaster Tools, I can submit it there. The project-level robots.txt does not control domain-wide crawling. The optional llms.txt provides a summary for language models and does not guarantee inclusion or recommendations.
+
+The camera noise reduction setting defaults to a low-latency mode when supported. Off and high quality are requested only when advertised; unsupported choices fall back to an available low-latency mode or the camera template. High quality can increase latency. The sharp text filter adapts its strength to scene brightness by default. Disable lighting adaptation to use the exact slider value. These settings are available in the LAN viewer as well.

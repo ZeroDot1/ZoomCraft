@@ -156,4 +156,9 @@
     <string name="guide_white">White</string>
     <string name="guide_lime">Lime</string>
     <string name="guide_yellow">Yellow</string>
+    <string name="noise_reduction">Camera noise reduction</string>
+    <string name="noise_auto">Automatic (low latency)</string>
+    <string name="noise_off">Off if supported</string>
+    <string name="noise_quality">High quality if supported</string>
+    <string name="automatic_sharpness">Adapt sharp text filter to lighting</string>
 </resources>

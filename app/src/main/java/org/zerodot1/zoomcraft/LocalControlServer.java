@@ -492,6 +492,8 @@ final class LocalControlServer implements AutoCloseable {
         }
         if (command.equals("filter")) return allowedFilter(value);
         if (command.equals("profile")) return value.equals("book") || value.equals("invoice") || value.equals("label");
+        if (command.equals("automaticSharpness")) return value.equals("true") || value.equals("false");
+        if (command.equals("noisePreference")) return value.matches("[012]");
         if (command.equals("contrast")) return value.equals("true") || value.equals("false");
         if (command.equals("sharpness")) return value.matches("(?:[0-2](?:\\.[0-9])?|3(?:\\.0)?)");
         if (command.equals("cameraId")) return cameraIds.contains(value);

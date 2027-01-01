@@ -58,6 +58,7 @@ final class GpuRenderer implements AutoCloseable {
         uniform vec2 uTexel;
         uniform vec2 uContrast;
         uniform float uSharpness;
+        uniform float uNoiseFloor;
         varying vec2 vTex;
 
         float lum(vec3 c) {
@@ -133,7 +134,9 @@ final class GpuRenderer implements AutoCloseable {
             } else if (uFilter == 16) {
                 vec3 avg = (sampleAt(vec2(1.,0.)) + sampleAt(vec2(-1.,0.))
                         + sampleAt(vec2(0.,1.)) + sampleAt(vec2(0.,-1.))) * 0.25;
-                outC = clamp(c + clamp((c - avg) * uSharpness, -0.15, 0.15), 0.0, 1.0);
+                vec3 delta = c - avg;
+                delta = sign(delta) * max(abs(delta) - vec3(uNoiseFloor), vec3(0.0));
+                outC = clamp(c + clamp(delta * uSharpness, -0.15, 0.15), 0.0, 1.0);
             } else if (uFilter == 17) {
                 outC = vec3(1.0 - smoothstep(0.15, 0.85, l));
             } else if (uFilter == 10 || uFilter == 12) {
@@ -192,9 +195,12 @@ final class GpuRenderer implements AutoCloseable {
     private int uTexLoc;
     private int uFilterLoc;
     private int uTexelLoc;
-    private int uContrastLoc, uSharpnessLoc;
+    private int uContrastLoc, uSharpnessLoc, uNoiseFloorLoc;
     private volatile boolean autoContrast;
     private volatile float sharpness = 1.5f;
+    private volatile boolean automaticSharpness = true;
+    // Accessed only on the GL thread.
+    private float sceneLuminance = Float.NaN;
     private volatile float contrastLow, contrastHigh = 1;
     private int analysisFramebuffer, analysisTexture;
     private final ByteBuffer analysisPixels = ByteBuffer.allocateDirect(32 * 18 * 4);
@@ -329,7 +335,11 @@ final class GpuRenderer implements AutoCloseable {
         if (w > 0 && h > 0) {
             cameraW = w;
             cameraH = h;
-            glHandler.post(() -> metrics.cameraSize(w, h));
+            glHandler.post(() -> {
+                metrics.cameraSize(w, h);
+                sceneLuminance = Float.NaN;
+                lastAnalysis = 0;
+            });
             reducedStreamSize = false;
             SurfaceTexture texture = cameraTexture;
             if (texture != null) texture.setDefaultBufferSize(w, h);
@@ -350,6 +360,11 @@ final class GpuRenderer implements AutoCloseable {
     }
 
     void setLightingWarnings(boolean enabled) { lightingWarnings = enabled; }
+
+    void setAutomaticSharpness(boolean enabled) {
+        automaticSharpness = enabled;
+        if (!closed && frozen) requestRender();
+    }
 
     void setSharpness(float value) {
         sharpness = Math.max(0, Math.min(3, value));
@@ -505,6 +520,7 @@ final class GpuRenderer implements AutoCloseable {
         uTexelLoc = GLES20.glGetUniformLocation(program, "uTexel");
         uContrastLoc = GLES20.glGetUniformLocation(program, "uContrast");
         uSharpnessLoc = GLES20.glGetUniformLocation(program, "uSharpness");
+        uNoiseFloorLoc = GLES20.glGetUniformLocation(program, "uNoiseFloor");
 
         int[] tex = new int[1];
         GLES20.glGenTextures(1, tex, 0);
@@ -590,7 +606,8 @@ final class GpuRenderer implements AutoCloseable {
         }
         cameraTexture.getTransformMatrix(texMatrix);
         long analysisTime = android.os.SystemClock.elapsedRealtime();
-        if ((autoContrast || lightingWarnings) && !frozen && analysisTime - lastAnalysis >= 1500) {
+        if ((autoContrast || lightingWarnings || (automaticSharpness && filterOrdinal == 16))
+                && !frozen && analysisTime - lastAnalysis >= 1500) {
             lastAnalysis = analysisTime;
             analyseContrast();
         }
@@ -716,6 +733,10 @@ final class GpuRenderer implements AutoCloseable {
             samples++;
         }
         if (samples == 0) return;
+        int weighted = 0;
+        for (int i = 0; i < histogram.length; i++) weighted += i * histogram[i];
+        float mean = weighted / (255f * samples);
+        sceneLuminance = Float.isNaN(sceneLuminance) ? mean : sceneLuminance + .35f * (mean - sceneLuminance);
         int dark = 0, bright = 0;
         for (int i = 0; i < 24; i++) dark += histogram[i];
         for (int i = 246; i < 256; i++) bright += histogram[i];
@@ -822,7 +843,8 @@ final class GpuRenderer implements AutoCloseable {
         GLES20.glUniform1i(uFilterLoc, analysing ? 0 : filterOrdinal);
         GLES20.glUniform2f(uContrastLoc, autoContrast && !analysing ? contrastLow : 0f,
                 autoContrast && !analysing ? contrastHigh : 0f);
-        GLES20.glUniform1f(uSharpnessLoc, sharpness);
+        GLES20.glUniform1f(uSharpnessLoc, ImageTuning.sharpness(sharpness, sceneLuminance, automaticSharpness));
+        GLES20.glUniform1f(uNoiseFloorLoc, ImageTuning.noiseFloor(sceneLuminance, automaticSharpness));
         GLES20.glUniform2f(uTexelLoc, 1f / cameraW, 1f / cameraH);
 
         quadBuffer.position(0);

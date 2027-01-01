@@ -183,3 +183,5 @@ Die gemeinsame Navigation wird über `python3 tools/site/navigation.py` aktualis
 ## Suchmaschinen und Veröffentlichung
 
 Die Pages-Prüfung führt `python3 tests/check_seo.py` aus. Die Sitemap liegt unter https://zerodot1.github.io/ZoomCraft/sitemap.xml. Ich kann sie nach Verifizierung der Website in Google Search Console und Bing Webmaster Tools einreichen. Die robots.txt im Projektordner steuert keine Domain-weiten Crawling-Regeln. Die Datei llms.txt bietet eine optionale Übersicht für Sprachmodelle und garantiert keine Aufnahme oder Empfehlung.
+
+Die Rauschminderung der Kamera verwendet standardmäßig einen unterstützten Modus mit geringer Latenz. Aus und hohe Qualität werden nur bei Unterstützung angefordert. Sonst wird ein verfügbarer schneller Modus oder die Kameravorlage verwendet. Hohe Qualität kann die Latenz erhöhen. Der Schärfefilter passt seine Stärke standardmäßig an die Helligkeit an. Schalte die Anpassung aus, um den eingestellten Reglerwert unverändert zu verwenden. Die Einstellungen sind auch in der LAN-Oberfläche verfügbar.

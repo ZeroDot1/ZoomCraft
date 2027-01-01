@@ -25,6 +25,8 @@ Historical entries include the original English commit titles.
 
 ### Added
 
+- Add supported Camera2 noise-reduction preferences and lighting-adaptive sharp-text filtering with a manual override in the app and LAN viewer.
+
 - Document the tested Obtainium installation and update steps in English and German.
 
 - Add bilingual, local-icon sharing controls for Bluesky, X, WhatsApp, Signal, Mastodon, LinkedIn and Spoutible, with copy and manual fallbacks.

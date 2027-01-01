@@ -379,6 +379,8 @@ function show(s){
  el('factor').value=el('zoom').value+'×';
  el('cameraId').disabled=el('focus').disabled=!!s.frozen;
  el('loadProfile').disabled=!!s.frozen;
+ if(s.automaticSharpness!=null)el('automaticSharpness').checked=s.automaticSharpness;
+ if(s.noisePreference!=null&&document.activeElement!==el('noisePreference'))el('noisePreference').value=String(s.noisePreference);
  if(s.autoContrast!=null)el('contrast').checked=s.autoContrast;
  if(s.sharpness!=null&&document.activeElement!==el('sharpness'))el('sharpness').value=s.sharpness;
  el('zoomName').textContent=s.frozen?tr('Still image zoom','Standbild vergrößern'):'Zoom';
@@ -457,6 +459,8 @@ for(const id of ['filter','cameraId','layout'])el(id).onchange=async e=>await se
 for(const id of ['torch','mic','freeze'])el(id).onclick=async()=>await send(id,!state[id==='freeze'?'frozen':id==='mic'?'micRequested':id]);
 el('focus').onclick=async()=>await send('focus','center');
 el('loadProfile').onclick=async()=>await send('profile',el('profile').value);
+el('automaticSharpness').onchange=async()=>await send('automaticSharpness',el('automaticSharpness').checked);
+el('noisePreference').onchange=async()=>await send('noisePreference',el('noisePreference').value);
 el('contrast').onchange=async()=>await send('contrast',el('contrast').checked);
 let sharpnessTimer;
 el('sharpness').oninput=async()=>{

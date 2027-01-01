@@ -156,4 +156,9 @@
     <string name="guide_white">Weiß</string>
     <string name="guide_lime">Limettengrün</string>
     <string name="guide_yellow">Gelb</string>
+    <string name="noise_reduction">Rauschminderung der Kamera</string>
+    <string name="noise_auto">Automatisch (geringe Latenz)</string>
+    <string name="noise_off">Aus, falls unterstützt</string>
+    <string name="noise_quality">Hohe Qualität, falls unterstützt</string>
+    <string name="automatic_sharpness">Schärfefilter an Beleuchtung anpassen</string>
 </resources>

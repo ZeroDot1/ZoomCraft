@@ -224,6 +224,8 @@ public final class ZoomCraftService extends Service {
         sharpness = prefs.getFloat("sharpness", 1.5f);
         engine.setAutoContrast(autoContrast);
         engine.setSharpness(sharpness);
+        engine.setAutomaticSharpness(prefs.getBoolean("automatic_sharpness", true));
+        engine.setNoisePreference(prefs.getInt("noise_preference", ImageTuning.AUTO));
         engine.setLightingWarnings(prefs.getBoolean("lighting_warnings", true));
         engine.setRotationOffset(rotationOffset);
         engine.setMirrorX(mirrorX);
@@ -340,6 +342,17 @@ public final class ZoomCraftService extends Service {
         sharpness = Math.max(0, Math.min(3, value));
         prefs.edit().putFloat("sharpness", sharpness).apply();
         if (engine != null) engine.setSharpness(sharpness);
+    }
+    boolean automaticSharpness() { return prefs.getBoolean("automatic_sharpness", true); }
+    void setAutomaticSharpness(boolean enabled) {
+        prefs.edit().putBoolean("automatic_sharpness", enabled).apply();
+        if (engine != null) engine.setAutomaticSharpness(enabled);
+    }
+    int noisePreference() { return prefs.getInt("noise_preference", ImageTuning.AUTO); }
+    void setNoisePreference(int value) {
+        int bounded = Math.max(ImageTuning.AUTO, Math.min(ImageTuning.QUALITY, value));
+        prefs.edit().putInt("noise_preference", bounded).apply();
+        if (engine != null) engine.setNoisePreference(bounded);
     }
     boolean lightingWarnings() { return prefs.getBoolean("lighting_warnings", true); }
     void setLightingWarnings(boolean enabled) {
@@ -508,13 +521,13 @@ public final class ZoomCraftService extends Service {
                     microphoneReady, current != null && current.hasAudio(), current == null ? 16000 : current.getAudioRate(), current != null && current.allowsMic());
         }
         return String.format(Locale.ROOT,
-                "{\"cameraId\":%s,\"zoom\":%.1f,\"filter\":%s,\"frozen\":%b,\"torch\":%b,\"video\":%b,\"cameraReady\":%b,\"mic\":%b,\"micRequested\":%b,\"audioRate\":%d,\"allowed\":%b,\"layout\":%d,\"mirror\":%b,\"autoContrast\":%b,\"sharpness\":%.1f}",
+                "{\"cameraId\":%s,\"zoom\":%.1f,\"filter\":%s,\"frozen\":%b,\"torch\":%b,\"video\":%b,\"cameraReady\":%b,\"mic\":%b,\"micRequested\":%b,\"audioRate\":%d,\"allowed\":%b,\"layout\":%d,\"mirror\":%b,\"autoContrast\":%b,\"sharpness\":%.1f,\"automaticSharpness\":%b,\"noisePreference\":%d}",
                 LocalControlServer.jsonString(selectedCamera == null ? "" : selectedCamera),
                 zoom,
                 LocalControlServer.jsonString(filter.name()),
                 frozen,
                 torch, current != null && current.isVideoEnabled(), cameraReady,
-                microphoneReady, current != null && current.hasAudio(), current == null ? 16000 : current.getAudioRate(), current != null && current.allowsMic(), layoutMode, mirrorX, autoContrast, sharpness);
+                microphoneReady, current != null && current.hasAudio(), current == null ? 16000 : current.getAudioRate(), current != null && current.allowsMic(), layoutMode, mirrorX, autoContrast, sharpness, automaticSharpness(), noisePreference());
     }
 
     private void handleRemoteCommand(String command, String value) {
@@ -524,6 +537,12 @@ public final class ZoomCraftService extends Service {
                 break;
             case "contrast":
                 setAutoContrast(Boolean.parseBoolean(value));
+                break;
+            case "automaticSharpness":
+                setAutomaticSharpness(Boolean.parseBoolean(value));
+                break;
+            case "noisePreference":
+                setNoisePreference(Integer.parseInt(value));
                 break;
             case "sharpness":
                 setSharpness(Float.parseFloat(value));

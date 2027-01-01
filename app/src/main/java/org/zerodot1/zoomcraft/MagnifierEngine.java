@@ -72,6 +72,8 @@ final class MagnifierEngine implements AutoCloseable {
     private int recoveryAttempts;
     private float zoom = 1f;
     private boolean torch;
+    private int noisePreference = ImageTuning.AUTO;
+    private boolean noiseModeRejected;
     private final Runnable requestUpdate;
     private volatile boolean closed;
     private volatile Consumer<byte[]> audioSink;
@@ -233,6 +235,7 @@ final class MagnifierEngine implements AutoCloseable {
         int generation = ++cameraGeneration;
         listener.onCameraReady(false);
         releaseCamera();
+        noiseModeRejected = false;
         try {
             int physicalSep = id.indexOf('#');
             String requestedCameraId = physicalSep < 0 ? id : id.substring(0, physicalSep);
@@ -435,6 +438,13 @@ final class MagnifierEngine implements AutoCloseable {
     private void updateRequest() throws CameraAccessException {
         if (device == null || session == null || request == null) return;
         CameraCharacteristics c = cameras.getCameraCharacteristics(currentId);
+        int noiseMode = ImageTuning.noiseMode(noisePreference, c.get(
+                CameraCharacteristics.NOISE_REDUCTION_AVAILABLE_NOISE_REDUCTION_MODES));
+        if (noiseMode >= 0 && !noiseModeRejected) {
+            request.set(CaptureRequest.NOISE_REDUCTION_MODE, noiseMode);
+        } else {
+            request.set(CaptureRequest.NOISE_REDUCTION_MODE, null);
+        }
         Range<Float> zoomRange = c.get(CameraCharacteristics.CONTROL_ZOOM_RATIO_RANGE);
         if (zoomRange != null) {
             float z = Math.max(zoomRange.getLower(), Math.min(zoom, zoomRange.getUpper()));
@@ -457,7 +467,15 @@ final class MagnifierEngine implements AutoCloseable {
         Boolean flash = c.get(CameraCharacteristics.FLASH_INFO_AVAILABLE);
         request.set(CaptureRequest.FLASH_MODE,
                 torch && Boolean.TRUE.equals(flash) ? CaptureRequest.FLASH_MODE_TORCH : CaptureRequest.FLASH_MODE_OFF);
-        session.setRepeatingRequest(request.build(), null, cameraHandler);
+        try {
+            session.setRepeatingRequest(request.build(), null, cameraHandler);
+        } catch (IllegalArgumentException e) {
+            if (noiseMode < 0 || noiseModeRejected) throw e;
+            // Some devices reject advertised modes in a particular stream configuration.
+            noiseModeRejected = true;
+            request.set(CaptureRequest.NOISE_REDUCTION_MODE, null);
+            session.setRepeatingRequest(request.build(), null, cameraHandler);
+        }
     }
 
     void setZoom(float z) {
@@ -572,6 +590,19 @@ final class MagnifierEngine implements AutoCloseable {
         gpu.setFilter(value.ordinal());
     }
 
+    void setNoisePreference(int value) {
+        if (closed) return;
+        cameraHandler.post(() -> {
+            noisePreference = Math.max(ImageTuning.AUTO, Math.min(ImageTuning.QUALITY, value));
+            noiseModeRejected = false;
+            try { updateRequest(); }
+            catch (CameraAccessException | RuntimeException e) {
+                listener.onStatus(AppStatus.of(AppStatus.Code.CAMERA_CONTROL_FAILED));
+            }
+        });
+    }
+
+    void setAutomaticSharpness(boolean enabled) { gpu.setAutomaticSharpness(enabled); }
     void setAutoContrast(boolean enabled) { gpu.setAutoContrast(enabled); }
     void setSharpness(float value) { gpu.setSharpness(value); }
     void setLightingWarnings(boolean enabled) { gpu.setLightingWarnings(enabled); }

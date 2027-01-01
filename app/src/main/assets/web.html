@@ -62,6 +62,13 @@
 <input id="size" type="range" min="100" max="250" step="any" value="100"></section>
 <details id="readingTools" tabindex="-1"><summary data-de="Lesewerkzeuge">Reading tools</summary>
 <label><input id="contrast" type="checkbox" class="check"> <span data-de="Automatischer Kontrast">Automatic contrast</span></label>
+<label for="noisePreference" data-de="Rauschminderung der Kamera">Camera noise reduction</label>
+<select id="noisePreference">
+<option value="0" data-de="Automatisch (geringe Latenz)">Automatic (low latency)</option>
+<option value="1" data-de="Aus, falls unterstützt">Off if supported</option>
+<option value="2" data-de="Hohe Qualität, falls unterstützt">High quality if supported</option>
+</select>
+<label><input id="automaticSharpness" type="checkbox" class="check"> <span data-de="Schärfefilter an Beleuchtung anpassen">Adapt sharp text filter to lighting</span></label>
 <label for="sharpness" data-de="Stärke des Schärfefilters">Sharp text filter strength</label>
 <input id="sharpness" type="range" min="0" max="3" step=".1" value="1.5">
 <label><input id="guideEnabled" type="checkbox" class="check"> <span data-de="Lesefenster">Reading window</span></label>

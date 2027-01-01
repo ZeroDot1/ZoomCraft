@@ -639,6 +639,28 @@ public final class MainActivity extends Activity implements ZoomCraftService.UiC
         remember.setOnCheckedChangeListener((button, checked) ->
                 getPreferences(MODE_PRIVATE).edit().putBoolean("remember_position", checked).apply());
         panel.addView(remember);
+        TextView noiseTitle = text(getString(R.string.noise_reduction), 16);
+        panel.addView(noiseTitle);
+        Spinner noise = new Spinner(this);
+        noise.setContentDescription(getString(R.string.noise_reduction));
+        noise.setAdapter(adapter(java.util.Arrays.asList(getString(R.string.noise_auto),
+                getString(R.string.noise_off), getString(R.string.noise_quality))));
+        noise.setSelection(service == null ? ImageTuning.AUTO : service.noisePreference());
+        noise.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            @Override public void onNothingSelected(android.widget.AdapterView<?> parent) { }
+            @Override public void onItemSelected(android.widget.AdapterView<?> parent, android.view.View view, int position, long id) {
+                if (service != null && service.noisePreference() != position) service.setNoisePreference(position);
+            }
+        });
+        panel.addView(noise);
+        android.widget.CheckBox adaptive = new android.widget.CheckBox(this);
+        adaptive.setText(R.string.automatic_sharpness);
+        adaptive.setTextColor(TEXT_WHITE);
+        adaptive.setChecked(service == null || service.automaticSharpness());
+        adaptive.setOnCheckedChangeListener((button, checked) -> {
+            if (service != null) service.setAutomaticSharpness(checked);
+        });
+        panel.addView(adaptive);
         TextView sharpnessTitle = text(getString(R.string.sharpness), 16);
         panel.addView(sharpnessTitle);
         SeekBar sharpnessSlider = new SeekBar(this);
