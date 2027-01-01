@@ -17,6 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg"><link rel="stylesheet" href="site.css">
 <script type="module" src="navigation.js" fetchpriority="low"></script>
+<script type="module" src="sharing.js" fetchpriority="low"></script>
 <meta property="og:title" content="Technische Daten · ZoomCraft">
 <meta property="og:description" content="Technische Daten · ZoomCraft — Kostenlose Android-Lupe für Menschen mit Sehbehinderung. Anleitungen, Praxisbeispiele und technische Informationen.">
 <meta name="twitter:title" content="Technische Daten · ZoomCraft">
@@ -34,7 +35,22 @@
 <a class="donate-link" href="https://www.amazon.de/hz/wishlist/ls/WRMQJT0MKFEL/">Spenden</a>
 <details class="mobile-nav"><summary>Menü</summary><nav aria-label="Menü"><a href="de.html">Start</a><a href="anleitung.html">Anleitung</a><a href="installation.html">Installation</a><a href="filter.html">Filter</a><a href="grossbild.html">Großbild</a><a href="supermarkt.html">Praxisbericht</a><a href="technik.html" aria-current="page">Technik</a><a href="bauen.html">Bauen</a><a href="vergleich.html">Vergleich</a><a href="projekt.html">Projekt</a></nav></details>
 </div></header>
-<main id="main" class="page-content">
+<section class="share-bar" aria-label="Seite teilen" data-share-text="ZoomCraft · Technische Details zu ZoomCraft #Barrierefreiheit #Android" data-share-url="https://zerodot1.github.io/ZoomCraft/technik.html">
+<div class="share-inner"><h2>Seite teilen</h2><div class="share-actions">
+<a class="share-button" href="https://bsky.app/intent/compose?text=ZoomCraft+%C2%B7+Technische+Details+zu+ZoomCraft+%23Barrierefreiheit+%23Android+https%3A%2F%2Fzerodot1.github.io%2FZoomCraft%2Ftechnik.html" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><img src="social-icons/bluesky.svg" width="20" height="20" alt="">Bluesky</a>
+<a class="share-button" href="https://twitter.com/intent/tweet?text=ZoomCraft+%C2%B7+Technische+Details+zu+ZoomCraft+%23Barrierefreiheit+%23Android&amp;url=https%3A%2F%2Fzerodot1.github.io%2FZoomCraft%2Ftechnik.html" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><img src="social-icons/x.svg" width="20" height="20" alt="">X</a>
+<a class="share-button" href="https://wa.me/?text=ZoomCraft+%C2%B7+Technische+Details+zu+ZoomCraft+%23Barrierefreiheit+%23Android+https%3A%2F%2Fzerodot1.github.io%2FZoomCraft%2Ftechnik.html" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><img src="social-icons/whatsapp.svg" width="20" height="20" alt="">WhatsApp</a>
+<button class="share-button" type="button" data-share-signal><img src="social-icons/signal.svg" width="20" height="20" alt="">Signal</button>
+<details class="share-mastodon"><summary class="share-button"><img src="social-icons/mastodon.svg" width="20" height="20" alt="">Mastodon</summary>
+<label>Mastodon-Server (z. B. mastodon.social)<input type="text" inputmode="url" autocomplete="off" placeholder="mastodon.social" data-mastodon-host></label>
+<a class="share-button" data-mastodon-link target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" hidden>In Mastodon öffnen</a></details>
+<a class="share-button" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fzerodot1.github.io%2FZoomCraft%2Ftechnik.html" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" data-share-copy><img src="social-icons/linkedin.svg" width="20" height="20" alt="">LinkedIn</a>
+<a class="share-button" href="https://spoutible.com/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" data-share-copy><img src="social-icons/spoutible.svg" width="20" height="20" alt="">Spoutible</a>
+<button class="share-button" type="button" data-share-copy><img src="social-icons/copy.svg" width="20" height="20" alt="">Text und Link kopieren</button>
+</div><p class="share-hint">Bei LinkedIn und Spoutible wird der Text zum Einfügen kopiert. Signal öffnet die Teilen-Auswahl, sofern verfügbar.</p><p class="share-status" role="status" aria-live="polite"></p>
+<details class="share-fallback" hidden><summary>Text zum Kopieren</summary><textarea readonly aria-label="Text zum Kopieren">ZoomCraft · Technische Details zu ZoomCraft #Barrierefreiheit #Android https://zerodot1.github.io/ZoomCraft/technik.html</textarea></details>
+<noscript><label>Text zum Kopieren<textarea readonly>ZoomCraft · Technische Details zu ZoomCraft #Barrierefreiheit #Android https://zerodot1.github.io/ZoomCraft/technik.html</textarea></label></noscript>
+</div></section><main id="main" class="page-content">
 <section class="reading-story"><h1>Sicherheit und Mindestversion Android 17</h1><p>ZoomCraft setzt bewusst Android 17 oder neuer voraus. Ich bin ZeroDot1 und arbeite als Sicherheitsforscher. Ich habe diese Mindestversion gewählt, um Risiken älterer Android-Versionen und ihrer Sicherheitsgrenzen zu reduzieren. Das ist besonders wichtig, weil der optionale LAN-Server Kamera- und Mikrofonsteuerung für andere Geräte bereitstellt.</p><p class="warning">Die Mindestversion garantiert keine Sicherheit. Installiere aktuelle Sicherheitsupdates und nutze ein vertrauenswürdiges privates Netz. Der LAN-Dienst verwendet unverschlüsseltes HTTP und WebSocket ohne Anmeldung. Alle im selben Netz können auf freigegebene Quellen und Steuerungen zugreifen. Stoppe den Server nach der Nutzung und leite den Port niemals ins Internet weiter.</p></section>
 <section id="specs" class="split grid grid-cols-1 lg:grid-cols-[2fr_3fr]">
 <div><h2>Technische Daten</h2>

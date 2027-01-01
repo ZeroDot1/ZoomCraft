@@ -70,6 +70,21 @@ try{
  }
  assert.equal(await evaluate("document.querySelector('#palette').options.length"),22);
  for(let i=0;i<100&&!(await evaluate("document.readyState==='complete'"));i++)await delay(50);
+ const checkSharing=async language=>{
+  const result=await evaluate(`(()=>{
+   const bar=document.querySelector('.share-bar'), host=bar.querySelector('[data-mastodon-host]');
+   const link=bar.querySelector('[data-mastodon-link]');
+   host.value='mastodon.social';host.dispatchEvent(new Event('input'));
+   const valid=!link.hidden&&new URL(link.href).searchParams.get('text')===bar.dataset.shareText+' '+bar.dataset.shareUrl;
+   host.value='javascript:alert(1)';host.dispatchEvent(new Event('input'));
+   return {valid,invalid:link.hidden&&!link.hasAttribute('href'),text:bar.dataset.shareText,
+    url:bar.dataset.shareUrl,icons:bar.querySelectorAll('img').length};
+  })()`);
+  assert.ok(result.valid&&result.invalid&&result.icons===8);
+  assert.ok(result.text.length<=100&&result.text.includes('#Android'));
+  assert.equal(result.url,language==='de'?'https://zerodot1.github.io/ZoomCraft/de.html':'https://zerodot1.github.io/ZoomCraft/');
+ };
+ await checkSharing('en');
  await evaluate("document.querySelector('.mobile-nav').open=true;document.querySelector('.mobile-nav a[href=\"guide.html\"]').focus()");
  for(let i=0;i<60&&!requests.includes('/guide.html');i++)await delay(50);
  if(!requests.includes('/guide.html'))console.error('Prefetch diagnostic',requests,errors,await evaluate("({active:document.activeElement?.outerHTML,menu:document.querySelector('.mobile-nav').open,save:navigator.connection?.saveData,type:navigator.connection?.effectiveType,reduced:matchMedia('(prefers-reduced-data: reduce)').matches,origin:location.origin})"));
@@ -100,6 +115,8 @@ try{
  for(let i=0;i<100;i++){await delay(50);if(await evaluate("document.documentElement.lang==='de'&&document.querySelector('#palette')?.options.length===22"))break}
  assert.equal(await evaluate("document.documentElement.lang"),'de');
  assert.equal(await evaluate("document.querySelector('#palette').options.length"),22);
+ for(let i=0;i<100&&!(await evaluate("document.readyState==='complete'"));i++)await delay(50);
+ await checkSharing('de');
  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
  console.log('Website browser checks passed for both languages, 22 filters, responsive widths and local prefetch');
 }finally{

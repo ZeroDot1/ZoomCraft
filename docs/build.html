@@ -17,6 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg"><link rel="stylesheet" href="site.css">
 <script type="module" src="navigation.js" fetchpriority="low"></script>
+<script type="module" src="sharing.js" fetchpriority="low"></script>
 <meta property="og:title" content="Build from source · ZoomCraft">
 <meta property="og:description" content="Build from source · ZoomCraft — Free Android magnifier for people with low vision. Guides, real use cases and technical information.">
 <meta name="twitter:title" content="Build from source · ZoomCraft">
@@ -34,7 +35,22 @@
 <a class="donate-link" href="https://www.amazon.de/hz/wishlist/ls/WRMQJT0MKFEL/">Donate</a>
 <details class="mobile-nav"><summary>Menu</summary><nav aria-label="Menu"><a href="index.html">Home</a><a href="guide.html">Guide</a><a href="install.html">Installation</a><a href="filters.html">Filters</a><a href="lan.html">Large screen</a><a href="supermarket.html">Field report</a><a href="technical.html">Technical details</a><a href="build.html" aria-current="page">Build</a><a href="compare.html">Compare</a><a href="project.html">Project</a></nav></details>
 </div></header>
-<main id="main" class="page-content">
+<section class="share-bar" aria-label="Share this page" data-share-text="ZoomCraft · Build ZoomCraft from source #Accessibility #Android" data-share-url="https://zerodot1.github.io/ZoomCraft/build.html">
+<div class="share-inner"><h2>Share this page</h2><div class="share-actions">
+<a class="share-button" href="https://bsky.app/intent/compose?text=ZoomCraft+%C2%B7+Build+ZoomCraft+from+source+%23Accessibility+%23Android+https%3A%2F%2Fzerodot1.github.io%2FZoomCraft%2Fbuild.html" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><img src="social-icons/bluesky.svg" width="20" height="20" alt="">Bluesky</a>
+<a class="share-button" href="https://twitter.com/intent/tweet?text=ZoomCraft+%C2%B7+Build+ZoomCraft+from+source+%23Accessibility+%23Android&amp;url=https%3A%2F%2Fzerodot1.github.io%2FZoomCraft%2Fbuild.html" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><img src="social-icons/x.svg" width="20" height="20" alt="">X</a>
+<a class="share-button" href="https://wa.me/?text=ZoomCraft+%C2%B7+Build+ZoomCraft+from+source+%23Accessibility+%23Android+https%3A%2F%2Fzerodot1.github.io%2FZoomCraft%2Fbuild.html" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><img src="social-icons/whatsapp.svg" width="20" height="20" alt="">WhatsApp</a>
+<button class="share-button" type="button" data-share-signal><img src="social-icons/signal.svg" width="20" height="20" alt="">Signal</button>
+<details class="share-mastodon"><summary class="share-button"><img src="social-icons/mastodon.svg" width="20" height="20" alt="">Mastodon</summary>
+<label>Mastodon server (e.g. mastodon.social)<input type="text" inputmode="url" autocomplete="off" placeholder="mastodon.social" data-mastodon-host></label>
+<a class="share-button" data-mastodon-link target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" hidden>Open in Mastodon</a></details>
+<a class="share-button" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fzerodot1.github.io%2FZoomCraft%2Fbuild.html" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" data-share-copy><img src="social-icons/linkedin.svg" width="20" height="20" alt="">LinkedIn</a>
+<a class="share-button" href="https://spoutible.com/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" data-share-copy><img src="social-icons/spoutible.svg" width="20" height="20" alt="">Spoutible</a>
+<button class="share-button" type="button" data-share-copy><img src="social-icons/copy.svg" width="20" height="20" alt="">Copy text and link</button>
+</div><p class="share-hint">LinkedIn and Spoutible copy the text for pasting. Signal opens the system share picker when available.</p><p class="share-status" role="status" aria-live="polite"></p>
+<details class="share-fallback" hidden><summary>Text to copy</summary><textarea readonly aria-label="Text to copy">ZoomCraft · Build ZoomCraft from source #Accessibility #Android https://zerodot1.github.io/ZoomCraft/build.html</textarea></details>
+<noscript><label>Text to copy<textarea readonly>ZoomCraft · Build ZoomCraft from source #Accessibility #Android https://zerodot1.github.io/ZoomCraft/build.html</textarea></label></noscript>
+</div></section><main id="main" class="page-content">
 <section class="split grid grid-cols-1 lg:grid-cols-[2fr_3fr]" id="build">
 <h1>Build from source</h1><div>
 <p>These commands use a Linux or macOS shell. The first build needs internet access to obtain tools. The installed magnifier works offline.</p>

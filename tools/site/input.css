@@ -129,3 +129,22 @@ canvas#sample { display: block; width: 100%; height: auto; min-height: 0; margin
 .demo-controls output { color: var(--text) }
 .demo-screen { max-height: 24rem; overflow: auto; scrollbar-color: var(--line) var(--bg) }
 canvas#sample { max-width: none }
+
+/* Sharing controls use local icons and remain usable at narrow widths. */
+.share-bar { border-bottom: 1px solid var(--line); background: var(--surface) }
+.share-inner { width: min(100%, 88rem); margin-inline: auto; padding: .8rem var(--gutter) }
+.share-inner h2 { font-size: 1.15rem; margin-bottom: .5rem; letter-spacing: normal }
+.share-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .45rem }
+.share-button { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 44px; padding: .4rem .7rem; border: 1px solid var(--line); border-radius: .6rem; background: var(--bg); color: var(--text); font: inherit; font-weight: 650; text-decoration: none; cursor: pointer }
+.share-button:hover, .share-button:focus-visible { border-color: var(--accent); text-decoration: underline }
+.share-button img { flex: none; width: 20px; height: 20px }
+.share-mastodon { position: relative; border: 0 !important; padding: 0 !important }
+.share-mastodon summary { list-style: none }
+.share-mastodon summary::-webkit-details-marker { display: none }
+.share-mastodon[open] { background: var(--bg); border-radius: .6rem; padding: .5rem !important; max-width: 100% }
+.share-mastodon label { display: block; margin-block: .5rem; font-size: .95rem }
+.share-mastodon input { width: min(100%, 18rem); display: block; border: 1px solid var(--line); border-radius: .4rem; padding: .35rem }
+.share-hint, .share-status { margin: .35rem 0 0; font-size: .9rem }
+.share-status:empty { display: none }
+.share-fallback textarea { display: block; width: min(100%, 42rem); min-height: 5rem; background: var(--bg); color: var(--text); font: inherit; border: 1px solid var(--line); padding: .5rem }
+.share-bar [hidden] { display: none !important }

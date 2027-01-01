@@ -21,6 +21,7 @@ Historical entries include the original English commit titles.
 
 ### Added
 
+- Add bilingual, local-icon sharing controls for Bluesky, X, WhatsApp, Signal, Mastodon, LinkedIn and Spoutible, with copy and manual fallbacks.
 - Add English GitHub issue forms for bugs, feature requests, accessibility barriers and documentation feedback. Allow blank issues.
 
 ## [0.0.2.11] - 2026-12-31
