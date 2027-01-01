@@ -25,6 +25,8 @@ Historical entries include the original English commit titles.
 
 ### Added
 
+- Document the tested Obtainium installation and update steps in English and German.
+
 - Add bilingual, local-icon sharing controls for Bluesky, X, WhatsApp, Signal, Mastodon, LinkedIn and Spoutible, with copy and manual fallbacks.
 - Add English GitHub issue forms for bugs, feature requests, accessibility barriers and documentation feedback. Allow blank issues.
 
