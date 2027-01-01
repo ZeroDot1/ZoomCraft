@@ -28,3 +28,7 @@ node_modules/
 *.key
 *.der
 **/signing/
+
+# Local store submission tracking and private working materials
+/STORE_TRACKING.md
+/store-submissions/

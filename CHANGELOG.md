@@ -9,6 +9,8 @@ Historical entries include the original English commit titles.
 
 ## [Unreleased]
 
+## [0.0.2.12] - 2027-01-01
+
 ### Changed
 
 - Place sharing controls below the homepage download and guide buttons in both languages and add local Facebook, Instagram and Telegram buttons.
