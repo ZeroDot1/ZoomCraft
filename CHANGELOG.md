@@ -9,6 +9,10 @@ Historical entries include the original English commit titles.
 
 ## [Unreleased]
 
+### Changed
+
+- Serve responsive WebP gallery screenshots on the English and German homepages while retaining full-resolution image links.
+
 ### Fixed
 
 - Synchronize LAN fullscreen exit and keyboard focus, and add optional touch-safe auto-hiding controls.
