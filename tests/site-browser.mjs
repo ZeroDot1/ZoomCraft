@@ -79,9 +79,9 @@ try{
    host.value='javascript:alert(1)';host.dispatchEvent(new Event('input'));
    return {valid,invalid:link.hidden&&!link.hasAttribute('href'),text:bar.dataset.shareText,
     url:bar.dataset.shareUrl,icons:bar.querySelectorAll('img').length,
-    belowHeading:bar.previousElementSibling?.tagName==='H1'};
+    belowActions:bar.previousElementSibling?.classList.contains('actions')};
   })()`);
-  assert.ok(result.valid&&result.invalid&&result.icons===11&&result.belowHeading);
+  assert.ok(result.valid&&result.invalid&&result.icons===11&&result.belowActions);
   assert.ok(result.text.length<=100&&result.text.includes('#Android'));
   assert.equal(result.url,language==='de'?'https://zerodot1.github.io/ZoomCraft/de.html':'https://zerodot1.github.io/ZoomCraft/');
  };

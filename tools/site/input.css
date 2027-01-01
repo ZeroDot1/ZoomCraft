@@ -131,17 +131,19 @@ canvas#sample { display: block; width: 100%; height: auto; min-height: 0; margin
 canvas#sample { max-width: none }
 
 /* Sharing controls use local icons and remain usable at narrow widths. */
-.share-bar { border-block: 1px solid var(--line); background: var(--surface); padding: .8rem; margin-block: 1rem }
+.share-bar { border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); padding: clamp(.85rem, 2vw, 1.15rem); margin-block: 1.5rem 0 }
 .share-inner { width: 100%; margin: 0; padding: 0 }
-.share-inner h2 { font-size: 1.15rem; margin-bottom: .5rem; letter-spacing: normal }
-.share-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .45rem }
-.share-button { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 44px; padding: .4rem .7rem; border: 1px solid var(--line); border-radius: .6rem; background: var(--bg); color: var(--text); font: inherit; font-weight: 650; text-decoration: none; cursor: pointer }
-.share-button:hover, .share-button:focus-visible { border-color: var(--accent); text-decoration: underline }
+.share-inner h2 { font-size: 1.1rem; margin-bottom: .8rem; letter-spacing: normal }
+.share-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); align-items: start; gap: .5rem }
+.share-button { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 44px; padding: .45rem .65rem; border: 1px solid var(--line); border-radius: .65rem; background: var(--surface); color: var(--text); font: inherit; font-size: .95rem; font-weight: 650; line-height: 1.35; text-align: center; text-decoration: none; cursor: pointer }
+.share-button:hover, .share-button:focus-visible { border-color: var(--accent); background: var(--raised); text-decoration: underline }
 .share-button img { flex: none; width: 20px; height: 20px }
+.share-actions > .share-button, .share-mastodon > summary { width: 100%; min-width: 0; overflow-wrap: anywhere }
+.share-actions > button[data-share-copy] { grid-column: 1 / -1 }
 .share-mastodon { position: relative; border: 0 !important; padding: 0 !important }
 .share-mastodon summary { list-style: none }
 .share-mastodon summary::-webkit-details-marker { display: none }
-.share-mastodon[open] { background: var(--bg); border-radius: .6rem; padding: .5rem !important; max-width: 100% }
+.share-mastodon[open] { grid-column: 1 / -1; background: var(--bg); border-radius: .6rem; padding: .5rem !important; max-width: 100% }
 .share-mastodon label { display: block; margin-block: .5rem; font-size: .95rem }
 .share-mastodon input { width: min(100%, 18rem); display: block; border: 1px solid var(--line); border-radius: .4rem; padding: .35rem }
 .share-hint, .share-status { margin: .35rem 0 0; font-size: .9rem }
@@ -150,7 +152,4 @@ canvas#sample { max-width: none }
 .share-bar [hidden] { display: none !important }
 @media (width <= 40rem) {
   .share-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem }
-  .share-actions > .share-button, .share-mastodon > summary { width: 100% }
-  .share-mastodon[open] { grid-column: 1 / -1 }
-  .share-button { min-width: 0; overflow-wrap: anywhere }
 }

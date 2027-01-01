@@ -60,7 +60,12 @@ for path in sorted(root.glob("*.html")):
 <details class="share-fallback" hidden><summary>{manual}</summary><textarea readonly aria-label="{manual}">{escape(full)}</textarea></details>
 <noscript><label>{manual}<textarea readonly>{escape(full)}</textarea></label></noscript>
 </div></section>'''
-        updated = re.sub(r'(</h1>)\n?', lambda m: m[1] + '\n' + block + '\n', updated, count=1)
+        updated, count = re.subn(
+            r'(<div class="actions[^"]*">.*?</div>)\n?',
+            lambda m: m[1] + '\n' + block + '\n',
+            updated, count=1, flags=re.S,
+        )
+        assert count == 1, f"Missing homepage actions in {path.name}"
         navigation = '<script type="module" src="navigation.js" fetchpriority="low"></script>'
         assert navigation in updated
         updated = updated.replace(navigation, navigation + '\n<script type="module" src="sharing.js" fetchpriority="low"></script>', 1)
