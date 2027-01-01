@@ -17,6 +17,7 @@ Historical entries include the original English commit titles.
 
 ### Fixed
 
+- Make sharing discoverable from the mobile menu and wait for Pages artifact visibility before deployment, with a deployment retry.
 - Synchronize LAN fullscreen exit and keyboard focus, and add optional touch-safe auto-hiding controls.
 
 ### Added

@@ -56,7 +56,7 @@ for filename, title in titles.items():
     instance = "Mastodon-Server (z. B. mastodon.social)" if de else "Mastodon server (e.g. mastodon.social)"
     open_label = "In Mastodon öffnen" if de else "Open in Mastodon"
     manual = "Text zum Kopieren" if de else "Text to copy"
-    block = f'''<section class="share-bar" aria-label="{heading}" data-share-text="{escape(message)}" data-share-url="{escape(url)}">
+    block = f'''<section class="share-bar" id="share" aria-label="{heading}" data-share-text="{escape(message)}" data-share-url="{escape(url)}">
 <div class="share-inner"><h2>{heading}</h2><div class="share-actions">
 {link("bluesky", "Bluesky", bluesky)}
 {link("x", "X", x)}
