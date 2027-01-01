@@ -23,12 +23,13 @@ for lang, entries in pages.items():
         home = entries[0][0]
         language = 'English' if lang == 'de' else 'Deutsch'
         share = 'Seite teilen' if lang == 'de' else 'Share this page'
+        share_link = f'<a href="#share">{share}</a>' if index == 0 else ''
         header = f'''<header class="site-header"><div class="header-inner">
 <a class="brand" href="{home}"><img src="icon.svg" width="40" height="40" alt="">ZoomCraft</a>
 <nav class="desktop-nav" aria-label="{menu}">{links()}</nav>
 <a class="language" href="{pages[other][index][0]}" lang="{other}" hreflang="{other}">{language}</a>
 <a class="donate-link" href="https://www.amazon.de/hz/wishlist/ls/WRMQJT0MKFEL/">{'Spenden' if lang == 'de' else 'Donate'}</a>
-<details class="mobile-nav"><summary>{menu}</summary><nav aria-label="{menu}">{links()}<a href="#share">{share}</a></nav></details>
+<details class="mobile-nav"><summary>{menu}</summary><nav aria-label="{menu}">{links()}{share_link}</nav></details>
 </div></header>'''
         updated = re.sub(r'<header class="site-header">.*?</header>', lambda _: header, source, flags=re.S)
         data = {'@context':'https://schema.org','@type':'SoftwareApplication' if index == 0 else 'WebPage',

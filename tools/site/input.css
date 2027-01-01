@@ -131,8 +131,8 @@ canvas#sample { display: block; width: 100%; height: auto; min-height: 0; margin
 canvas#sample { max-width: none }
 
 /* Sharing controls use local icons and remain usable at narrow widths. */
-.share-bar { border-bottom: 1px solid var(--line); background: var(--surface) }
-.share-inner { width: min(100%, 88rem); margin-inline: auto; padding: .8rem var(--gutter) }
+.share-bar { border-block: 1px solid var(--line); background: var(--surface); padding: .8rem; margin-block: 1rem }
+.share-inner { width: 100%; margin: 0; padding: 0 }
 .share-inner h2 { font-size: 1.15rem; margin-bottom: .5rem; letter-spacing: normal }
 .share-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .45rem }
 .share-button { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 44px; padding: .4rem .7rem; border: 1px solid var(--line); border-radius: .6rem; background: var(--bg); color: var(--text); font: inherit; font-weight: 650; text-decoration: none; cursor: pointer }

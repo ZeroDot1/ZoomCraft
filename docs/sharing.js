@@ -29,7 +29,14 @@ if (bar) {
   bar.querySelector('button[data-share-copy]').addEventListener('click', async () => await copyText());
   for (const link of bar.querySelectorAll('[data-share-copy]')) {
     if (link.tagName === 'A') {
-      link.addEventListener('click', async () => await copyText());
+      link.addEventListener('click', async () => {
+        const ok = await copyText();
+        if (ok && link.dataset.shareCopy === 'instagram') {
+          status.textContent = de
+            ? 'Text kopiert. Für einen Instagram-Beitrag ein Bild hinzufügen und den Text einfügen.'
+            : 'Text copied. Add an image and paste the caption in an Instagram post.';
+        }
+      });
     }
   }
   bar.querySelector('[data-share-signal]').addEventListener('click', async () => {

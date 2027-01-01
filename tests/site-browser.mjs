@@ -78,9 +78,10 @@ try{
    const valid=!link.hidden&&new URL(link.href).searchParams.get('text')===bar.dataset.shareText+' '+bar.dataset.shareUrl;
    host.value='javascript:alert(1)';host.dispatchEvent(new Event('input'));
    return {valid,invalid:link.hidden&&!link.hasAttribute('href'),text:bar.dataset.shareText,
-    url:bar.dataset.shareUrl,icons:bar.querySelectorAll('img').length};
+    url:bar.dataset.shareUrl,icons:bar.querySelectorAll('img').length,
+    belowHeading:bar.previousElementSibling?.tagName==='H1'};
   })()`);
-  assert.ok(result.valid&&result.invalid&&result.icons===8);
+  assert.ok(result.valid&&result.invalid&&result.icons===10&&result.belowHeading);
   assert.ok(result.text.length<=100&&result.text.includes('#Android'));
   assert.equal(result.url,language==='de'?'https://zerodot1.github.io/ZoomCraft/de.html':'https://zerodot1.github.io/ZoomCraft/');
  };
